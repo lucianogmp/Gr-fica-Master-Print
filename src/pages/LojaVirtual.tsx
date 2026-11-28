@@ -14,6 +14,7 @@ import { correspondeABuscaEmCampos } from '../lib/buscaFlexivel';
 import { STATUS_VENDA } from '../types/venda';
 import { ContatoClienteModal } from './lojaVirtual/ContatoCliente';
 import { RelatorioLoja } from './lojaVirtual/RelatorioLoja';
+import { situacaoPedidoSite, ehEmAberto, foiCanceladoPeloCliente, type Situacao } from './lojaVirtual/situacaoPedido';
 import { MonthInput } from '../components/ui/MonthInput';
 import { OrdenarMenu, aplicarOrdenacao, Ordenacao } from '../components/ui/OrdenarMenu';
 import { FiltroModal, CampoFiltro, FiltroValor, passaPeriodo, passaMulti, passaFaixa, passaSimNao, periodoAtivo, dataUsada } from '../components/ui/FiltroModal';
@@ -42,19 +43,12 @@ type Pedido = {
   pagamentos: PagamentoRegistrado[];
 };
 
-type Situacao = 'novo' | 'aguardando' | 'pago' | 'venda' | 'concluido' | 'recusado';
-
-const situacaoDe = (p: Pedido): Situacao => {
-  if (p.status === 'recusado') return 'recusado';
-  if (p.status === 'convertido' || p.venda_id) return p.venda?.status === 'entregue' ? 'concluido' : 'venda';
-  if (p.pagamento?.status === 'pago') return 'pago';
-  if (p.pagamento?.status === 'aguardando') return 'aguardando';
-  return 'novo';
-};
+const situacaoDe = (p: Pedido): Situacao =>
+  situacaoPedidoSite({ status: p.status, venda_id: p.venda_id, pagamentoStatus: p.pagamento?.status, vendaStatus: p.venda?.status });
 
 /** Pedido recusado: mostra se foi o próprio cliente que cancelou no site. */
 const textoSituacao = (s: Situacao, p: { observacoes: string | null; venda?: { status: string } | null }) =>
-  s === 'recusado' && (p.observacoes ?? '').includes('CANCELADO PELO CLIENTE') ? 'Cancelado pelo cliente'
+  s === 'recusado' ? (foiCanceladoPeloCliente(p.observacoes) ? 'Cancelado pelo cliente' : 'Recusado pela gráfica')
   : s === 'venda' && p.venda?.status === 'pronto' ? 'Pronto — retirar/enviar'
   : ROTULO[s].texto;
 
@@ -64,16 +58,16 @@ const ROTULO: Record<Situacao, { texto: string; cor: string }> = {
   pago:       { texto: 'Pago — aprovar',       cor: 'bg-green-500/15 text-green-400 border-green-500/30' },
   venda:      { texto: 'Em produção',          cor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
   concluido:  { texto: 'Concluído',            cor: 'bg-gray-500/15 text-gray-300 border-gray-500/30' },
-  recusado:   { texto: 'Recusado',             cor: 'bg-red-500/15 text-red-400 border-red-500/30' },
+  recusado:   { texto: 'Cancelado/recusado',           cor: 'bg-red-500/15 text-red-400 border-red-500/30' },
 };
 
 type Aba = 'abertos' | 'aguardando' | 'concluidos' | 'recusados' | 'todos';
 const ABAS: { id: Aba; rotulo: string; passa: (s: Situacao) => boolean }[] = [
   // Em aberto = tudo que ainda precisa de atenção: novos, pagos e vendas em produção/prontas. Só falta pagar? Aba própria.
-  { id: 'abertos',    rotulo: 'Em aberto',            passa: s => s === 'novo' || s === 'pago' || s === 'venda' },
+  { id: 'abertos',    rotulo: 'Em aberto',            passa: ehEmAberto },
   { id: 'aguardando', rotulo: 'Aguardando pagamento', passa: s => s === 'aguardando' },
   { id: 'concluidos', rotulo: 'Concluídos',           passa: s => s === 'concluido' },
-  { id: 'recusados',  rotulo: 'Recusados',            passa: s => s === 'recusado' },
+  { id: 'recusados',  rotulo: 'Cancelados',            passa: s => s === 'recusado' },
   { id: 'todos',      rotulo: 'Todos',                passa: () => true },
 ];
 
@@ -300,7 +294,7 @@ export function LojaVirtual() {
       .filter(({ p }) => passaMulti(f.cidade, clientePorId.get(p.cliente_id ?? '')?.cidade ?? ''))
       .filter(({ p }) => passaSimNao(f.pagoOnline, p.pagamento?.status === 'pago'))
       .filter(({ p }) => passaSimNao(f.rastreio, !!p.codigo_rastreio))
-      .filter(({ p, s }) => passaSimNao(f.cancelCliente, s === 'recusado' && (p.observacoes ?? '').includes('CANCELADO PELO CLIENTE')))
+      .filter(({ p, s }) => passaSimNao(f.cancelCliente, s === 'recusado' && foiCanceladoPeloCliente(p.observacoes)))
       .filter(({ p, s }) => passaSimNao(f.naoVisto, !p.loja_visto_em && s !== 'recusado' && s !== 'concluido'))
       .filter(({ p }) => passaSimNao(f.cadastrado, !!p.cliente_id))
       .filter(({ p }) => passaSimNao(f.desconto, Number(p.desconto ?? 0) > 0));
