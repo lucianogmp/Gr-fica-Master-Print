@@ -84,10 +84,7 @@ function PageLoadingFallback() {
   return (
     <div className="min-h-screen bg-[#111827] flex items-center justify-center">
       <div className="text-center">
-        <div className="text-3xl font-black mb-2">
-          <span className="text-blue-500">MASTER</span>
-          <span className="text-white"> PRINT</span>
-        </div>
+        {(() => { const l = lerLogoCache(); const u = temaAtualEscuro() ? l.escuro : l.claro; return u ? <img src={u} alt="" className="h-20 w-auto max-w-[70vw] object-contain mx-auto mb-3" /> : null; })()}
         <p className="text-gray-500 text-sm animate-pulse">Carregando página...</p>
       </div>
     </div>

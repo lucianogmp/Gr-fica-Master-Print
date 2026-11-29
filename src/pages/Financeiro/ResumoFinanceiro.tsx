@@ -4,7 +4,7 @@ import { useLancamentos } from '../../hooks/useLancamentos';
 import { useVendas } from '../../hooks/useVendas';
 import { useCaixaMovimentos } from '../../hooks/useCaixaMovimentos';
 import { useSaldoContas, TIPO_CONTA } from '../../hooks/useContasBancarias';
-import { totaisDoMes } from '../../lib/financeiroMes';
+import { totaisDoMes, foraDoResultado } from '../../lib/financeiroMes';
 import { STATUS_VENDA } from '../../types/venda';
 import { KpiCard } from '../../components/ui/KpiCard';
 import { MonthInput } from '../../components/ui/MonthInput';
@@ -196,24 +196,28 @@ export function ResumoFinanceiro() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3">
           <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <CreditCard className="w-3.5 h-3.5" /> Formas de pagamento (vendas do mês)
+            <CreditCard className="w-3.5 h-3.5" /> Como o dinheiro entrou (por forma de pagamento)
           </h3>
           {(() => {
+            // Dinheiro realmente recebido no mês (lançamentos de receita pagos), agrupado pela forma usada.
             const mapa: Record<string, { count: number; total: number }> = {};
-            vendasMes.filter(v => v.forma_pagamento).forEach(v => {
-              const f = v.forma_pagamento!;
-              if (!mapa[f]) mapa[f] = { count: 0, total: 0 };
-              mapa[f].count++; mapa[f].total += Number(v.valor_total ?? v.total ?? 0);
-            });
+            (lancamentos as any[])
+              .filter(l => l.tipo === 'receita' && l.status === 'pago' && !foraDoResultado(l)
+                && (l.data_pagamento ?? l.data_vencimento ?? '').startsWith(mes))
+              .forEach(l => {
+                const f = l.forma_pagamento || 'Não informada';
+                if (!mapa[f]) mapa[f] = { count: 0, total: 0 };
+                mapa[f].count++; mapa[f].total += Number(l.valor ?? 0);
+              });
             const arr = Object.entries(mapa).sort((a, b) => b[1].total - a[1].total);
-            if (arr.length === 0) return <p className="text-gray-600 text-xs py-2">Nenhuma venda com forma de pagamento neste mês.</p>;
+            if (arr.length === 0) return <p className="text-gray-600 text-xs py-2">Nenhum recebimento neste mês.</p>;
             const max = Math.max(...arr.map(a => a[1].total), 1);
             return (
               <div className="space-y-1.5">
                 {arr.map(([forma, d]) => (
                   <div key={forma}>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-white">{forma} <span className="text-[10px] text-gray-500 font-normal">· {d.count} venda(s)</span></span>
+                      <span className="font-bold text-white">{forma} <span className="text-[10px] text-gray-500 font-normal">· {d.count} recebimento(s)</span></span>
                       <span className="font-black text-green-400">{fmtBRL(d.total)}</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-gray-800 mt-0.5"><div className="h-full rounded-full bg-blue-500" style={{ width: `${(d.total / max) * 100}%` }} /></div>
