@@ -120,7 +120,7 @@ export function VendedorSelector({ value, vendedorId, onChange, hideLabel }: Pro
           onFocus={e => { abrir(); e.target.select(); }}
           onClick={abrir}
           onKeyDown={onKeyDown}
-          className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 pr-9 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+          className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 pr-9 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors"
           placeholder="Buscar vendedor... (setas + Enter)"
           autoComplete="off"
           role="combobox"

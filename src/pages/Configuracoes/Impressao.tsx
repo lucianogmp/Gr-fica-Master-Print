@@ -168,7 +168,7 @@ export function Impressao() {
         </button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-1 md:gap-2">
         {['venda', 'orcamento', 'catalogo', 'mensagem'].map(t => (
           <button key={t} onClick={() => setSubAba(t)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${

@@ -107,10 +107,10 @@ export function HistoricoAtendimento() {
     return [...f].sort((a, b) => sinal * (cmp[ord.campo] ?? cmp.recente)(a, b));
   }, [linhas, filtro, busca, ordenacao, filtros]);
 
-  if (l1 || l2 || l3) return <div className="p-6"><TableSkeleton rows={8} cols={6} /></div>;
+  if (l1 || l2 || l3) return <div className="p-3 md:p-6"><TableSkeleton rows={8} cols={6} /></div>;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-5">
       <div>
         <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <History className="w-6 h-6 text-blue-400" /> Histórico de Clientes
@@ -192,21 +192,21 @@ export function HistoricoAtendimento() {
                     </tr>
                     {exp && (
                       <tr key={l.c.id + '-det'} className="bg-gray-900/40 border-b border-gray-700/50">
-                        <td colSpan={6} className="px-6 py-3">
+                        <td colSpan={6} className="px-3 md:px-6 py-3">
                           {eventos.length === 0 ? (
                             <p className="text-xs text-gray-500">Nenhuma venda ou orçamento para este cliente ainda.</p>
                           ) : (
                             <div className="space-y-1.5">
                               {eventos.slice(0, 30).map(ev => (
-                                <div key={ev.k + ev.id} className="flex items-center gap-3 text-xs">
+                                <div key={ev.k + ev.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 text-xs">
                                   {ev.k === 'v' ? <ShoppingBag className="w-3.5 h-3.5 text-green-400 flex-shrink-0" /> : <FileText className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />}
                                   <span className="text-gray-500 w-20 flex-shrink-0">{fmtData(ev.data)}</span>
                                   <span className="text-gray-400 w-24 flex-shrink-0">{ev.k === 'v' ? 'Venda' : 'Orçamento'}{ev.num ? ` #${ev.num}` : ''}</span>
-                                  <span className="text-white font-semibold truncate flex-1">{ev.titulo}</span>
+                                  <span className="text-white font-semibold truncate sm:flex-1 min-w-0 w-full sm:w-auto order-last sm:order-none">{ev.titulo}</span>
                                   <span className="text-gray-500 hidden sm:inline">{ev.status}</span>
-                                  <span className="text-gray-200 font-bold w-24 text-right flex-shrink-0">{ev.valor ? fmtBRL(ev.valor) : '—'}</span>
+                                  <span className="text-gray-200 font-bold w-24 text-right flex-shrink-0 ml-auto sm:ml-0">{ev.valor ? fmtBRL(ev.valor) : '—'}</span>
                                   <button title="Abrir" onClick={e => { e.stopPropagation(); navigate(ev.k === 'v' ? `/vendas/nova/${ev.id}` : `/orcamentos?abrir=${ev.id}`); }}
-                                    className="text-gray-500 hover:text-blue-400"><ExternalLink className="w-3.5 h-3.5" /></button>
+                                    className="text-gray-500 hover:text-blue-400 p-1.5 -m-1.5 md:p-0 md:m-0"><ExternalLink className="w-3.5 h-3.5" /></button>
                                 </div>
                               ))}
                               {eventos.length > 30 && <p className="text-[11px] text-gray-600">Mostrando os 30 mais recentes de {eventos.length}.</p>}

@@ -497,7 +497,7 @@ export default function ImportarDadosPage() {
   // ---------- Render ----------
 
   return (
-    <div className="max-w-4xl mx-auto p-6 text-gray-100">
+    <div className="max-w-4xl mx-auto p-3 md:p-6 text-gray-100">
       <h1 className="text-xl font-semibold mb-1">Importar dados</h1>
       <p className="text-sm text-gray-400 mb-6">
         Traga clientes, fornecedores, produtos, estoque e contas do sistema antigo para cá, a partir de uma planilha (.xlsx, .xls ou .csv).
@@ -558,7 +558,7 @@ export default function ImportarDadosPage() {
               <label className="flex items-center gap-2">Aba:
                 <select value={abaIdx}
                   onChange={(e) => { const i = Number(e.target.value); const cab = detectarLinhaCabecalho(abas[i].linhas, camposDisponiveis); setAbaIdx(i); setLinhaCab(cab); aplicarAba(abas, i, cab); }}
-                  className="bg-[#111827] border border-gray-700 rounded px-2 py-1 text-gray-200">
+                  className="bg-[#111827] border border-gray-700 rounded px-2 py-1 text-gray-200 text-base md:text-sm max-w-full">
                   {abas.map((a, i) => <option key={a.nome} value={i}>{a.nome} ({a.linhas.length} linhas)</option>)}
                 </select>
               </label>
@@ -566,20 +566,20 @@ export default function ImportarDadosPage() {
             <label className="flex items-center gap-2">Os nomes das colunas estão na linha
               <input type="number" min={1} max={Math.max(1, abas[abaIdx]?.linhas.length ?? 1)} value={linhaCab + 1}
                 onChange={(e) => { const n = Math.max(1, Number(e.target.value) || 1) - 1; setLinhaCab(n); aplicarAba(abas, abaIdx, n); }}
-                className="w-16 bg-[#111827] border border-gray-700 rounded px-2 py-1 text-gray-200 text-center" />
+                className="w-16 bg-[#111827] border border-gray-700 rounded px-2 py-1 text-gray-200 text-center text-base md:text-sm" />
             </label>
           </div>
 
           <div className="border border-gray-800 rounded-md divide-y divide-gray-800">
             {cabecalhos.map((coluna, ci) => (
-              <div key={coluna + ci} className="flex items-center gap-3 p-3">
-                <div className="w-1/2 min-w-0">
+              <div key={coluna + ci} className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 p-2 sm:p-3">
+                <div className="w-full sm:w-1/2 min-w-0">
                   <p className="text-sm text-gray-300 truncate">{coluna || '(sem nome)'}</p>
                   <p className="text-[11px] text-gray-600 truncate">
                     {(() => { const ex = linhasBrutas.find((l) => !vazio(l[ci]))?.[ci]; return ex === undefined ? 'sem dados' : `ex.: ${ex instanceof Date ? ex.toLocaleDateString('pt-BR') : String(ex)}`; })()}
                   </p>
                 </div>
-                <div className="w-1/2">
+                <div className="w-full sm:w-1/2">
                   <DarkSelect
                     size="sm" value={mapeamento[coluna] ?? ''} allowEmpty placeholder="Ignorar esta coluna"
                     onChange={(v) => atualizarMapeamento(coluna, v)}
@@ -613,7 +613,7 @@ export default function ImportarDadosPage() {
 
       {etapa === 'revisar' && tabelaEscolhida && (
         <div className="mt-6">
-          <div className="grid grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
             <ResumoCard cor="green" numero={resumo.ok} label="Prontos" />
             <ResumoCard cor="red" numero={resumo.fortes} label="Duplicado confirmado" />
             <ResumoCard cor="amber" numero={resumo.possiveis} label="Possível duplicado" />
@@ -643,7 +643,7 @@ export default function ImportarDadosPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-3 mb-2 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs">
             <span className="text-gray-500">Escolha o que importar:</span>
             <button onClick={() => setDecisaoManual(Object.fromEntries(linhasRevisao.filter(l => l.status !== 'erro').map(l => [l.linhaOriginal, true])))}
               className="text-blue-400 hover:text-blue-300 font-medium">Marcar todas</button>
@@ -652,13 +652,13 @@ export default function ImportarDadosPage() {
             <span className="text-gray-500 ml-auto">{totalSelecionadas} de {linhasRevisao.length} marcadas</span>
           </div>
 
-          <div className="max-h-96 overflow-y-auto border border-gray-800 rounded-md">
-            <table className="w-full text-xs">
+          <div className="max-h-96 overflow-auto border border-gray-800 rounded-md">
+            <table className="w-full min-w-[480px] text-xs">
               <thead className="bg-gray-900 sticky top-0">
                 <tr>
                   <th className="text-left p-2 w-14">Linha</th>
                   <th className="text-left p-2">Dados</th>
-                  <th className="text-left p-2 w-56">Situação</th>
+                  <th className="text-left p-2 md:w-56">Situação</th>
                   <th className="text-center p-2 w-20">Importar?</th>
                 </tr>
               </thead>
@@ -764,7 +764,7 @@ function Passos({ etapaAtual }: { etapaAtual: Etapa }) {
   const indiceAtual = passos.findIndex((p) => p.chave === etapaAtual);
 
   return (
-    <div className="flex items-center gap-2 text-xs">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
       {passos.map((p, i) => (
         <div key={p.chave} className="flex items-center gap-2">
           <span
@@ -777,7 +777,7 @@ function Passos({ etapaAtual }: { etapaAtual: Etapa }) {
             {i + 1}
           </span>
           <span className={i <= indiceAtual ? 'text-gray-200' : 'text-gray-600'}>{p.label}</span>
-          {i < passos.length - 1 && <span className="w-6 h-px bg-gray-800 mx-1" />}
+          {i < passos.length - 1 && <span className="hidden sm:block w-6 h-px bg-gray-800 mx-1" />}
         </div>
       ))}
     </div>

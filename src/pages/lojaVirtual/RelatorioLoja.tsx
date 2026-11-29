@@ -106,28 +106,28 @@ export function RelatorioLoja({ pedidos }: { pedidos: PedidoRel[] }) {
     URL.revokeObjectURL(url);
   }
 
-  const caixa = 'bg-[#1f2937] border border-gray-700 rounded-xl p-4';
+  const caixa = 'bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-4';
   const tit = 'text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2';
 
   return (
     <div className="space-y-4 print:text-black">
       <div className="flex gap-2 flex-wrap items-center print:hidden">
-        <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap">
+        <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap max-md:w-full">
           {PERIODOS.map(p => (
             <button key={p.id} onClick={() => setPeriodo(p.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${periodo === p.id ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}>{p.rotulo}</button>
+              className={`px-3 py-1.5 max-md:min-h-9 rounded-lg text-xs font-bold transition-all ${periodo === p.id ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}>{p.rotulo}</button>
           ))}
         </div>
         {periodo === 'custom' && (
-          <div className="flex items-center gap-1.5 text-xs text-gray-400">
-            <input type="date" value={de} onChange={e => setDe(e.target.value)} className="bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1.5 text-white" />
+          <div className="flex items-center gap-1.5 flex-wrap text-xs text-gray-400">
+            <input type="date" value={de} onChange={e => setDe(e.target.value)} className="bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1.5 text-white text-base md:text-sm" />
             até
-            <input type="date" value={ate} onChange={e => setAte(e.target.value)} className="bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1.5 text-white" />
+            <input type="date" value={ate} onChange={e => setAte(e.target.value)} className="bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1.5 text-white text-base md:text-sm" />
           </div>
         )}
-        <div className="ml-auto flex gap-2">
-          <button onClick={exportar} disabled={lista.length === 0} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-700 hover:bg-gray-600 text-white flex items-center gap-1.5 disabled:opacity-50"><Download className="w-3.5 h-3.5" /> Baixar planilha</button>
-          <button onClick={() => window.print()} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-700 hover:bg-gray-600 text-white flex items-center gap-1.5"><Printer className="w-3.5 h-3.5" /> Imprimir</button>
+        <div className="md:ml-auto flex gap-2 flex-wrap">
+          <button onClick={exportar} disabled={lista.length === 0} className="px-3 py-1.5 max-md:min-h-10 rounded-lg text-xs font-bold bg-gray-700 hover:bg-gray-600 text-white flex items-center gap-1.5 disabled:opacity-50"><Download className="w-3.5 h-3.5" /> Baixar planilha</button>
+          <button onClick={() => window.print()} className="px-3 py-1.5 max-md:min-h-10 rounded-lg text-xs font-bold bg-gray-700 hover:bg-gray-600 text-white flex items-center gap-1.5"><Printer className="w-3.5 h-3.5" /> Imprimir</button>
         </div>
       </div>
 
@@ -151,7 +151,7 @@ export function RelatorioLoja({ pedidos }: { pedidos: PedidoRel[] }) {
           <div className="space-y-2">
             {formas.map(f => (
               <div key={f.forma}>
-                <div className="flex justify-between text-xs mb-0.5">
+                <div className="flex justify-between gap-2 text-xs mb-0.5">
                   <span className="text-gray-200 font-semibold">{f.forma}</span>
                   <span className="text-gray-400">{f.qtd} {f.qtd === 1 ? 'pedido' : 'pedidos'} · <span className="text-white font-bold">{valor(f.valor)}</span></span>
                 </div>
@@ -168,7 +168,7 @@ export function RelatorioLoja({ pedidos }: { pedidos: PedidoRel[] }) {
           <table className="w-full text-xs"><tbody>
             {porSituacao.map(r => (
               <tr key={r.texto} className="border-b border-gray-800 last:border-0">
-                <td className="py-1.5 text-gray-200">{r.texto}</td>
+                <td className="py-1.5 text-gray-200 break-words">{r.texto}</td>
                 <td className="py-1.5 text-right text-gray-400">{r.qtd}</td>
                 <td className="py-1.5 text-right font-bold text-white">{valor(r.valor)}</td>
               </tr>
@@ -183,7 +183,7 @@ export function RelatorioLoja({ pedidos }: { pedidos: PedidoRel[] }) {
         <table className="w-full text-xs"><tbody>
           {topItens.map(i => (
             <tr key={i.descricao} className="border-b border-gray-800 last:border-0">
-              <td className="py-1.5 text-gray-200">{i.descricao}</td>
+              <td className="py-1.5 pr-2 text-gray-200 break-words">{i.descricao}</td>
               <td className="py-1.5 text-right text-gray-400">{i.qtd} un.</td>
               <td className="py-1.5 text-right font-bold text-white">{valor(i.valor)}</td>
             </tr>

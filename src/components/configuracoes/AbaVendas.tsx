@@ -117,12 +117,11 @@ function TabelaTaxasEditor({
       <div className="rounded-xl border border-gray-700 overflow-hidden">
         {/* Header */}
         <div
-          className="grid text-[9px] font-bold text-gray-500 uppercase bg-gray-800/60 border-b border-gray-700 px-3 py-2"
-          style={{ gridTemplateColumns: '70px 150px 1fr 170px' }}
+          className="grid grid-cols-[48px_minmax(0,1fr)_minmax(0,1fr)] md:grid-cols-[70px_150px_1fr_170px] gap-x-2 md:gap-x-0 text-[9px] font-bold text-gray-500 uppercase bg-gray-800/60 border-b border-gray-700 px-2 md:px-3 py-2"
         >
           <span>Parcelas</span>
           <span className="text-right">Taxa da maquininha (%)</span>
-          <span className="px-3">Observação</span>
+          <span className="px-3 hidden md:block">Observação</span>
           <span className="text-right">Você recebe (de R$100)</span>
         </div>
 
@@ -134,11 +133,10 @@ function TabelaTaxasEditor({
             return (
               <div
                 key={t.parcelas}
-                className="grid items-center px-3 py-2 hover:bg-gray-800/20 transition-colors"
-                style={{ gridTemplateColumns: '70px 150px 1fr 170px' }}
+                className="grid grid-cols-[48px_minmax(0,1fr)_minmax(0,1fr)] md:grid-cols-[70px_150px_1fr_170px] gap-x-2 md:gap-x-0 gap-y-0.5 items-center px-2 md:px-3 py-2 hover:bg-gray-800/20 transition-colors"
               >
                 {/* Nº parcelas */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 md:gap-2 flex-wrap">
                   <span className="text-sm font-black text-white">{t.parcelas}x</span>
                   {t.parcelas === 1 && (
                     <span className="text-[9px] bg-green-500/20 text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded-full font-bold">
@@ -161,7 +159,7 @@ function TabelaTaxasEditor({
                 </div>
 
                 {/* Observação automática */}
-                <div className="px-3">
+                <div className="px-0 md:px-3 col-span-3 md:col-span-1 order-last md:order-none">
                   <span className={`text-[10px] ${isZero ? 'text-green-400' : 'text-yellow-400'}`}>
                     {isZero
                       ? (t.parcelas === 1 ? 'Sem taxa pra você' : 'Sem taxa pra você (cliente paga a taxa)')

@@ -116,8 +116,7 @@ export function EditorLayoutCatalogo({ value, onChange, empresa }: EditorLayoutC
       <div>
         <p className="text-[10px] font-bold text-gray-500 uppercase mb-2">Pré-visualização (dados de exemplo)</p>
         <div
-          className="bg-gray-700 rounded-xl overflow-hidden border border-gray-600"
-          style={{ width: 520 }}
+          className="bg-gray-700 rounded-xl overflow-hidden border border-gray-600 w-[520px] max-w-full"
         >
           <div className="overflow-auto p-3" style={{ maxHeight: 700 }}>
             <div style={{ transform: 'scale(0.6)', transformOrigin: 'top left', width: '210mm' }}>

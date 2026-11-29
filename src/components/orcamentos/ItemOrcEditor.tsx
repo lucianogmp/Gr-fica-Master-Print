@@ -43,7 +43,7 @@ function sanitizarMedidaDigitada(v: string): string {
 }
 
 const IN_BASE =
-  'bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-2 text-white text-xs focus:outline-none focus:border-blue-500 transition-colors w-full';
+  'bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-2 text-white text-base md:text-xs focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0';
 
 type TabMode = TipoCalculo | 'catalogo';
 
@@ -72,8 +72,8 @@ function DimQtd({
   setQ: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-3">
-      <div>
+    <div className="grid grid-cols-3 gap-2 md:gap-3">
+      <div className="min-w-0">
         <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1.5">Largura (m)</label>
         <input
           type="text"
@@ -105,7 +105,7 @@ function DimQtd({
 
 function InfoRow({ items }: { items: { label: string; value: string }[] }) {
   return (
-    <div className="flex gap-4 bg-gray-800/50 rounded-lg px-3 py-2">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 bg-gray-800/50 rounded-lg px-3 py-2">
       {items.map(i => (
         <div key={i.label}>
           <p className="text-[9px] text-gray-500 uppercase">{i.label}</p>
@@ -503,7 +503,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
   // ── render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-5 space-y-4">
+    <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-3 md:p-5 space-y-3 md:space-y-4">
 
       {/* Cabeçalho */}
       <div className="flex items-center justify-between">
@@ -514,7 +514,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
         </h4>
         <button
           onClick={onCancelar}
-          className="text-gray-500 hover:text-white text-xs px-2 py-1 rounded hover:bg-gray-700 transition-all flex items-center gap-1"
+          className="text-gray-500 hover:text-white text-xs px-2 py-1 max-md:min-h-9 rounded hover:bg-gray-700 transition-all flex items-center gap-1"
         >
           <X className="w-3.5 h-3.5" /> Cancelar
         </button>
@@ -527,7 +527,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
             key={t.key}
             onClick={() => handleTabChange(t.key)}
             className={[
-              'py-2.5 rounded-xl text-[10px] font-bold border transition-all flex flex-col items-center gap-1',
+              'py-2 md:py-2.5 min-w-0 rounded-xl text-[10px] font-bold border transition-all flex flex-col items-center gap-1',
               tab === t.key
                 ? 'bg-blue-600 border-blue-500 text-white'
                 : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white hover:border-gray-500',
@@ -551,7 +551,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
           {prodSel && (
             <div ref={painelProdutoRef} className="space-y-2">
               <div className="overflow-x-auto rounded-lg border border-gray-700">
-                <table className="w-full table-fixed" style={{ minWidth: 620 }}>
+                <table className="w-full block md:table md:table-fixed md:min-w-[620px]">
                   <colgroup>
                     <col />
                     <col style={{ width: 48 }} />
@@ -560,7 +560,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                     <col style={{ width: 112 }} />
                     <col style={{ width: 40 }} />
                   </colgroup>
-                  <thead>
+                  <thead className="hidden md:table-header-group">
                     <tr className="text-[11px] font-bold text-gray-400 uppercase bg-gray-800/50 border-b border-gray-700">
                       <th className="px-2 py-1 text-left">Descrição</th>
                       <th className="px-1 py-1 text-center">Un.</th>
@@ -570,44 +570,47 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                       <th className="px-1 py-1"></th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr className="hover:bg-gray-800/20">
-                      <td className="px-2 py-2">
+                  <tbody className="block md:table-row-group">
+                    <tr className="grid grid-cols-3 gap-x-1.5 gap-y-1 p-2 md:p-0 md:table-row hover:bg-gray-800/20">
+                      <td className="col-span-3 min-w-0 md:px-2 md:py-2">
                         <input
                           value={descricao}
                           onChange={e => setDescricao(e.target.value)}
                           title={descricao}
-                          className="bg-[#111827] border border-gray-700 rounded-md px-1.5 py-1.5 text-white text-sm font-semibold focus:outline-none focus:border-blue-500 transition-colors w-full"
+                          className="bg-[#111827] border border-gray-700 rounded-md px-1.5 py-1.5 text-white text-base md:text-sm font-semibold focus:outline-none focus:border-blue-500 transition-colors w-full"
                         />
                       </td>
-                      <td className="px-1 py-1 text-center text-xs text-gray-400">{prodPorM2 ? 'm²' : 'un'}</td>
-                      <td className="px-1 py-1">
+                      <td className="hidden md:table-cell px-1 py-1 text-center text-xs text-gray-400">{prodPorM2 ? 'm²' : 'un'}</td>
+                      <td className="md:px-1 md:py-1 min-w-0">
+                        <span className="md:hidden block text-[10px] text-gray-500 uppercase">Qtd. ({prodPorM2 ? 'm²' : 'un'})</span>
                         <QtdInput
                           id="orc-catalogo-qtd"
                           value={quantidade}
                           onChange={setQuantidade}
                           onEnter={() => { if (valido) handleAdicionar({ continuar: true }); }}
-                          className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0 text-right"
+                          className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0 text-right"
                         />
                       </td>
-                      <td className="px-1 py-1">
+                      <td className="md:px-1 md:py-1 min-w-0">
+                        <span className="md:hidden block text-[10px] text-gray-500 uppercase">{prodPorM2 ? 'Preço /m²' : 'Preço unit.'}</span>
                         <MoneyInput
                           value={precoLivre}
                           onChange={v => setPrecoLivre(String(v))}
-                          className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0 text-right"
+                          className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0 text-right"
                         />
                       </td>
-                      <td className="px-2 py-1 text-right font-bold text-white text-sm whitespace-nowrap">
+                      <td className="md:px-2 md:py-1 text-left md:text-right font-bold text-white text-sm whitespace-nowrap self-center">
+                        <span className="md:hidden block text-[10px] text-gray-500 uppercase font-normal">Total</span>
                         {fmtBRL(totalEfetivo)}
                       </td>
-                      <td className="px-1 py-1">
+                      <td className="md:px-1 md:py-1 self-center justify-self-end">
                         <button
                           title="Remover produto"
                           onClick={() => {
                             setProdSel(null); setProdutoId(null);
                             setDescricao(''); setPrecoLivre(''); setAreaM2('');
                           }}
-                          className="text-gray-600 hover:text-red-400 transition-colors inline-flex mx-auto"
+                          className="text-gray-600 hover:text-red-400 transition-colors inline-flex mx-auto max-md:p-2"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -618,7 +621,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
               </div>
 
               {podeVerCustos && mostrarCusto && custoItemTotal != null && (
-                <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold text-red-400 uppercase flex items-center gap-1">
                     🔒 Custo (só você vê — não sai na impressão)
                   </span>
@@ -645,7 +648,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                       onChange={setAreaM2}
                       onEnter={() => document.getElementById('orc-catalogo-qtd')?.focus()}
                       placeholder="Ex: 1.250"
-                      className="bg-[#111827] border border-blue-500/50 rounded-md px-2 py-1.5 text-blue-300 text-sm focus:outline-none focus:border-blue-400 transition-colors w-full text-right"
+                      className="bg-[#111827] border border-blue-500/50 rounded-md px-2 py-1.5 text-blue-300 text-base md:text-sm focus:outline-none focus:border-blue-400 transition-colors w-full text-right"
                     />
                   </div>
                   {!areaOk && (
@@ -660,7 +663,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
 
           {/* Buscar produto do catálogo (igual à Nova Venda) */}
           <div ref={buscaWrapRef}>
-            <div className="flex items-center gap-2 bg-[#0d1117] border border-blue-500/30 rounded-lg px-2.5 py-1.5 focus-within:border-blue-500 transition-colors">
+            <div className="flex items-center gap-2 min-w-0 bg-[#0d1117] border border-blue-500/30 rounded-lg px-2.5 py-1.5 focus-within:border-blue-500 transition-colors">
               <Search className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
               <input
                 ref={buscaRef}
@@ -695,7 +698,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                   }
                 }}
                 placeholder="Adicionar produto: nome ou SKU (setas + Enter)"
-                className="flex-1 bg-transparent text-white text-xs placeholder-gray-600 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-white text-base md:text-xs placeholder-gray-600 focus:outline-none"
               />
             </div>
             {produtos.filter(p => p.status === 'ativo').length === 0 && (
@@ -755,7 +758,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
           <input
             value={descricao}
             onChange={e => setDescricao(e.target.value)}
-            className={IN_BASE + ' py-2.5 text-sm'}
+            className={IN_BASE + ' py-2.5 md:text-sm'}
             placeholder="Ex: Banner lona brilho 2×1m"
           />
         </div>
@@ -796,9 +799,9 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
 
           {matSel && (
             <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-2.5 space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] text-blue-400 uppercase font-bold">Descrição</span>
-                <span className="text-sm font-bold text-white">{matSel.nome}</span>
+                <span className="text-sm font-bold text-white text-right min-w-0 break-words">{matSel.nome}</span>
               </div>
               <div>
                 <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1.5">
@@ -874,7 +877,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
             <button
               onClick={() => setAcabId('')}
               className={[
-                'px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-all',
+                'px-3 py-1.5 max-md:min-h-9 rounded-lg text-[10px] font-bold border transition-all',
                 !acabId
                   ? 'bg-gray-600 border-gray-500 text-white'
                   : 'bg-gray-800 border-gray-700 text-gray-500 hover:text-white',
@@ -887,7 +890,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                 key={a.id}
                 onClick={() => setAcabId(a.id)}
                 className={[
-                  'px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-all',
+                  'px-3 py-1.5 max-md:min-h-9 rounded-lg text-[10px] font-bold border transition-all',
                   acabId === a.id
                     ? 'bg-blue-600/30 border-blue-500 text-blue-300'
                     : 'bg-gray-800 border-gray-700 text-gray-500 hover:text-white hover:border-gray-500',
@@ -915,7 +918,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
 
       {/* ── ACRÉSCIMO DA ARTE ── */}
       {(tab !== 'catalogo' || prodSel) && (
-        <div className="flex items-center justify-between py-2 border-t border-gray-800">
+        <div className="flex items-center justify-between gap-2 flex-wrap py-2 border-t border-gray-800">
           <div className="flex items-center gap-2">
             {/*
               O "?" fica FORA do <label> clicável de propósito. Antes ele
@@ -958,13 +961,13 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
       )}
 
       {/* ── PREVIEW + BOTÃO ── */}
-      <div className="flex items-end justify-between pt-3 border-t border-gray-700">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pt-3 border-t border-gray-700">
+        <div className="min-w-0">
           {totalEfetivo > 0 ? (
             <>
               <p className="text-[10px] text-gray-500">Total do item</p>
-              <div className="flex items-center gap-2">
-                <p className="text-3xl font-black text-green-400">{fmtBRL(totalEfetivo)}</p>
+              <div className="flex items-center gap-x-2 flex-wrap">
+                <p className="text-2xl md:text-3xl font-black text-green-400">{fmtBRL(totalEfetivo)}</p>
                 <div className="flex items-center gap-1.5">
                   <button type="button" onClick={() => arredondarItem('baixo')}
                     title={`Arredondar para ${fmtBRL(proximoMultiploCinco(totalEfetivo, 'baixo'))}`}
@@ -1027,7 +1030,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
           onClick={() => handleAdicionar()}
           disabled={!valido}
           className={[
-            'px-8 py-3 rounded-xl font-bold text-sm transition-all',
+            'px-8 py-3 max-sm:w-full max-sm:flex max-sm:justify-center rounded-xl font-bold text-sm transition-all',
             valido
               ? 'bg-green-600 hover:bg-green-500 text-white cursor-pointer'
               : 'bg-gray-700 text-gray-500 cursor-not-allowed',

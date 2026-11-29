@@ -165,8 +165,7 @@ export function EditorLayoutImpressao({ tipo, value, onChange, empresa }: Editor
             transform não encolhe o espaço de layout, "fit-content" não funciona
             aqui, por isso o valor fixo (210mm × 0.6 ≈ 476px + padding). */}
         <div
-          className="bg-gray-700 rounded-xl overflow-hidden border border-gray-600"
-          style={{ width: 520 }}
+          className="bg-gray-700 rounded-xl overflow-hidden border border-gray-600 w-[520px] max-w-full"
         >
           <div className="overflow-auto p-3" style={{ maxHeight: 700 }}>
             <div style={{ transform: 'scale(0.6)', transformOrigin: 'top left', width: '210mm' }}>

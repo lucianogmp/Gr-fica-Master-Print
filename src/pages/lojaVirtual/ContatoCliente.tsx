@@ -106,7 +106,7 @@ export function ContatoClienteModal({ pedido, itens, aberto, onClose, modo = 'pe
         </>
       }>
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <label htmlFor="contato-fone" className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">WhatsApp</label>
           <input id="contato-fone" value={fone} onChange={e => setFone(e.target.value)} inputMode="tel" placeholder="DDD + número"
             className="!w-44 !py-1.5 bg-[#111827] border border-gray-700 rounded-lg text-white" />

@@ -323,10 +323,10 @@ export function LojaVirtual() {
     (obs ?? '').split('\n').find(l => l.startsWith(prefixo))?.slice(prefixo.length) ?? '';
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2 flex-wrap">
             <Globe className="w-6 h-6 text-blue-400" /> Loja virtual
             {novos > 0 && (
               <span className="bg-red-500 text-white text-[11px] font-black px-2 h-5 rounded-full flex items-center gap-1 animate-pulse">
@@ -336,16 +336,16 @@ export function LojaVirtual() {
           </h1>
           <p className="text-xs text-gray-500">Pedidos feitos no site{mes ? ' neste mês' : ''}. Confira a arte e o pagamento e aprove para virar venda.</p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap max-md:w-full">
           {([
             ['Em aberto', emAberto.length, soma(emAberto), Clock, 'text-amber-400'],
             ['Concluídos', concluidos.length, soma(concluidos), ShoppingCart, 'text-green-400'],
           ] as const).map(([rot, qtd, tot, Icone, cor]) => (
-            <div key={rot} className="bg-[#1f2937] border border-gray-700 rounded-lg px-3.5 py-2 min-w-[210px]">
+            <div key={rot} className="bg-[#1f2937] border border-gray-700 rounded-lg px-3 md:px-3.5 py-2 md:min-w-[210px] max-md:flex-1 max-md:min-w-0">
               <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                 <Icone className={`w-3.5 h-3.5 ${cor}`} /> {rot}
               </p>
-              <div className="grid grid-cols-[auto_1fr] gap-x-4 items-baseline">
+              <div className="grid grid-cols-[auto_1fr] gap-x-3 md:gap-x-4 items-baseline">
                 <span className="text-[10px] text-gray-500">Pedidos</span>
                 <span className={`text-sm font-black text-right tabular-nums ${cor}`}>{qtd}</span>
                 <span className="text-[10px] text-gray-500">Valor</span>
@@ -356,10 +356,10 @@ export function LojaVirtual() {
         </div>
       </div>
 
-      <div className="flex gap-1 border-b border-gray-700">
+      <div className="flex gap-1 border-b border-gray-700 overflow-x-auto">
         {([['pedidos', 'Pedidos'], ['relatorios', 'Relatórios']] as const).map(([id, rot]) => (
           <button key={id} onClick={() => setVisao(id)}
-            className={`px-4 py-2 text-sm font-bold border-b-2 -mb-px transition-all ${visao === id ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'}`}>
+            className={`px-4 py-2 max-md:min-h-10 text-sm font-bold border-b-2 -mb-px transition-all whitespace-nowrap ${visao === id ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'}`}>
             {rot}
           </button>
         ))}
@@ -371,12 +371,12 @@ export function LojaVirtual() {
       <div className="flex gap-2 flex-wrap items-center">
         {/* Mês: abre no mês atual; "Ver todos os meses" mostra tudo; pesquisar procura em todos os meses */}
         <div className="flex items-center gap-1 bg-[#1f2937] border border-gray-700 rounded-xl px-1.5 py-1.5 flex-shrink-0">
-          <button onClick={() => deslocarMes(-1)} title="Mês anterior" className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+          <button onClick={() => deslocarMes(-1)} title="Mês anterior" className="p-2 md:p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
             <ChevronLeft className="w-4 h-4" />
           </button>
           <MonthInput value={mes} onChange={v => setMes(v || null)}
-            className="bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-xs font-bold capitalize min-w-[132px]" />
-          <button onClick={() => deslocarMes(1)} title="Próximo mês" className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+            className="bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-base md:text-xs font-bold capitalize min-w-[132px]" />
+          <button onClick={() => deslocarMes(1)} title="Próximo mês" className="p-2 md:p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -385,10 +385,10 @@ export function LojaVirtual() {
         ) : (
           <button onClick={() => setMes(mesAtualYM)} className="text-[11px] font-bold text-blue-400 hover:text-blue-300 underline flex-shrink-0">Voltar pro mês atual</button>
         )}
-        <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap">
+        <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap max-md:w-full">
           {ABAS.map(a => (
             <button key={a.id} onClick={() => setAba(a.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${aba === a.id ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}>
+              className={`px-3 py-1.5 max-md:min-h-9 max-md:flex-1 rounded-lg text-xs font-bold transition-all ${aba === a.id ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}>
               <span className="inline-flex items-center gap-2">
                 {a.rotulo}
                 <span className={`min-w-[1.25rem] px-1.5 rounded-full text-[10px] leading-4 text-center tabular-nums ${aba === a.id ? 'bg-white/20' : 'bg-gray-700/70 text-gray-300'}`}>{contagem(a.id)}</span>
@@ -396,10 +396,10 @@ export function LojaVirtual() {
             </button>
           ))}
         </div>
-        <div className="relative flex-1 min-w-48">
+        <div className="relative flex-1 min-w-40 md:min-w-48">
           <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar cliente, nº do pedido..."
-            className="!pl-10 w-full bg-[#1f2937] border border-gray-700 rounded-xl pr-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+            className="!pl-10 w-full bg-[#1f2937] border border-gray-700 rounded-xl pr-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
         </div>
         <OrdenarMenu
           valor={ordenacao}
@@ -415,45 +415,45 @@ export function LojaVirtual() {
       </div>
       {buscando && <p className="text-[11px] text-gray-500">Pesquisando em todos os meses: {filtrados.length} pedido(s) encontrado(s) nesta aba.</p>}
 
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-x-auto md:overflow-hidden">
         <table className="w-full text-sm">
           <thead className="text-[10px] uppercase tracking-wider text-gray-500 border-b border-gray-700">
             <tr>
-              <th className="text-left px-4 py-2.5">Pedido</th>
-              <th className="text-left px-4 py-2.5">Cliente</th>
-              <th className="text-left px-4 py-2.5 hidden md:table-cell">Data</th>
-              <th className="text-left px-4 py-2.5 hidden lg:table-cell">Recebimento</th>
-              <th className="text-left px-4 py-2.5 hidden md:table-cell">Pagamento</th>
-              <th className="text-right px-4 py-2.5">Total</th>
-              <th className="text-left px-4 py-2.5">Situação</th>
+              <th className="text-left px-2 md:px-4 py-2.5">Pedido</th>
+              <th className="text-left px-2 md:px-4 py-2.5">Cliente</th>
+              <th className="text-left px-2 md:px-4 py-2.5 hidden md:table-cell">Data</th>
+              <th className="text-left px-2 md:px-4 py-2.5 hidden lg:table-cell">Recebimento</th>
+              <th className="text-left px-2 md:px-4 py-2.5 hidden md:table-cell">Pagamento</th>
+              <th className="text-right px-2 md:px-4 py-2.5">Total</th>
+              <th className="text-left px-2 md:px-4 py-2.5">Situação</th>
             </tr>
           </thead>
           <tbody>
-            {isLoading && <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500 animate-pulse">Carregando...</td></tr>}
+            {isLoading && <tr><td colSpan={7} className="px-2 md:px-4 py-8 text-center text-gray-500 animate-pulse">Carregando...</td></tr>}
             {!isLoading && filtrados.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-gray-500">Nenhum pedido aqui.</td></tr>
+              <tr><td colSpan={7} className="px-2 md:px-4 py-10 text-center text-gray-500">Nenhum pedido aqui.</td></tr>
             )}
             {filtrados.map(({ p, s }) => (
               <tr key={p.id} onClick={() => abrir(p)} className="border-b border-gray-800 last:border-0 hover:bg-gray-700/30 cursor-pointer transition-colors">
-                <td className="px-4 py-3 font-bold text-white whitespace-nowrap">
+                <td className="px-2 md:px-4 py-3 font-bold text-white whitespace-nowrap">
                   <span className="inline-flex items-center gap-2">
                     {!p.loja_visto_em && s !== 'concluido' && s !== 'recusado' && <span title="Pedido novo" className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-lg shadow-red-500/50 animate-pulse" />}
                     #{p.numero ?? '—'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-gray-300 max-w-[220px] truncate">{p.cliente_nome}</td>
-                <td className="px-4 py-3 text-gray-400 hidden md:table-cell whitespace-nowrap">{dataBR(p.created_at)}</td>
-                <td className="px-4 py-3 text-gray-400 hidden lg:table-cell max-w-[260px] truncate">{linhaRecebimento(p.observacoes, 'Recebimento: ') || '—'}</td>
-                <td className="px-4 py-3 hidden md:table-cell whitespace-nowrap text-xs">
+                <td className="px-2 md:px-4 py-3 text-gray-300 max-w-[120px] sm:max-w-[220px] truncate">{p.cliente_nome}</td>
+                <td className="px-2 md:px-4 py-3 text-gray-400 hidden md:table-cell whitespace-nowrap">{dataBR(p.created_at)}</td>
+                <td className="px-2 md:px-4 py-3 text-gray-400 hidden lg:table-cell max-w-[260px] truncate">{linhaRecebimento(p.observacoes, 'Recebimento: ') || '—'}</td>
+                <td className="px-2 md:px-4 py-3 hidden md:table-cell whitespace-nowrap text-xs">
                   {resumoPagamento(p.pagamentos)
                     ? <span className="text-green-400 font-semibold">{resumoPagamento(p.pagamentos)}</span>
                     : <span className="text-gray-500">{s === 'aguardando' ? 'Aguardando' : 'A combinar'}</span>}
                 </td>
-                <td className="px-4 py-3 text-right font-bold text-white whitespace-nowrap">{valor(Number(p.total ?? 0))}</td>
+                <td className="px-2 md:px-4 py-3 text-right font-bold text-white whitespace-nowrap">{valor(Number(p.total ?? 0))}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border whitespace-nowrap ${ROTULO[s].cor}`}>{textoSituacao(s, p)}</span>
                   {(s === 'venda' || s === 'concluido') && p.venda && (
-                    <span className="ml-2 text-[10px] text-gray-500">Venda #{p.venda.numero ?? '—'} · {STATUS_VENDA[p.venda.status as keyof typeof STATUS_VENDA]?.label ?? p.venda.status}</span>
+                    <span className="block md:inline md:ml-2 text-[10px] text-gray-500">Venda #{p.venda.numero ?? '—'} · {STATUS_VENDA[p.venda.status as keyof typeof STATUS_VENDA]?.label ?? p.venda.status}</span>
                   )}
                 </td>
               </tr>
@@ -545,15 +545,15 @@ export function LojaVirtual() {
                 <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Rastreio (Correios)</p>
                 <div className="flex items-center gap-2 flex-wrap">
                   <input value={codigoRast} onChange={e => setCodigoRast(e.target.value.toUpperCase())} maxLength={13} placeholder="AA123456789BR" aria-label="Código de rastreio"
-                    className="!w-44 !py-1.5 bg-[#111827] border border-gray-700 rounded-lg text-white font-mono" />
+                    className="!w-44 !py-1.5 !text-base md:!text-sm bg-[#111827] border border-gray-700 rounded-lg text-white font-mono" />
                   <button
                     onClick={() => salvarRastreio.mutate({ id: aberto.id, codigo: codigoLimpo })}
                     disabled={salvarRastreio.isPending || codigoLimpo === (aberto.codigo_rastreio ?? '') || (codigoLimpo !== '' && !codigoValido)}
-                    className="px-3 py-1.5 rounded-lg text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50">Salvar código</button>
+                    className="px-3 py-1.5 max-md:min-h-10 rounded-lg text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50">Salvar código</button>
                   <button
                     onClick={() => { setModoContato('envio'); setContatoAberto(true); }}
                     disabled={!aberto.codigo_rastreio || codigoLimpo !== aberto.codigo_rastreio}
-                    className="px-3 py-1.5 rounded-lg text-sm font-bold text-green-300 border border-green-500/30 hover:bg-green-600/10 disabled:opacity-40 flex items-center gap-1.5">
+                    className="px-3 py-1.5 max-md:min-h-10 rounded-lg text-sm font-bold text-green-300 border border-green-500/30 hover:bg-green-600/10 disabled:opacity-40 flex items-center gap-1.5">
                     <Truck className="w-4 h-4" /> Avisar envio no WhatsApp
                   </button>
                 </div>
@@ -569,7 +569,7 @@ export function LojaVirtual() {
                 {itens.map(i => (
                   <div key={i.id} className="px-3 py-2 border-b border-gray-800 last:border-0">
                     <div className="flex justify-between gap-3 text-sm">
-                      <span className="text-gray-200">{Number(i.quantidade)} × {i.descricao}</span>
+                      <span className="text-gray-200 min-w-0 break-words">{Number(i.quantidade)} × {i.descricao}</span>
                       <span className="font-bold text-white whitespace-nowrap">{valor(Number(i.total))}</span>
                     </div>
                     {i.observacao_item && <p className="text-[11px] text-amber-300/80 mt-0.5">{i.observacao_item}</p>}

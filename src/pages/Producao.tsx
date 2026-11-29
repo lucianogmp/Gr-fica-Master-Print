@@ -104,7 +104,7 @@ export function Producao() {
             Kanban — arraste para mover · pedidos entregues somem após 30 dias
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap max-md:w-full">
           {/* KPIs — encaixados na mesma linha do título, compactos */}
           <KpiCard compact label="Total em aberto" value={total}     icon={ClipboardList} color="text-blue-400" />
           <KpiCard compact label="Urgentes"        value={urgentes}  icon={AlertCircle}   color="text-red-400" />
@@ -112,7 +112,7 @@ export function Producao() {
           <KpiCard compact label="Prontos"         value={prontos}   icon={CheckCircle2}  color="text-green-400" />
           <button
             onClick={() => abrirNova('fila')}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl font-bold text-xs transition-all shadow-md shadow-blue-900/30"
+            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 max-md:min-h-10 rounded-xl font-bold text-xs transition-all shadow-md shadow-blue-900/30"
           >
             + Nova Ordem
           </button>
@@ -124,7 +124,7 @@ export function Producao() {
           própria (igual Trello), e o próprio quadro fica com a altura
           disponível inteira, sem sobrar espaço embaixo. */}
       <div className="flex-1 min-h-0 overflow-x-auto pb-2">
-        <div className="flex gap-3 min-w-max h-full">
+        <div className="flex gap-2 md:gap-3 min-w-max h-full">
           {ETAPAS.map(etapa => {
             const cards  = porEtapa[etapa.key] ?? [];
             const isOver = dragOver === etapa.key;
@@ -135,7 +135,7 @@ export function Producao() {
                 onDragOver={e => handleDragOver(e, etapa.key)}
                 onDrop={() => handleDrop(etapa.key)}
                 onDragLeave={() => setDragOver(null)}
-                className={`w-64 flex-shrink-0 flex flex-col h-full rounded-xl border transition-all ${
+                className={`w-[80vw] max-w-72 md:max-w-none md:w-64 flex-shrink-0 flex flex-col h-full rounded-xl border transition-all ${
                   isOver ? 'border-blue-500 bg-blue-900/10' : 'border-gray-700 bg-[#1a2332]'
                 }`}
               >
@@ -150,7 +150,7 @@ export function Producao() {
                   </div>
                   <button
                     onClick={() => abrirNova(etapa.key)}
-                    className="text-gray-500 hover:text-white w-5 h-5 flex items-center justify-center rounded hover:bg-gray-700 transition-all text-base leading-none"
+                    className="text-gray-500 hover:text-white w-8 h-8 md:w-5 md:h-5 flex items-center justify-center rounded hover:bg-gray-700 transition-all text-base leading-none"
                   >
                     +
                   </button>
@@ -188,7 +188,7 @@ export function Producao() {
                         }`}
                       >
                         {/* Prioridade + prazo */}
-                        <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center justify-between gap-1 mb-1.5">
                           <span
                             className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded"
                             style={{ color: prio?.corTexto, backgroundColor: prio?.cor + '20' }}
@@ -210,7 +210,7 @@ export function Producao() {
                         </div>
 
                         {/* Título */}
-                        <p className="text-xs font-bold text-white leading-snug mb-1">{ordem.titulo}</p>
+                        <p className="text-xs font-bold text-white leading-snug mb-1 break-words">{ordem.titulo}</p>
 
                         {/* Venda vinculada */}
                         {venda && (
@@ -225,8 +225,8 @@ export function Producao() {
                         )}
 
                         {/* Footer: responsável + ações */}
-                        <div className="flex items-center justify-between pt-1.5 border-t border-gray-700/50 mt-1">
-                          <span className="text-[10px] text-gray-500 flex items-center gap-1">
+                        <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-gray-700/50 mt-1">
+                          <span className="text-[10px] text-gray-500 flex items-center gap-1 min-w-0 truncate">
                             {ordem.responsavel
                               ? <><User className="w-3 h-3" /> {ordem.responsavel}</>
                               : ''}
@@ -236,14 +236,14 @@ export function Producao() {
                               <button
                                 onClick={e => { e.stopPropagation(); navigate(`/vendas/nova/${ordem.venda_id}`, { state: { from: '/producao' } }); }}
                                 title="Abrir a venda desta ordem"
-                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 transition-all"
+                                className="flex items-center gap-1 text-[10px] px-2 py-1.5 md:py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 transition-all"
                               >
                                 <ExternalLink className="w-3 h-3" /> Venda
                               </button>
                             )}
                             <button
                               onClick={e => { e.stopPropagation(); abrirEditar(ordem); }}
-                              className="text-[10px] px-2 py-0.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-300 transition-all"
+                              className="text-[10px] px-2 py-1.5 md:py-0.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-300 transition-all"
                             >
                               Editar
                             </button>
@@ -252,7 +252,7 @@ export function Producao() {
                                 e.stopPropagation();
                                 if (confirm('Remover ordem?')) deletar(ordem.id);
                               }}
-                              className="flex items-center px-1.5 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-all"
+                              className="flex items-center px-2 md:px-1.5 py-1.5 md:py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-all"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -269,7 +269,7 @@ export function Producao() {
                                 moverEtapa({ id: ordem.id, etapa: novaEtapa });
                               }
                             }}
-                            className="mt-1.5 w-full text-[10px] font-bold py-0.5 rounded-md border border-dashed border-gray-600 text-gray-500 hover:border-green-500/50 hover:text-green-400 hover:bg-green-500/5 transition-all flex items-center justify-center gap-1"
+                            className="mt-1.5 w-full text-[10px] font-bold py-2 md:py-0.5 rounded-md border border-dashed border-gray-600 text-gray-500 hover:border-green-500/50 hover:text-green-400 hover:bg-green-500/5 transition-all flex items-center justify-center gap-1"
                           >
                             <ArrowRight className="w-3 h-3" />
                             {ETAPAS[ETAPAS.findIndex(e => e.key === etapa.key) + 1]?.label}
