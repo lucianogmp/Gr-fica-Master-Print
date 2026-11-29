@@ -9,7 +9,7 @@ import { MoneyInput } from '../ui/MoneyInput';
 import { DateInput } from '../ui/DateInput';
 import { DarkSelect } from '../ui/DarkSelect';
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const LABEL = "text-xs font-bold text-gray-400 uppercase block mb-1";
 const hojeISO = () => new Date().toISOString().split('T')[0];
 
@@ -31,7 +31,7 @@ export function ModalTransferencia({ aberto, onFechar }: { aberto: boolean; onFe
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl p-5 w-full max-w-md space-y-3">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl p-3 md:p-5 w-full max-w-md space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-black text-white flex items-center gap-2">
             <ArrowLeftRight className="w-5 h-5 text-blue-400" /> Transferência entre contas
@@ -86,7 +86,7 @@ export function ModalTransferencia({ aberto, onFechar }: { aberto: boolean; onFe
               className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-sm font-medium transition-all">Cancelar</button>
             <button type="submit"
               disabled={isTransferindo || !f.origemId || !f.destinoId || f.origemId === f.destinoId || !f.valor}
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
+              className="px-3 md:px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
               {isTransferindo ? 'Transferindo...' : 'Transferir'}
             </button>
           </div>

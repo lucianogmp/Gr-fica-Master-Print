@@ -8,7 +8,7 @@ import { MoneyInput } from '../../components/ui/MoneyInput';
 
 const fmtBRL = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtPct = (v: number) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
-const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-sm focus:outline-none focus:border-blue-500';
+const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-sm focus:outline-none focus:border-blue-500';
 
 function Campo({ label, dica, children }: { label: string; dica?: string; children: React.ReactNode }) {
   return (
@@ -83,14 +83,14 @@ export function SimuladorImpostos() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className={CARD}>
             <h2 className="text-xs font-black text-white">Hoje: MEI (DAS fixo)</h2>
-            <div className="text-2xl font-black text-green-400 leading-none">{fmtBRL(dasTotal)}</div>
+            <div className="text-xl md:text-2xl font-black text-green-400 leading-none">{fmtBRL(dasTotal)}</div>
             <p className="text-xs text-gray-400">Carga sobre o faturamento: <b className="text-white">{fmtPct(cargaMei)}</b> · mesmo valor vendendo pouco ou muito.</p>
             <p className="text-[10px] text-gray-500">Nota p/ cliente final: sem destaque de CBS/IBS. Cliente PJ aproveita crédito limitado.</p>
           </div>
 
           <div className={CARD}>
             <h2 className="text-xs font-black text-white">Se fosse regime regular (só CBS+IBS)</h2>
-            <div className="text-2xl font-black text-orange-400 leading-none">{fmtBRL(aPagarRegular)}</div>
+            <div className="text-xl md:text-2xl font-black text-orange-400 leading-none">{fmtBRL(aPagarRegular)}</div>
             <p className="text-xs text-gray-400">Débito {fmtBRL(debito)} − crédito {fmtBRL(credito)} · carga <b className="text-white">{fmtPct(cargaRegular)}</b></p>
             <p className="text-xs text-gray-400">Diferença p/ MEI: <b className={aPagarRegular > dasTotal ? 'text-red-400' : 'text-green-400'}>{aPagarRegular > dasTotal ? '+' : '−'}{fmtBRL(Math.abs(aPagarRegular - dasTotal))}</b>/mês</p>
             <p className="text-[10px] text-gray-500">Sem IRPJ/CSLL, ISS/ICMS nem folha — só a parte de consumo.</p>
@@ -98,14 +98,14 @@ export function SimuladorImpostos() {
 
           <div className={CARD}>
             <h2 className="text-xs font-black text-white">2026 — período de teste</h2>
-            <div className="text-2xl font-black text-white leading-none">{fmtBRL(teste2026)}</div>
+            <div className="text-xl md:text-2xl font-black text-white leading-none">{fmtBRL(teste2026)}</div>
             <p className="text-xs text-gray-400">CBS 0,9% + IBS 0,1% sobre a nota; só informativo e compensável.</p>
             <p className="text-[10px] text-gray-500">MEI no regime padrão não precisa destacar isso na nota.</p>
           </div>
 
           <div className={CARD}>
             <h2 className="text-xs font-black text-white">Clientes empresa (PJ)</h2>
-            <div className="text-2xl font-black text-white leading-none">{fmtBRL(creditoPerdidoCliente)}</div>
+            <div className="text-xl md:text-2xl font-black text-white leading-none">{fmtBRL(creditoPerdidoCliente)}</div>
             <p className="text-xs text-gray-400">Vendas p/ PJ: {fmtBRL(vendasPJ)}/mês — crédito máximo que o cliente PJ aproveitaria no regime regular.</p>
             <p className="text-[10px] text-gray-500">Teto teórico; alguns PJ podem preferir nota cheia. Decidir com o contador.</p>
           </div>

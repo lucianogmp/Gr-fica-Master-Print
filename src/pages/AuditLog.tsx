@@ -17,7 +17,7 @@ const OP_COR: Record<string, string> = {
   DELETE: 'bg-red-500/15 text-red-400 border-red-500/30',
 };
 
-const IN = "bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 function DiffViewer({
   antes, depois,
@@ -121,7 +121,7 @@ function AuditRow({ entry }: { entry: import('../hooks/useAuditLog').AuditEntry 
 
       {aberto && (
         <tr className="border-b border-gray-800 bg-gray-900/50">
-          <td colSpan={5} className="px-6 py-4">
+          <td colSpan={5} className="px-3 md:px-6 py-4">
             <DiffViewer antes={entry.dados_antes} depois={entry.dados_depois} />
           </td>
         </tr>
@@ -144,9 +144,9 @@ export function AuditLog() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <ShieldCheck className="w-6 h-6 text-blue-400" /> Log de Auditoria
         </h1>
         <p className="text-gray-500 text-sm">

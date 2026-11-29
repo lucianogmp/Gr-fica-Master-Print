@@ -4,7 +4,7 @@ import { LucideIcon } from 'lucide-react';
 import { useSalvarToken } from '../../hooks/useConfiguracoes';
 import { useState } from 'react';
 
-export const IN   = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+export const IN   = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 export const IN_N = IN + " [appearance:textfield]";
 
 export function Lbl({ children }: { children: React.ReactNode }) {
@@ -40,7 +40,7 @@ export function TokenField({ label, nome }: { label: string; nome: string }) {
           value={valor}
           onChange={e => { setValor(e.target.value); setSalvo(false); }}
           placeholder="Cole o token aqui..."
-          className="flex-1 bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500"
+          className="flex-1 bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500"
         />
         <button
           onClick={() => mutate({ nome, valor }, { onSuccess: () => { setValor(''); setSalvo(true); } })}

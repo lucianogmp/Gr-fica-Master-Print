@@ -29,7 +29,7 @@ const grupoDe = (nome: string) => {
   return 'Outros';
 };
 
-const IN = 'bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-blue-500';
+const IN = 'bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs focus:outline-none focus:border-blue-500';
 
 async function exportar(nome: string, linhas: LinhaFechamento[]) {
   const XLSX = await import('xlsx');
@@ -147,10 +147,10 @@ export function FechamentoFornecedor() {
   }, [abertos]);
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 md:p-6 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <Truck className="w-6 h-6 text-orange-400" /> Fechamento de fornecedor
           </h1>
           <p className="text-gray-500 text-sm">Itens terceirizados vendidos (adesivo, lona…) — marque, escolha o fornecedor e pague.</p>
@@ -174,7 +174,7 @@ export function FechamentoFornecedor() {
         <>
           <div className="flex items-center gap-2 flex-wrap">
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por cliente, arquivo ou produto..."
-              className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+              className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
             <div className="w-40">
               <DarkSelect value={filtroTipo} onChange={setFiltroTipo} options={opcoesTipo} placeholder="Todos os tipos" size="sm" />
             </div>

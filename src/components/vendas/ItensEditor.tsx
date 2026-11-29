@@ -22,7 +22,7 @@ const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'curren
 
 const IN = [
   'bg-[#111827]', 'border border-gray-700', 'rounded-md', 'px-1.5', 'py-1.5',
-  'text-white', 'text-sm', 'focus:outline-none', 'focus:border-blue-500',
+  'text-white', 'text-base md:text-sm', 'focus:outline-none', 'focus:border-blue-500',
   'transition-colors', 'w-full',
 ].join(' ');
 
@@ -351,7 +351,7 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
       {itens.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-gray-700">
           {/* table-fixed + larguras iguais: Qtd., Preço e Desconto ficam do mesmo tamanho e não cortam o número */}
-          <table className="w-full table-fixed tabela-itens" style={{ minWidth: 780 }}>
+          <table data-sem-cartoes className="w-full block md:table md:table-fixed tabela-itens md:min-w-[780px]">
             <colgroup>
               <col />
               <col style={{ width: 48 }} />
@@ -361,7 +361,7 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
               <col style={{ width: 112 }} />
               <col style={{ width: 84 }} />
             </colgroup>
-            <thead>
+            <thead className="hidden md:table-header-group">
               <tr className="text-[11px] font-bold text-gray-400 uppercase bg-gray-800/50 border-b border-gray-700">
                 <th className="px-2 py-1 text-left">Descrição</th>
                 <th className="px-1 py-1 text-center">Un.</th>
@@ -372,9 +372,9 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
                 <th className="px-1 py-1"></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {itens.map((it, i) => (
-                <tr key={i} className="border-b border-gray-800 last:border-0 hover:bg-gray-800/20"
+                <tr key={i} className="grid grid-cols-3 gap-x-1.5 gap-y-1 p-2 md:p-0 md:table-row border-b border-gray-800 last:border-0 hover:bg-gray-800/20"
                   onKeyDownCapture={e => {
                     // Enter em qualquer campo numérico da linha (qtd, preço, desconto) → volta pra busca do próximo item
                     if (e.key === 'Enter' && editandoNome !== i && (e.target as HTMLElement).tagName === 'INPUT') {
@@ -383,7 +383,7 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
                       setTimeout(() => buscaInputRef.current?.focus(), 0);
                     }
                   }}>
-                  <td className="px-2 py-2">
+                  <td className="col-span-3 min-w-0 md:px-2 md:py-2">
                     {editandoNome === i ? (
                       <input autoFocus value={it.descricao} className={IN}
                         onChange={e => atualizarItem(i, 'descricao', e.target.value)}
@@ -402,26 +402,30 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
                       </>
                     )}
                   </td>
-                  <td className="px-1 py-1 text-center text-xs text-gray-400">{it.unidade ?? 'un'}</td>
-                  <td className="px-1 py-1">
+                  <td className="hidden md:table-cell px-1 py-1 text-center text-xs text-gray-400">{it.unidade ?? 'un'}</td>
+                  <td className="md:px-1 md:py-1 min-w-0">
+                    <span className="md:hidden block text-[10px] text-gray-500 uppercase">Qtd. ({it.unidade ?? 'un'})</span>
                     <QtdInput id={`item-qtd-${i}`} value={String(it.quantidade ?? '')}
                       onChange={v => atualizarItem(i, 'quantidade', parseFloat(v) || 0)}
                       onEnter={() => buscaInputRef.current?.focus()}
                       className={IN_NUM + ' text-right px-2 min-w-0'} />
                   </td>
-                  <td className="px-1 py-1">
+                  <td className="md:px-1 md:py-1 min-w-0">
+                    <span className="md:hidden block text-[10px] text-gray-500 uppercase">Preço unit.</span>
                     <MoneyInput value={it.preco_unitario} onEnter={() => buscaInputRef.current?.focus()}
                       onChange={v => atualizarItem(i, 'preco_unitario', v)} className={IN + ' text-right px-2 min-w-0'} />
                   </td>
-                  <td className="px-1 py-1">
+                  <td className="md:px-1 md:py-1 min-w-0">
+                    <span className="md:hidden block text-[10px] text-gray-500 uppercase">Desc. R$</span>
                     <MoneyInput value={descontoEmReais(it as any)} onEnter={() => buscaInputRef.current?.focus()}
                       onChange={v => atualizarItem(i, 'desconto_valor' as any, v)} className={IN + ' text-right px-2 min-w-0'} placeholder="0,00" />
                   </td>
-                  <td className="px-2 py-1 text-right font-bold text-white text-sm whitespace-nowrap">
+                  <td className="col-span-2 md:col-span-1 md:px-2 md:py-1 text-left md:text-right font-bold text-white text-sm whitespace-nowrap self-center">
+                    <span className="md:hidden text-[10px] text-gray-500 uppercase font-normal mr-1">Total</span>
                     {fmtBRL(it.total)}
                   </td>
-                  <td className="px-1 py-1">
-                    <div className="flex items-center justify-center gap-1.5">
+                  <td className="md:px-1 md:py-1 self-center">
+                    <div className="flex items-center justify-end md:justify-center gap-3 md:gap-1.5 [&_button]:p-1.5 md:[&_button]:p-0">
                       {podeEditarProduto(it) && (
                         <button
                           title="Editar o cadastro deste produto (ao salvar, volta pra esta venda sem perder nada)"
@@ -449,10 +453,10 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
       )}
 
       {/* ── Buscar produto do catálogo ── */}
-      <div ref={wrapRef} className="flex items-stretch gap-2">
+      <div ref={wrapRef} className="flex flex-wrap md:flex-nowrap items-stretch gap-2">
         <div
           ref={inputRef}
-          className="flex-1 flex items-center gap-2 bg-[#0d1117] border border-blue-500/30 rounded-lg px-2.5 py-1.5 focus-within:border-blue-500 transition-colors"
+          className="flex-1 basis-full md:basis-auto min-w-0 flex items-center gap-2 bg-[#0d1117] border border-blue-500/30 rounded-lg px-2.5 py-1.5 focus-within:border-blue-500 transition-colors"
         >
           <Search className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
           <input
@@ -462,14 +466,14 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
             onFocus={() => { atualizarRect(); setMostrar(true); }}
             onKeyDown={handleBuscaKeyDown}
             placeholder="Adicionar produto: nome ou SKU (setas + Enter)"
-            className="flex-1 bg-transparent text-white text-xs placeholder-gray-600 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-white text-base md:text-xs placeholder-gray-600 focus:outline-none"
           />
         </div>
         <button
           type="button"
           onClick={() => setAbrirM2(true)}
           title="Calcular item por m² (largura × altura × quantidade)"
-          className="flex items-center gap-1.5 px-3 rounded-lg border border-blue-500/40 bg-blue-600/15 hover:bg-blue-600/30 text-blue-300 text-xs font-bold whitespace-nowrap transition-colors"
+          className="flex-1 md:flex-none justify-center min-h-10 md:min-h-0 flex items-center gap-1.5 px-3 rounded-lg border border-blue-500/40 bg-blue-600/15 hover:bg-blue-600/30 text-blue-300 text-xs font-bold whitespace-nowrap transition-colors"
         >
           <Ruler className="w-3.5 h-3.5" /> m² Material
         </button>
@@ -478,7 +482,7 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
             type="button"
             onClick={onCriarProduto}
             title="Cadastrar um produto novo (ao salvar, volta pra esta venda sem perder nada)"
-            className="flex items-center gap-1.5 px-3 rounded-lg border border-green-500/40 bg-green-600/15 hover:bg-green-600/30 text-green-300 text-xs font-bold whitespace-nowrap transition-colors"
+            className="flex-1 md:flex-none justify-center min-h-10 md:min-h-0 flex items-center gap-1.5 px-3 rounded-lg border border-green-500/40 bg-green-600/15 hover:bg-green-600/30 text-green-300 text-xs font-bold whitespace-nowrap transition-colors"
           >
             <PackagePlus className="w-3.5 h-3.5" /> Novo produto
           </button>
@@ -490,9 +494,9 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
       </div>
 
       {(abrirM2 || editandoM2 !== null) && createPortal(
-        <div className="fixed inset-0 z-[9990] bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4"
+        <div className="fixed inset-0 z-[9990] bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-2 md:p-4"
              onMouseDown={e => { if (e.target === e.currentTarget) { setAbrirM2(false); setEditandoM2(null); } }}>
-          <div className="w-full max-w-2xl my-6">
+          <div className="w-full max-w-2xl my-2 md:my-6">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-black text-white">{editandoM2 !== null ? 'Editar item' : 'Item por m² / material'}</h3>
               <button onClick={() => { setAbrirM2(false); setEditandoM2(null); }} className="text-gray-400 hover:text-white" title="Fechar">

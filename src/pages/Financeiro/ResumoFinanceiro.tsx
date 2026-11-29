@@ -93,7 +93,7 @@ export function ResumoFinanceiro() {
     <div className="p-4 md:p-6 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <PieChart className="w-6 h-6 text-blue-400" /> Resumo Financeiro
           </h1>
           <p className="text-gray-500 text-xs">Saldo das contas é de agora (acumulado). O resto segue o mês escolhido.</p>
@@ -116,7 +116,7 @@ export function ResumoFinanceiro() {
           <Building2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
           <div>
             <p className="text-[10px] text-gray-500 uppercase font-bold">Total em contas</p>
-            <p className={`text-3xl font-black leading-none ${totalGeral >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmtBRL(totalGeral)}</p>
+            <p className={`text-xl md:text-2xl md:text-3xl font-black leading-none ${totalGeral >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmtBRL(totalGeral)}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 flex-1 min-w-[260px]">

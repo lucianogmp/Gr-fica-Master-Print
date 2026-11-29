@@ -92,7 +92,7 @@ function MensagemWhatsAppEditor({ value, onChange }: { value: string; onChange: 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_520px] gap-4 items-start">
       <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-xs font-bold text-gray-400 uppercase">Texto enviado por WhatsApp (Orçamentos)</p>
           {value.trim() && (
             <button onClick={() => onChange('')}
@@ -106,7 +106,7 @@ function MensagemWhatsAppEditor({ value, onChange }: { value: string; onChange: 
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={MENSAGEM_WHATSAPP_ORC_DEFAULT}
-          className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-xs font-mono leading-relaxed resize-y focus:outline-none focus:border-blue-500"
+          className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-xs font-mono leading-relaxed resize-y focus:outline-none focus:border-blue-500"
         />
         <div>
           <p className="text-[10px] font-bold text-gray-500 uppercase mb-1.5">Tokens disponíveis</p>
@@ -224,7 +224,7 @@ export function Impressao() {
       )}
 
       {dirty && (
-        <div className="fixed bottom-6 right-6 z-40">
+        <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
           <button onClick={handleSalvar} disabled={isSaving}
             className="bg-green-600 hover:bg-green-500 disabled:opacity-60 text-white px-6 py-3 rounded-2xl font-bold text-sm shadow-2xl transition-all flex items-center gap-2">
             <Save className="w-4 h-4" /> {isSaving ? 'Salvando...' : 'Salvar alterações'}

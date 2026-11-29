@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
 type Estado = 'validando' | 'pronto' | 'salvando' | 'erro' | 'concluido';
-const IN = 'w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500';
+const IN = 'w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-base md:text-sm text-white focus:outline-none focus:border-blue-500';
 
 export function RedefinirSenha() {
   const navigate = useNavigate();
@@ -47,7 +47,7 @@ export function RedefinirSenha() {
 
   return (
     <div className="min-h-screen bg-[#111827] flex items-center justify-center p-4">
-      <div className="bg-[#1f2937] border border-gray-700 rounded-2xl p-8 w-full max-w-md">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-2xl p-5 sm:p-8 w-full max-w-md">
         <h1 className="text-xl font-black text-white mb-1">Criar nova senha</h1>
         <p className="text-gray-500 text-sm mb-6">Digite a nova senha de acesso ao sistema.</p>
 

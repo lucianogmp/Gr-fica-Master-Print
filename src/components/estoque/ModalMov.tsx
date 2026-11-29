@@ -98,7 +98,7 @@ export function ModalMov({ open, tipo, materia, onClose, onConfirmar }: ModalMov
     >
       <div className="space-y-4">
         {/* Info matéria */}
-        <div className={`bg-[#111827] border-l-4 ${cor} rounded-lg px-4 py-3`}>
+        <div className={`bg-[#111827] border-l-4 ${cor} rounded-lg px-3 md:px-4 py-3`}>
           <p className="font-bold text-white">{materia.nome}</p>
           <p className="text-xs text-gray-400 mt-0.5">
             Saldo atual: <span className="font-bold text-white">{saldoPos} {unidadeLabel(materia.unidade)}</span>
@@ -121,17 +121,17 @@ export function ModalMov({ open, tipo, materia, onClose, onConfirmar }: ModalMov
                   <div>
                     <label className="text-[9px] font-bold text-gray-500 uppercase block mb-1">Largura (cm)</label>
                     <QtdInput value={larguraCm} onChange={setLarguraCm}
-                      placeholder="61" className="w-full bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-2 text-white text-sm text-center focus:outline-none focus:border-blue-500" />
+                      placeholder="61" className="w-full bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-2 text-white text-base md:text-sm text-center focus:outline-none focus:border-blue-500" />
                   </div>
                   <div>
                     <label className="text-[9px] font-bold text-gray-500 uppercase block mb-1">Compr. (m)</label>
                     <QtdInput value={comprimentoM} onChange={setComprimentoM}
-                      placeholder="50" className="w-full bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-2 text-white text-sm text-center focus:outline-none focus:border-blue-500" />
+                      placeholder="50" className="w-full bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-2 text-white text-base md:text-sm text-center focus:outline-none focus:border-blue-500" />
                   </div>
                   <div>
                     <label className="text-[9px] font-bold text-gray-500 uppercase block mb-1">Bobinas</label>
                     <QtdInput value={numBobinas} onChange={setNumBobinas}
-                      placeholder="1" className="w-full bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-2 text-white text-sm text-center focus:outline-none focus:border-blue-500" />
+                      placeholder="1" className="w-full bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-2 text-white text-base md:text-sm text-center focus:outline-none focus:border-blue-500" />
                   </div>
                 </div>
                 {m2Calculado > 0 && (
@@ -155,7 +155,7 @@ export function ModalMov({ open, tipo, materia, onClose, onConfirmar }: ModalMov
             placeholder="0"
             autoFocus
             big
-            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-4 py-3 text-white text-2xl font-black text-center focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 md:px-4 py-3 text-white text-2xl font-black text-center focus:outline-none focus:border-blue-500 transition-colors"
           />
           {tipo === 'saida' && qNum > saldoPos && qNum > 0 && (
             <p className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
@@ -183,7 +183,7 @@ export function ModalMov({ open, tipo, materia, onClose, onConfirmar }: ModalMov
             value={motivo}
             onChange={e => setMotivo(e.target.value)}
             placeholder={isEntrada ? 'Ex: Compra NF #123' : 'Ex: Produção OS #456'}
-            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors"
           />
         </div>
       </div>

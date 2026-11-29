@@ -11,7 +11,7 @@ import { QtdInput } from '../../components/ui/QtdInput';
 import { DateInput } from '../../components/ui/DateInput';
 import { useConfirm } from '../../components/ui/ConfirmModal';
 
-const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-blue-500 transition-colors';
+const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs focus:outline-none focus:border-blue-500 transition-colors';
 const fmtN = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const hojeISO = () => new Date().toLocaleDateString('en-CA');
 const diasAte = (iso: string) => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(+hojeISO().slice(0, 4), +hojeISO().slice(5, 7) - 1, +hojeISO().slice(8, 10))) / 86400000);
@@ -29,17 +29,17 @@ function Linha({ it, mpPorId, atualizar, remover }: { it: ItemCompra; mpPorId: M
         <button
           onClick={() => atualizar({ id: it.id, dados: { comprado: !it.comprado, comprado_em: !it.comprado ? new Date().toISOString() : null } })}
           title={it.comprado ? 'Voltar para a lista' : 'Marcar como comprado'}
-          className={`w-5 h-5 rounded border flex items-center justify-center flex-shrink-0 transition-all ${it.comprado ? 'bg-green-600 border-green-500' : 'border-gray-600 hover:border-green-500'}`}>
+          className={`w-6 h-6 md:w-5 md:h-5 rounded border flex items-center justify-center flex-shrink-0 transition-all ${it.comprado ? 'bg-green-600 border-green-500' : 'border-gray-600 hover:border-green-500'}`}>
           {it.comprado && <Check className="w-3.5 h-3.5 text-white" />}
         </button>
-        <span className={`text-sm font-semibold truncate ${it.comprado ? 'line-through text-gray-500' : 'text-white'}`}>{it.nome}</span>
+        <span className={`text-sm font-semibold truncate min-w-0 ${it.comprado ? 'line-through text-gray-500' : 'text-white'}`}>{it.nome}</span>
         <span className="text-[10px] text-gray-500 whitespace-nowrap ml-auto hidden sm:inline">
           {mp ? <>Estoque: <span style={{ color: st?.corTexto }}>{fmtN(Number(mp.saldo))} {mp.unidade}</span>{Number(mp.estoque_minimo) > 0 && <> · mín. {fmtN(Number(mp.estoque_minimo))}</>}</> : 'avulso'}
         </span>
-        <button onClick={() => remover([it.id])} title="Remover da lista" className="text-gray-600 hover:text-red-400 transition-colors flex-shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+        <button onClick={() => remover([it.id])} title="Remover da lista" className="text-gray-600 hover:text-red-400 transition-colors flex-shrink-0 p-1.5 -m-1.5"><Trash2 className="w-3.5 h-3.5" /></button>
       </div>
       {/* linha 2: qtd + data + observação */}
-      <div className="flex items-center gap-2 pl-7">
+      <div className="flex items-center gap-2 pl-7 flex-wrap">
         <QtdInput value={it.quantidade != null ? String(it.quantidade) : ''} onChange={v => atualizar({ id: it.id, dados: { quantidade: v === '' ? null : Number(v) } })}
           className={IN + ' w-24 text-center'} placeholder="Qtd" />
         <span className="text-[10px] text-gray-500 min-w-[22px]">{it.unidade ?? ''}</span>
@@ -108,7 +108,7 @@ export function ListaCompras() {
   if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando...</div>;
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="p-3 md:p-4 space-y-3">
       <div className="flex justify-between items-center flex-wrap gap-2">
         <div>
           <h1 className="text-xl font-black text-white flex items-center gap-2"><ShoppingCart className="w-5 h-5 text-blue-400" /> Lista de Compras</h1>
@@ -135,7 +135,7 @@ export function ListaCompras() {
               else if (e.key === 'Enter' && aberto && opcoes[idx]) { e.preventDefault(); escolher(opcoes[idx]); }
               else if (e.key === 'Escape') setAberto(false);
             }}
-            className="bg-transparent flex-1 text-sm text-white placeholder-gray-500 focus:outline-none" />
+            className="bg-transparent flex-1 text-base md:text-sm text-white placeholder-gray-500 focus:outline-none" />
         </div>
         {aberto && opcoes.length > 0 && (
           <div className="absolute z-30 left-0 right-0 mt-1 bg-[#1f2937] border border-gray-600 rounded-xl shadow-2xl overflow-hidden">

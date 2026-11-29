@@ -42,7 +42,7 @@ import { imprimirDocumento } from '../../components/impressao/imprimirDocumento'
 import { DEFAULT_LAYOUT_VENDA } from '../../types/layoutImpressao';
 import { marcarAlteracoesPendentes, limparAlteracoesPendentes, unsavedChangesGuard } from '../../lib/unsavedChangesGuard';
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 const NOVA_VENDA = {
   cliente_nome:    '',
@@ -656,9 +656,9 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
           </div>
         </Modal>
       )}
-      <div className="p-6 space-y-6">
+      <div className="p-3 md:p-6 space-y-3 md:space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-4 flex-wrap">
+        <div className="flex items-center gap-3 md:gap-4 flex-wrap">
           <button onClick={fechar}
             className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0">
             <ArrowLeft className="w-4 h-4" />
@@ -682,13 +682,13 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
           </div>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-3 md:space-y-5">
 
           {/* ── Linha 1: Dados da Venda + Status ── */}
-          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-4">
-            <div className="flex flex-col sm:flex-row gap-4">
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-4">
+            <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
               <div className="flex-1 min-w-0 space-y-2.5">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 md:gap-3">
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-[10px] font-bold text-gray-500 uppercase">Cliente</label>
@@ -773,14 +773,14 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
                 <p className="text-[10px] font-bold text-gray-500 uppercase mb-2 flex items-center gap-1">
                   <Settings className="w-3 h-3" /> Status
                 </p>
-                <div className="space-y-1 flex-1">
+                <div className="grid grid-cols-2 gap-1 sm:block sm:space-y-1 flex-1">
                   {STATUS_VENDA_SELECIONAVEIS.map(k => {
                     const v = STATUS_VENDA[k];
                     return (
                     <button
                       key={k}
                       onClick={() => handleMudarStatus(k as StatusVenda)}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-between ${
+                      className={`w-full text-left px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-between ${
                         form.status === k
                           ? v.cor + ' opacity-100'
                           : 'border-gray-700 text-gray-500 hover:text-white hover:bg-gray-700/30'
@@ -804,8 +804,8 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
           </div>
 
           {/* ── Linha 2: Itens da Venda ── */}
-          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 md:mb-4 flex items-center gap-1.5">
               <Package className="w-3.5 h-3.5" /> Itens da Venda
             </h3>
             <ItensEditor itens={itens} onEditarProduto={podeProdutos ? handleEditarProduto : undefined} onCriarProduto={podeProdutos ? handleCriarProduto : undefined} onChange={novosItens => {
@@ -845,7 +845,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
           />
 
           {/* Ações logo abaixo do pagamento — é onde a pessoa termina de lançar */}
-          <div className="flex gap-2 flex-wrap justify-end">
+          <div className="flex gap-2 flex-wrap justify-end [&>button]:flex-1 sm:[&>button]:flex-none [&>button]:justify-center [&>button]:min-h-10">
             {!isNovo && (
               <button
                 onClick={() => imprimirDocumento(layoutVenda, cfg ?? {}, docImpressaoVenda)}

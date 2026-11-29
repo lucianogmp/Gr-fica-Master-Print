@@ -24,10 +24,10 @@ export function Integracoes() {
   if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div className="flex justify-between items-start flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <Plug className="w-6 h-6 text-blue-400" /> Integrações
           </h1>
           <p className="text-gray-500 text-sm">Conecte o sistema com serviços externos</p>
@@ -48,7 +48,7 @@ export function Integracoes() {
       </Section>
 
       {dirty && (
-        <div className="fixed bottom-6 right-6 z-40">
+        <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
           <button onClick={handleSalvar} disabled={isSaving}
             className="bg-green-600 hover:bg-green-500 disabled:opacity-60 text-white px-6 py-3 rounded-2xl font-bold text-sm shadow-2xl transition-all flex items-center gap-2">
             <Save className="w-4 h-4" /> {isSaving ? 'Salvando...' : 'Salvar alterações'}

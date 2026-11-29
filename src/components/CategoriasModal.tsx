@@ -5,7 +5,7 @@ import { Modal } from './ui/Modal';
 import { useConfirm } from './ui/ConfirmModal';
 import { useCategorias, TipoCategoria } from '../hooks/useCategorias';
 
-const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors';
+const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors';
 
 const TEXTOS: Record<TipoCategoria, { titulo: string; dica: string; exemplo: string }> = {
   produto:  { titulo: 'Categorias de produtos',        dica: 'Lista só do catálogo — não mistura com as categorias das matérias-primas.', exemplo: 'Nova categoria (ex: Cartão de Visita...)' },

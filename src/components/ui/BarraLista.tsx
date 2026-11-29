@@ -29,7 +29,7 @@ export function BarraLista({ busca, onBusca, placeholder, camposOrdem, ordenacao
         value={busca}
         onChange={e => onBusca(e.target.value)}
         placeholder={placeholder}
-        className="flex-1 min-w-48 bg-[#111827] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500"
+        className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-48 bg-[#111827] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500"
       />
       {extra}
       {camposOrdem && onOrdenar && <OrdenarMenu campos={camposOrdem} valor={ordenacao} onChange={onOrdenar} />}

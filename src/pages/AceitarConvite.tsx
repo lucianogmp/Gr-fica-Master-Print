@@ -99,7 +99,7 @@ export function AceitarConvite() {
 
   return (
     <div className="min-h-screen bg-[#111827] flex items-center justify-center p-4">
-      <div className="bg-[#1f2937] border border-gray-700 rounded-2xl p-8 w-full max-w-md">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-2xl p-5 sm:p-8 w-full max-w-md">
         <h1 className="text-xl font-black text-white mb-1">Bem-vindo(a) ao Master Print</h1>
         <p className="text-gray-500 text-sm mb-6">Defina seus dados de acesso para começar.</p>
 
@@ -125,7 +125,7 @@ export function AceitarConvite() {
               <input
                 value={nome}
                 onChange={e => setNome(e.target.value)}
-                className="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-base md:text-sm text-white focus:outline-none focus:border-blue-500"
                 placeholder="Seu nome"
               />
             </div>
@@ -135,7 +135,7 @@ export function AceitarConvite() {
                 type="password"
                 value={senha}
                 onChange={e => setSenha(e.target.value)}
-                className="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-base md:text-sm text-white focus:outline-none focus:border-blue-500"
                 placeholder="Mínimo 6 caracteres"
               />
             </div>
@@ -145,7 +145,7 @@ export function AceitarConvite() {
                 type="password"
                 value={confirmar}
                 onChange={e => setConfirmar(e.target.value)}
-                className="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-base md:text-sm text-white focus:outline-none focus:border-blue-500"
                 placeholder="Repita a senha"
               />
             </div>

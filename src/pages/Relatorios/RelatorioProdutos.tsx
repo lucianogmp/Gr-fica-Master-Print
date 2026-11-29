@@ -14,7 +14,7 @@ export function RelatorioProdutos() {
   const avgPreco  = ativos.length > 0
     ? ativos.reduce((s, p) => s + Number(p.preco_venda), 0) / ativos.length : 0;
 
-  if (isLoading) return <div className="p-6 text-blue-500 animate-pulse font-bold text-sm">Carregando...</div>;
+  if (isLoading) return <div className="p-3 md:p-6 text-blue-500 animate-pulse font-bold text-sm">Carregando...</div>;
 
   return (
     <div className="p-4 space-y-4">

@@ -90,7 +90,7 @@ export function Login() {
         </div>
 
         {/* Card */}
-        <div className="bg-[#1f2937] border border-gray-700 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-[#1f2937] border border-gray-700 rounded-2xl p-5 sm:p-8 shadow-2xl">
           <h2 className="text-lg font-bold text-white mb-2">{motivo === 'inatividade' ? 'Sessão bloqueada' : 'Entrar na sua conta'}</h2>
           {motivo && (
             <p className="flex items-start gap-2 text-xs text-gray-400 mb-5">

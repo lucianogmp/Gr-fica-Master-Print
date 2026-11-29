@@ -385,7 +385,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
 
         <input value={busca} onChange={e => setBusca(e.target.value)}
           placeholder="Buscar por descrição ou cliente..."
-          className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+          className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
 
         <OrdenarMenu
           valor={ordenacao}
@@ -412,39 +412,39 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
                     : <Square className="w-4 h-4" />}
                 </button>
               </th>
-              {!fixarTipo && <th className="px-5 py-3 text-left">Tipo</th>}
-              <th className="px-5 py-3 text-left">Descrição</th>
-              <th className="px-5 py-3 text-left">
+              {!fixarTipo && <th className="px-3 md:px-5 py-3 text-left">Tipo</th>}
+              <th className="px-3 md:px-5 py-3 text-left">Descrição</th>
+              <th className="px-3 md:px-5 py-3 text-left">
                 <CabecalhoFiltro label="Categoria" valor={filtroCategoria} onChange={setFiltroCategoria}
                   opcoes={opcoesCategoria.map(c => ({ value: c, label: c }))} />
               </th>
-              <th className="px-5 py-3 text-left">Cliente/Forn.</th>
-              <th className="px-5 py-3 text-right">
+              <th className="px-3 md:px-5 py-3 text-left">Cliente/Forn.</th>
+              <th className="px-3 md:px-5 py-3 text-right">
                 <CabecalhoOrdem label="Valor" campo="valor" ordenacao={ordenacao} onChange={setOrdenacao} />
               </th>
-              <th className="px-5 py-3 text-left">
+              <th className="px-3 md:px-5 py-3 text-left">
                 <CabecalhoFiltro label="Conta" valor={filtroContaId} onChange={setFiltroContaId}
                   opcoes={contas.map(c => ({ value: c.id, label: c.ativo ? c.nome.trim() : `${c.nome.trim()} (inativa)` }))} />
               </th>
-              <th className="px-5 py-3 text-left">
+              <th className="px-3 md:px-5 py-3 text-left">
                 <CabecalhoFiltro label="Forma" valor={filtroForma} onChange={setFiltroForma}
                   opcoes={opcoesForma.map(f => ({ value: f, label: f }))} />
               </th>
-              <th className="px-5 py-3 text-center">
+              <th className="px-3 md:px-5 py-3 text-center">
                 <CabecalhoOrdem label="Vencimento" campo="data" ordenacao={ordenacao} onChange={setOrdenacao} center />
               </th>
-              <th className="px-5 py-3 text-center">
+              <th className="px-3 md:px-5 py-3 text-center">
                 <CabecalhoFiltro label="Status" align="center" valor={filtroStatus === 'todos' ? '' : filtroStatus}
                   onChange={v => setFiltroStatus((v || 'todos') as FiltroStatus)}
                   opcoes={[{ value: 'pendente', label: 'Pendentes' }, { value: 'atrasado', label: 'Atrasados' },
                     { value: 'pago', label: 'Pagos' }, { value: 'cancelado', label: 'Cancelados' }]} />
               </th>
-              <th className="px-5 py-3 text-center">Ações</th>
+              <th className="px-3 md:px-5 py-3 text-center">Ações</th>
             </tr>
           </thead>
           <tbody>
             {filtrados.length === 0 && (
-              <tr><td colSpan={!fixarTipo ? 11 : 10} className="px-5 py-12 text-center text-gray-600">
+              <tr><td colSpan={!fixarTipo ? 11 : 10} className="px-3 md:px-5 py-12 text-center text-gray-600">
                 {mensagemVazio ?? 'Nenhum lançamento encontrado.'}
               </td></tr>
             )}
@@ -464,7 +464,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
                     )}
                   </td>
                   {!fixarTipo && (
-                    <td className="px-5 py-3">
+                    <td className="px-3 md:px-5 py-3">
                       <span className={l.tipo === 'receita' ? 'text-green-400' : 'text-red-400'}>
                         {l.tipo === 'receita'
                           ? <ArrowUp className="w-4 h-4" />
@@ -472,7 +472,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
                       </span>
                     </td>
                   )}
-                  <td className="px-5 py-3">
+                  <td className="px-3 md:px-5 py-3">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-white">{l.descricao}</span>
                       {isDeVenda && (
@@ -487,12 +487,12 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
                       )}
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">{l.categoria || '—'}</td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">{l.cliente_nome || '—'}</td>
-                  <td className={`px-5 py-3 text-right font-black ${l.tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{l.categoria || '—'}</td>
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{l.cliente_nome || '—'}</td>
+                  <td className={`px-3 md:px-5 py-3 text-right font-black ${l.tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
                     {fmtBRL(Number(l.valor))}
                   </td>
-                  <td className="px-5 py-3 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-xs">
                     {(() => {
                       const ids = idsContaDe(l as LancamentoExibido);
                       if (ids.length === 0) return <span className="text-gray-600">—</span>;
@@ -505,19 +505,19 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
                       );
                     })()}
                   </td>
-                  <td className="px-5 py-3 text-xs text-gray-400">
+                  <td className="px-3 md:px-5 py-3 text-xs text-gray-400">
                     {(() => {
                       const fs = formasDe(l as LancamentoExibido);
                       return fs.length ? fs.join(', ') : '—';
                     })()}
                   </td>
-                  <td className="px-5 py-3 text-center text-xs text-gray-400">{fmtData(l.data_vencimento)}</td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 text-center text-xs text-gray-400">{fmtData(l.data_vencimento)}</td>
+                  <td className="px-3 md:px-5 py-3 text-center">
                     <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${STATUS_COR[st] ?? STATUS_COR.pendente}`}>
                       {st}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 text-center">
                     {isDeCaixa ? (
                       <button
                         onClick={() => navigate('/financeiro/fluxo-caixa')}
@@ -574,7 +574,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
         const opcoesConta = contasDaForma.length > 0 ? contasDaForma : contasCompativeis;
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-            <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl p-5 w-full max-w-sm space-y-4">
+            <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl p-3 md:p-5 w-full max-w-sm space-y-4">
               <p className="text-sm font-bold text-white flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-green-400" />
                 {pagandoLanc.tipo === 'receita' ? 'Confirmar recebimento' : 'Confirmar pagamento'}
@@ -660,7 +660,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
       {/* Barra de seleção — fixa embaixo, só aparece com algo marcado */}
       {selecionados.size > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
-          <div className="px-6 py-3 flex items-center gap-4 flex-wrap">
+          <div className="px-3 md:px-6 py-3 flex items-center gap-4 flex-wrap">
             <span className="text-sm text-gray-300">
               <span className="font-black text-white">{selecionados.size}</span> selecionado{selecionados.size > 1 ? 's' : ''}
             </span>

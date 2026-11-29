@@ -10,7 +10,7 @@ import { LayoutImpressaoConfig } from '../../types/layoutImpressao';
 import type { Configuracoes } from '../../types/configuracoes';
 import { DocumentoImpressao, DocumentoImpressaoData } from '../impressao/DocumentoImpressao';
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const CHECK = "flex items-center gap-2 text-[13px] text-gray-300 cursor-pointer py-0.5";
 const CHECKBOX = "w-4 h-4 accent-blue-600";
 

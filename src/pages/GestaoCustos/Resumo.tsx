@@ -34,9 +34,9 @@ export function Resumo() {
   if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <PieChart className="w-6 h-6 text-blue-400" /> Resumo de Custos
         </h1>
         <p className="text-gray-500 text-sm">Visão consolidada do overhead mensal</p>
@@ -49,9 +49,9 @@ export function Resumo() {
         <KpiCard label="Overhead/hora"      value={fmtBRL(gcData.porHora)} icon={Timer}        color="text-purple-400" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
         {/* Composição */}
-        <div className="bg-[#1f2937] border-t-2 border-blue-500 border-x border-b border-gray-700 rounded-xl p-5">
+        <div className="bg-[#1f2937] border-t-2 border-blue-500 border-x border-b border-gray-700 rounded-xl p-3 md:p-5">
           <p className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-1.5">
             Composição do Overhead Mensal
             <HelpTooltip texto="Só Custos Fixos (os marcados como Ativo) e Depreciação de equipamentos entram nessa conta. Custos Variáveis são acompanhados separadamente e não afetam esse total." />
@@ -70,7 +70,7 @@ export function Resumo() {
         </div>
 
         {/* Por período */}
-        <div className="bg-[#1f2937] border-t-2 border-purple-500 border-x border-b border-gray-700 rounded-xl p-5">
+        <div className="bg-[#1f2937] border-t-2 border-purple-500 border-x border-b border-gray-700 rounded-xl p-3 md:p-5">
           <p className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-1.5">
             Overhead por Período
             <HelpTooltip texto="Assume um dia de trabalho de 8 horas e semana de 5 dias úteis pra converter o overhead mensal em valores por hora/dia/semana. É a base usada pra calcular o custo do 'Tempo de Produção' de cada produto." />
@@ -93,7 +93,7 @@ export function Resumo() {
 
       {/* Top custos fixos */}
       {fixos.filter(f => f.ativo).length > 0 && (
-        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
           <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-2">
             <Building2 className="w-4 h-4" /> Custos Fixos Ativos
           </h3>
@@ -113,7 +113,7 @@ export function Resumo() {
 
       {/* Ativos em depreciação */}
       {deprs.length > 0 && (
-        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
           <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-2">
             <TrendingDown className="w-4 h-4" /> Ativos em Depreciação
           </h3>

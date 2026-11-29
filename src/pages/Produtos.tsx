@@ -53,7 +53,7 @@ const STATUS_COR: Record<string, string> = {
 const fmtBRL = (v: number | null | undefined) =>
   Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 const UNIDADES_MP = ['un', 'kg', 'g', 'l', 'ml', 'm', 'm2', 'cm', 'folha', 'caixa', 'resma', 'par'];
 const UNIDADES_MP_OPCOES = UNIDADES_MP.map(u => ({ value: u, label: u === 'm2' ? 'm²' : u }));
@@ -199,7 +199,7 @@ function MaquinasEditor({ maquinas, disponiveis, custos, tempoHoras, tempos, onC
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <span className="text-[10px] text-gray-500 uppercase">Usa</span>
                   <InteiroInput value={minutos} onChange={m => onTempoChange(nome, m > 0 ? m / 60 : null)} max={9999}
-                    className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1 text-white text-xs text-center focus:outline-none focus:border-blue-500"
+                    className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1 text-white text-base md:text-xs text-center focus:outline-none focus:border-blue-500"
                     placeholder="0" />
                   <span className="text-[10px] text-gray-500">min</span>
                   {!proprio && (
@@ -535,8 +535,8 @@ export function Produtos() {
 
   // ── VIEW: ACABAMENTOS ──────────────────────────────────────────────────────
   if (view === 'acabamentos') return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center gap-4">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+      <div className="flex items-center gap-3 md:gap-4">
         <button onClick={() => setView('lista')}
           className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center">
           <ArrowLeft className="w-4 h-4" />
@@ -546,23 +546,23 @@ export function Produtos() {
           <p className="text-gray-500 text-sm">Opções disponíveis nos orçamentos</p>
         </div>
       </div>
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
         <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Novo Acabamento</h3>
-        <div className="flex gap-3 items-end mb-3">
-          <div className="flex-1">
+        <div className="flex gap-2 md:gap-3 items-end mb-3">
+          <div className="flex-1 min-w-0">
             <label className="text-[10px] text-gray-500 uppercase block mb-1.5">Nome *</label>
             <input value={acabNome} onChange={e => setAcabNome(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleSalvarAcab(); }}
               className={IN} placeholder="Ex: Laminação Fosca, Ilhós..." />
           </div>
-          <div className="w-36">
+          <div className="w-28 sm:w-36 flex-shrink-0">
             <label className="text-[10px] text-gray-500 uppercase block mb-1.5">Custo por un (R$)</label>
             <MoneyInput value={acabCusto}
               onChange={setAcabCusto} className={IN} placeholder="0,00" />
           </div>
         </div>
-        <div className="flex gap-3 items-end">
-          <div className="flex-1">
+        <div className="flex gap-2 md:gap-3 items-end flex-wrap">
+          <div className="flex-1 min-w-[200px]">
             <label className="text-[10px] text-gray-500 uppercase block mb-1.5 flex items-center gap-1">
               Cálculo automático (Orçamento de Placa)
               <HelpTooltip texto="Define como a quantidade é sugerida quando esse acabamento é usado num orçamento de placa. O usuário sempre pode ajustar a quantidade manualmente depois." />
@@ -575,7 +575,7 @@ export function Produtos() {
             />
           </div>
           {acabTipoCalculo !== 'manual' && (
-            <div className="w-48">
+            <div className="w-full sm:w-48">
               <label className="text-[10px] text-gray-500 uppercase block mb-1.5">
                 Fator {acabTipoCalculo === 'm2' ? '(un/m²)' : acabTipoCalculo === 'perimetro' ? '(un por metro de borda)' : '(m de material por m de perímetro)'}
               </label>
@@ -588,7 +588,7 @@ export function Produtos() {
             </div>
           )}
           <button onClick={handleSalvarAcab} disabled={salvandoAcab || !acabNome.trim()}
-            className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex-shrink-0">
+            className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex-shrink-0 w-full sm:w-auto">
             {salvandoAcab ? 'Salvando...' : 'Adicionar'}
           </button>
         </div>
@@ -598,11 +598,11 @@ export function Produtos() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-              <th className="px-5 py-3 text-left">Nome</th>
-              <th className="px-5 py-3 text-right">Custo/un</th>
-              <th className="px-5 py-3 text-left">Cálculo (Placa)</th>
-              <th className="px-5 py-3 text-center">Ativo</th>
-              <th className="px-5 py-3 text-center">Ações</th>
+              <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+              <th className="px-3 md:px-5 py-3 text-right">Custo/un</th>
+              <th className="px-3 md:px-5 py-3 text-left">Cálculo (Placa)</th>
+              <th className="px-3 md:px-5 py-3 text-center">Ativo</th>
+              <th className="px-3 md:px-5 py-3 text-center">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -611,23 +611,23 @@ export function Produtos() {
             )}
             {acabamentos.map(a => (
               <tr key={a.id} className="border-b border-gray-800 hover:bg-gray-800/30">
-                <td className="px-5 py-3 font-medium text-white">{a.nome}</td>
-                <td className="px-5 py-3 text-right text-gray-300">{fmtBRL(a.custo)}</td>
-                <td className="px-5 py-3 text-gray-400 text-xs">
+                <td className="px-3 md:px-5 py-3 font-medium text-white">{a.nome}</td>
+                <td className="px-3 md:px-5 py-3 text-right text-gray-300">{fmtBRL(a.custo)}</td>
+                <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                   {ACAB_TIPO_CALCULO_LABEL[a.tipo_calculo ?? 'manual']}
                   {a.tipo_calculo && a.tipo_calculo !== 'manual' && a.fator_calculo != null && (
                     <span className="text-gray-600"> · fator {a.fator_calculo}</span>
                   )}
                 </td>
-                <td className="px-5 py-3 text-center">
+                <td className="px-3 md:px-5 py-3 text-center">
                   <button onClick={() => atualizarAcab({ id: a.id, dados: { ativo: !a.ativo } })}
                     className={`px-2 py-1 rounded-full text-[10px] font-bold border transition-all ${a.ativo ? 'bg-green-500/15 text-green-400 border-green-500/30' : 'bg-gray-500/15 text-gray-400 border-gray-500/30'}`}>
                     {a.ativo ? 'Ativo' : 'Inativo'}
                   </button>
                 </td>
-                <td className="px-5 py-3 text-center">
+                <td className="px-3 md:px-5 py-3 text-center">
                   <button onClick={async () => { if (await confirmar(`Remover "${a.nome}"?`)) deletarAcab(a.id); }}
-                    className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30">
+                    className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30">
                     Excluir
                   </button>
                 </td>
@@ -642,11 +642,11 @@ export function Produtos() {
 
   // ── VIEW: LISTA ────────────────────────────────────────────────────────────
   if (view === 'lista') return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <CategoriasModal tipo="produto" open={modalCats} onClose={() => setModalCats(false)} />
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2"><Package className="w-6 h-6 text-blue-400" /> Produtos</h1>
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><Package className="w-6 h-6 text-blue-400" /> Produtos</h1>
           <p className="text-gray-500 text-sm">{produtos.length} produto(s) cadastrado(s)</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -657,15 +657,15 @@ export function Produtos() {
           <KpiCard compact label="Acabamentos"  value={acabamentos.length} icon={Scissors}  color="text-purple-400" />
 
           <button onClick={() => setModalCats(true)}
-            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 md:px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
             <Tags className="w-4 h-4 flex-shrink-0" /> Categorias
           </button>
           <button onClick={() => setView('acabamentos')}
-            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 md:px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
             <Scissors className="w-4 h-4 flex-shrink-0" /> Acabamentos
           </button>
           <button onClick={() => abrirDetalhe(null)}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-900/30 whitespace-nowrap">
+            className="bg-blue-600 hover:bg-blue-500 text-white px-4 md:px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-900/30 whitespace-nowrap">
             + Novo Produto
           </button>
         </div>
@@ -677,7 +677,7 @@ export function Produtos() {
             <b>{pendentesRevisao}</b> produto(s) importado(s) ainda precisam ser revisados (máquina, tempo, matérias-primas). O selo <b>Revisar</b> some quando você salva o produto.
           </p>
           <button onClick={() => setSoRevisar(v => !v)}
-            className="text-[11px] font-bold px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 whitespace-nowrap">
+            className="text-[11px] font-bold px-3 py-2 md:py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 whitespace-nowrap">
             {soRevisar ? 'Ver todos' : 'Ver só os pendentes'}
           </button>
         </div>
@@ -700,20 +700,20 @@ export function Produtos() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-              <th className="px-5 py-3 text-left">Produto</th>
-              <th className="px-5 py-3 text-left">SKU</th>
-              <th className="px-5 py-3 text-left">
+              <th className="px-3 md:px-5 py-3 text-left">Produto</th>
+              <th className="hidden md:table-cell px-3 md:px-5 py-3 text-left">SKU</th>
+              <th className="px-3 md:px-5 py-3 text-left">
                 <CabecalhoFiltro label="Categoria" valor={filtros.categoria?.length === 1 ? filtros.categoria[0] : ''}
                   opcoes={opcoesCat} onChange={x => setFiltros(p => ({ ...p, categoria: x ? [x] : [] }))} />
               </th>
-              <th className="px-5 py-3 text-right">Preço</th>
-              <th className="px-5 py-3 text-center">Unidade</th>
-              <th className="px-5 py-3 text-center">Tipo</th>
-              <th className="px-5 py-3 text-center">
+              <th className="px-3 md:px-5 py-3 text-right">Preço</th>
+              <th className="hidden md:table-cell px-3 md:px-5 py-3 text-center">Unidade</th>
+              <th className="hidden md:table-cell px-3 md:px-5 py-3 text-center">Tipo</th>
+              <th className="px-3 md:px-5 py-3 text-center">
                 <CabecalhoFiltro label="Status" align="center" valor={filtros.status?.length === 1 ? filtros.status[0] : ''}
                   opcoes={opcoesStatus} onChange={x => setFiltros(p => ({ ...p, status: x ? [x] : [] }))} />
               </th>
-              <th className="px-5 py-3 text-center">Ações</th>
+              <th className="px-3 md:px-5 py-3 text-center">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -727,19 +727,19 @@ export function Produtos() {
               return (
                 <tr key={p.id} onClick={() => abrirDetalhe(p)}
                   className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors cursor-pointer">
-                  <td className="px-5 py-3 font-medium text-white">
+                  <td className="px-3 md:px-5 py-3 font-medium text-white">
                     {p.nome}
                     {(p as any).precisa_revisao && (
                       <span title="Importado de outro sistema: abra e complete máquina, tempo e matérias-primas. O selo some ao salvar."
                         className="ml-2 text-[9px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-full align-middle">Revisar</span>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-gray-500 font-mono text-xs">{p.sku || '—'}</td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">{cat?.nome || '—'}</td>
-                  <td className="px-5 py-3 text-right font-bold text-white">
+                  <td className="hidden md:table-cell px-3 md:px-5 py-3 text-gray-500 font-mono text-xs">{p.sku || '—'}</td>
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{cat?.nome || '—'}</td>
+                  <td className="px-3 md:px-5 py-3 text-right font-bold text-white">
                     {fmtBRL(p.preco_venda)}{pM2 ? <span className="text-[10px] text-gray-500 ml-0.5">/m²</span> : ''}
                   </td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="hidden md:table-cell px-3 md:px-5 py-3 text-center">
                     {pM2 ? (
                       <span className="text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 w-fit mx-auto">
                         <Ruler className="w-3 h-3" /> m²
@@ -748,7 +748,7 @@ export function Produtos() {
                       <span className="text-[10px] font-bold bg-gray-500/15 text-gray-400 border border-gray-500/30 px-2 py-0.5 rounded-full">un</span>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="hidden md:table-cell px-3 md:px-5 py-3 text-center">
                     {(p as any).terceirizado ? (
                       <span className="text-[9px] font-bold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 px-2 py-0.5 rounded-full">Terceirizado</span>
                     ) : (
@@ -757,22 +757,22 @@ export function Produtos() {
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 text-center">
                     <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${STATUS_COR[p.status] ?? STATUS_COR.rascunho}`}>
                       {p.status}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
-                    <div className="flex gap-2 justify-center">
+                  <td className="px-3 md:px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
+                    <div className="flex gap-1.5 md:gap-2 justify-center">
                       <button onClick={() => abrirDetalhe(p)}
-                        className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30">Editar</button>
+                        className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30">Editar</button>
                       <button onClick={() => clonarProduto(p)} disabled={clonando === p.id}
                         title="Duplicar produto (com a composição de materiais) e editar a cópia"
-                        className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-400 hover:bg-purple-500/25 border border-purple-500/30 disabled:opacity-40 flex items-center gap-1">
+                        className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-purple-500/15 text-purple-400 hover:bg-purple-500/25 border border-purple-500/30 disabled:opacity-40 flex items-center gap-1">
                         <Copy className="w-3 h-3" /> {clonando === p.id ? 'Clonando...' : 'Clonar'}
                       </button>
                       <button onClick={async () => { if (await confirmar(`Remover "${p.nome}"?`)) deletar(p.id); }}
-                        className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30">Excluir</button>
+                        className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30">Excluir</button>
                     </div>
                   </td>
                 </tr>
@@ -805,20 +805,20 @@ export function Produtos() {
           toast.success(`"${mp.nome}" criada e adicionada ao produto — ajuste a quantidade na lista.`);
         }} />
 
-      <div className="p-6 space-y-6">
+      <div className="p-3 md:p-6 space-y-4 md:space-y-6">
         {!isNovo && (produtos.find(x => x.id === produtoId) as any)?.precisa_revisao && (
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2.5 text-xs text-amber-300">
             Produto importado de outro sistema — complete a máquina, o tempo e as matérias-primas e salve. O aviso some ao salvar.
           </div>
         )}
         {/* Header */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
           <button onClick={fecharDetalhe}
             className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center transition-all">
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <div className="flex-1">
-            <h1 className="text-xl font-black text-white">
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg md:text-xl font-black text-white truncate">
               {isNovo ? 'Novo Produto' : (form as any).nome || 'Editar Produto'}
             </h1>
             <p className="text-gray-500 text-sm">
@@ -826,21 +826,21 @@ export function Produtos() {
             </p>
           </div>
           <button onClick={handleSalvar} disabled={isSaving || !(form as any).nome?.trim()}
-            className="bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2">
+            className="bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white px-4 md:px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 flex-shrink-0">
             <Save className="w-4 h-4" /> {isSaving ? 'Salvando...' : 'Salvar'}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <div className="xl:col-span-2 space-y-5">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6">
+          <div className="xl:col-span-2 space-y-3 md:space-y-5 min-w-0">
 
             {/* ── Dados Básicos ── */}
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
               <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                 <ClipboardList className="w-3.5 h-3.5" /> Dados Básicos
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-x-3 gap-y-2.5">
-                <div className="md:col-span-12">
+              <div className="grid grid-cols-2 md:grid-cols-12 gap-x-2 md:gap-x-3 gap-y-2 md:gap-y-2.5">
+                <div className="col-span-2 md:col-span-12">
                   <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Nome *</label>
                   <input value={(form as any).nome} onChange={e => setF('nome', e.target.value)}
                     className={IN} placeholder="Ex: Lona Fosca" />
@@ -850,7 +850,7 @@ export function Produtos() {
                   <input value={(form as any).sku ?? ''} onChange={e => setF('sku', e.target.value)} className={IN} />
                 </div>
                 {/* Categoria */}
-                <div className="md:col-span-5">
+                <div className="col-span-2 md:col-span-5">
                   <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Categoria</label>
                   <CategoriaSelector tipo="produto" value={(form as any).categoria_id ?? ''} onChange={v => setF('categoria_id', v || null)} />
                 </div>
@@ -886,7 +886,7 @@ export function Produtos() {
                     <span className="text-xs text-gray-500 whitespace-nowrap">dias úteis</span>
                   </div>
                 </div>
-                <div className="md:col-span-12">
+                <div className="col-span-2 md:col-span-12">
                   <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Descrição</label>
                   <AutoTextarea value={(form as any).descricao ?? ''} onChange={v => setF('descricao', v)}
                     minRows={2} className={IN} />
@@ -894,7 +894,7 @@ export function Produtos() {
               </div>
 
               {/* ── Unidade de medida + Tipo — lado a lado, numa única linha ── */}
-              <div className="mt-5 pt-4 border-t border-gray-700 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="mt-3 md:mt-5 pt-3 md:pt-4 border-t border-gray-700 grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                 {/* Unidade de medida: Unidade vs m² */}
                 <div>
                   <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Unidade de Medida</label>
@@ -945,11 +945,11 @@ export function Produtos() {
                 </div>
 
                 {porM2 && (
-                  <div className="col-span-2 bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-3 space-y-2.5">
+                  <div className="sm:col-span-2 bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-3 space-y-2.5">
                     <p className="text-xs text-blue-300">
                       No orçamento, o sistema pedirá a área (m²) para calcular o total automaticamente.
                     </p>
-                    <div className="flex items-center justify-between pt-2 border-t border-blue-500/20">
+                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-blue-500/20">
                       <div>
                         <p className="text-xs font-bold text-white">Aparece na aba "m² Material" do Orçamento?</p>
                         <p className="text-[10px] text-gray-400">
@@ -965,7 +965,7 @@ export function Produtos() {
                           style={{ left: (form as any).por_metro_quadrado ? 22 : 2 }} />
                       </button>
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-blue-500/20">
+                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-blue-500/20">
                       <div>
                         <p className="text-xs font-bold text-white">Aparece no Orçamento de Placa?</p>
                         <p className="text-[10px] text-gray-400">
@@ -987,9 +987,9 @@ export function Produtos() {
             </div>
 
             {/* ── Loja virtual ── */}
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
+            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
+              <div className="flex items-center justify-between gap-3 md:gap-4">
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-white">Aparece no site (loja virtual)?</p>
                   <p className="text-[10px] text-gray-400">
                     Ligado: o produto aparece no site da loja. Fotos, descrição, medidas e envio são cadastrados só lá.
@@ -1008,8 +1008,8 @@ export function Produtos() {
 
             {/* ── Máquinas (produto próprio) ── */}
             {!terceirizado && (
-              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
+                <div className="flex items-center justify-between gap-2 flex-wrap mb-3 md:mb-4">
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                     <Factory className="w-3.5 h-3.5" /> Máquinas Utilizadas
                   </h3>
@@ -1030,11 +1030,11 @@ export function Produtos() {
 
             {/* ── Custos adicionais (produto próprio) ── */}
             {!terceirizado && (
-              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                   <Briefcase className="w-3.5 h-3.5" /> Custos Adicionais {porM2 && <span className="text-blue-400">(por m²)</span>}
                 </h3>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:gap-4">
                   {([
                     { field: 'custo_mao_obra',    label: porM2 ? 'Mão de Obra (R$/m²)' : 'Mão de Obra (R$)' },
                     { field: 'custo_acabamento',  label: porM2 ? 'Acabamento (R$/m²)'  : 'Acabamento (R$)' },
@@ -1055,7 +1055,7 @@ export function Produtos() {
             {/* ── BOM (produto próprio) ── */}
             {!terceirizado && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
                     Matérias-Primas (BOM) {porM2 && <span className="text-blue-400 normal-case">— quantidades por m²</span>}
                   </h3>
@@ -1073,7 +1073,7 @@ export function Produtos() {
 
             {/* ── Custo terceirizado ── */}
             {terceirizado && (
-              <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-5">
+              <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 md:p-5">
                 <h3 className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Handshake className="w-3.5 h-3.5" /> Produto Terceirizado
                 </h3>
@@ -1096,7 +1096,7 @@ export function Produtos() {
           </div>
 
           {/* ── Painel de Precificação ── */}
-          <div className="xl:col-span-1">
+          <div className="xl:col-span-1 min-w-0">
             {/* Resumo do custo das máquinas */}
             {maquinas.length > 0 && (
               <div className="bg-[#1f2937] border border-yellow-500/20 rounded-xl p-4 mb-4">

@@ -10,7 +10,7 @@ import { Wrench, Plus, X, Pencil } from 'lucide-react';
 import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const LABEL = "text-xs font-bold text-gray-400 uppercase block mb-1";
 
 const METALON_VAZIO = { nome: '', custo_por_metro: 0 as number, ativo: true };
@@ -82,7 +82,7 @@ export function Serralheria() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <ConfirmModal />
       <div>
         <h1 className="text-xl font-black text-white flex items-center gap-2">
@@ -94,7 +94,7 @@ export function Serralheria() {
       {/* Configuração oficial de mão de obra — item 6/9/12 da especificação:
           um único lugar pra esses valores, sem percentuais soltos na tela
           de orçamento. */}
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
         <h3 className="text-xs font-bold text-gray-400 uppercase mb-4">Mão de obra e estrutura</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
@@ -117,13 +117,13 @@ export function Serralheria() {
           </div>
         </div>
         <button onClick={handleSalvarConfig} disabled={isSaving}
-          className="mt-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
+          className="mt-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-3 md:px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
           {isSaving ? 'Salvando...' : 'Salvar configuração'}
         </button>
       </div>
 
       {/* Cadastro de metalons */}
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-bold text-gray-400 uppercase">Tipos de metalon</h3>
           {!showForm && (
@@ -147,7 +147,7 @@ export function Serralheria() {
                 onChange={v => setForm(f => ({ ...f, custo_por_metro: v }))} className={IN} />
             </div>
             <button type="submit" disabled={salvandoMetalon || !form.nome.trim()}
-              className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
+              className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white px-3 md:px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
               {salvandoMetalon ? 'Salvando...' : editandoId ? 'Salvar' : 'Adicionar'}
             </button>
             <button type="button" onClick={fecharForm}
@@ -161,27 +161,27 @@ export function Serralheria() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                <th className="px-5 py-3 text-left">Nome</th>
-                <th className="px-5 py-3 text-right">Custo/metro</th>
-                <th className="px-5 py-3 text-center">Ativo</th>
-                <th className="px-5 py-3 text-center">Ações</th>
+                <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+                <th className="px-3 md:px-5 py-3 text-right">Custo/metro</th>
+                <th className="px-3 md:px-5 py-3 text-center">Ativo</th>
+                <th className="px-3 md:px-5 py-3 text-center">Ações</th>
               </tr>
             </thead>
             <tbody>
               {metalons.length === 0 && (
-                <tr><td colSpan={4} className="px-5 py-12 text-center text-gray-600">Nenhum metalon cadastrado.</td></tr>
+                <tr><td colSpan={4} className="px-3 md:px-5 py-12 text-center text-gray-600">Nenhum metalon cadastrado.</td></tr>
               )}
               {metalons.map(m => (
                 <tr key={m.id} className="border-b border-gray-800 hover:bg-gray-800/30">
-                  <td className="px-5 py-3 font-medium text-white">{m.nome}</td>
-                  <td className="px-5 py-3 text-right text-gray-300">{fmtBRL(m.custo_por_metro)}</td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 font-medium text-white">{m.nome}</td>
+                  <td className="px-3 md:px-5 py-3 text-right text-gray-300">{fmtBRL(m.custo_por_metro)}</td>
+                  <td className="px-3 md:px-5 py-3 text-center">
                     <button onClick={() => atualizar({ id: m.id, dados: { ativo: !m.ativo } })}
                       className={`px-2 py-1 rounded-full text-[10px] font-bold border transition-all ${m.ativo ? 'bg-green-500/15 text-green-400 border-green-500/30' : 'bg-gray-500/15 text-gray-400 border-gray-500/30'}`}>
                       {m.ativo ? 'Ativo' : 'Inativo'}
                     </button>
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-3 md:px-5 py-3">
                     <div className="flex gap-1 justify-center">
                       <button onClick={() => abrirEdicao(m)} className="text-gray-500 hover:text-blue-400"><Pencil className="w-3.5 h-3.5" /></button>
                       <button onClick={async () => { if (await confirmar(`Remover "${m.nome}"?`)) deletar(m.id); }}

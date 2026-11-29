@@ -20,13 +20,13 @@ export function CalculadoraFolhas() {
   });
 
   return (
-    <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-6">
+    <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-4 md:p-6">
       <div className="flex items-center gap-2 mb-5">
         <Ruler className="w-5 h-5 text-blue-400" />
         <h3 className="font-bold text-white">Calculadora de Encaixe de Folhas</h3>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
         {/* Tipo de papel */}
         <div>
           <label className="text-xs font-bold text-gray-400 uppercase block mb-2">Papel</label>
@@ -47,7 +47,7 @@ export function CalculadoraFolhas() {
             step={0.1}
             value={larguraItem || ''}
             onChange={e => setLarguraItem(parseFloat(e.target.value) || 0)}
-            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500"
           />
         </div>
 
@@ -60,7 +60,7 @@ export function CalculadoraFolhas() {
             step={0.1}
             value={alturaItem || ''}
             onChange={e => setAlturaItem(parseFloat(e.target.value) || 0)}
-            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500"
           />
         </div>
 
@@ -72,13 +72,13 @@ export function CalculadoraFolhas() {
             min={1}
             value={quantidade}
             onChange={e => setQuantidade(parseInt(e.target.value) || 1)}
-            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500"
           />
         </div>
       </div>
 
       {/* Tipo de material */}
-      <div className="flex gap-3 mb-6">
+      <div className="flex gap-2 md:gap-3 mb-4 md:mb-6">
         {(['adesivo', 'tag'] as TipoMaterial[]).map(t => (
           <button
             key={t}

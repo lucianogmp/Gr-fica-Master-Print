@@ -54,9 +54,9 @@ export function ConfirmHost() {
   if (!state.aberto) return null;
   return (
       <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl w-full max-w-sm animate-fade-in">
+        <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl w-full max-w-sm max-h-[92dvh] overflow-y-auto animate-fade-in">
           {/* Header */}
-          <div className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-gray-700/60">
+          <div className="flex items-center gap-3 px-4 md:px-6 pt-4 md:pt-6 pb-3 md:pb-4 border-b border-gray-700/60">
             <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center flex-shrink-0">
               <AlertTriangle className="w-5 h-5 text-red-400" />
             </div>
@@ -64,12 +64,12 @@ export function ConfirmHost() {
           </div>
 
           {/* Body */}
-          <div className="px-6 py-5">
+          <div className="px-4 md:px-6 py-4 md:py-5">
             <p className="text-sm text-gray-300 leading-relaxed">{state.mensagem}</p>
           </div>
 
           {/* Footer */}
-          <div className="flex gap-3 px-6 pb-6 justify-end">
+          <div className="flex gap-2 md:gap-3 px-4 md:px-6 pb-4 md:pb-6 justify-end">
             <button
               onClick={() => responder(false)}
               className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-xl text-sm font-bold transition-all"

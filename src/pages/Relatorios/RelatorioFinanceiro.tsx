@@ -13,7 +13,7 @@ import { DarkSelect } from '../../components/ui/DarkSelect';
 
 const fmtBRL  = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d?: string | null) => d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
-const IN = "bg-[#111827] border border-gray-700 rounded-md px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "bg-[#111827] border border-gray-700 rounded-md px-2.5 py-1.5 text-white text-base md:text-xs focus:outline-none focus:border-blue-500 transition-colors";
 
 const hoje      = new Date();
 const anoMes    = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
@@ -115,7 +115,7 @@ export function RelatorioFinanceiro() {
           </div>
         </div>
 
-        {rel.isLoading && <div className="p-6 text-center text-blue-500 animate-pulse font-bold text-sm">Gerando relatório...</div>}
+        {rel.isLoading && <div className="p-3 md:p-6 text-center text-blue-500 animate-pulse font-bold text-sm">Gerando relatório...</div>}
         {rel.isError && (
           <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 flex items-center gap-2.5">
             <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />

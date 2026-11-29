@@ -23,7 +23,7 @@ const NOVO: Omit<Fornecedor, 'id' | 'created_at' | 'updated_at' | 'ativo'> = {
   categoria: '', categorias: [], observacoes: '',
 };
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const LABEL = "text-xs font-bold text-gray-400 uppercase block mb-1";
 
 export function Fornecedores() {
@@ -162,8 +162,8 @@ export function Fornecedores() {
   }
 
   if (isLoading) return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+      <div className="flex justify-between items-center gap-2 flex-wrap">
         <div className="space-y-2">
           <div className="skeleton h-7 w-40 rounded-md" />
           <div className="skeleton h-3 w-48 rounded-md" />
@@ -178,10 +178,10 @@ export function Fornecedores() {
   return (
     <>
       <ConfirmModal />
-      <div className="p-6 space-y-6">
+      <div className="p-3 md:p-6 space-y-4 md:space-y-6">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2"><Truck className="w-6 h-6 text-blue-400" /> Fornecedores</h1>
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><Truck className="w-6 h-6 text-blue-400" /> Fornecedores</h1>
             <p className="text-gray-500 text-sm">{fornecedores?.length ?? 0} fornecedores cadastrados</p>
           </div>
           <button
@@ -344,18 +344,18 @@ export function Fornecedores() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-gray-400 text-xs font-bold uppercase border-b border-gray-700">
-                <th className="px-5 py-3 text-left">Nome</th>
-                <th className="px-5 py-3 text-left">
+                <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+                <th className="px-3 md:px-5 py-3 text-left">
                   <CabecalhoFiltro label="Categoria" valor={filtros.categoria?.length === 1 ? filtros.categoria[0] : ''}
                     opcoes={opcoesCat} onChange={x => setFiltros(p => ({ ...p, categoria: x ? [x] : [] }))} />
                 </th>
-                <th className="px-5 py-3 text-left">Contato</th>
-                <th className="px-5 py-3 text-left">
+                <th className="px-3 md:px-5 py-3 text-left">Contato</th>
+                <th className="px-3 md:px-5 py-3 text-left">
                   <CabecalhoFiltro label="Localização" valor={filtros.estado?.length === 1 ? filtros.estado[0] : ''}
                     opcoes={opcoesEstado} onChange={x => setFiltros(p => ({ ...p, estado: x ? [x] : [] }))} />
                 </th>
-                <th className="px-5 py-3 text-left">CPF/CNPJ</th>
-                <th className="px-5 py-3 text-left"></th>
+                <th className="px-3 md:px-5 py-3 text-left">CPF/CNPJ</th>
+                <th className="px-3 md:px-5 py-3 text-left"></th>
               </tr>
             </thead>
             <tbody>
@@ -367,31 +367,31 @@ export function Fornecedores() {
               )}
               {filtrados?.map(f => (
                 <tr key={f.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                  <td className="px-5 py-3 font-medium text-white">
+                  <td className="px-3 md:px-5 py-3 font-medium text-white">
                     {f.nome}
                     {f.nome_fantasia && f.nome_fantasia !== f.nome && (
                       <div className="text-[10px] text-gray-500">{f.razao_social || f.nome_fantasia}</div>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                     {(f.categorias?.length ? f.categorias : f.categoria ? [f.categoria] : []).length
                       ? <div className="flex flex-wrap gap-1">{(f.categorias?.length ? f.categorias : [f.categoria!]).map(c => (
                           <span key={c} className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full text-[11px] font-bold">{c}</span>
                         ))}</div>
                       : '—'}
                   </td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                     {f.telefone && <div className="flex items-center gap-1"><Phone className="w-3 h-3" /> {f.telefone}</div>}
                     {f.email && <div className="flex items-center gap-1 mt-0.5"><Mail className="w-3 h-3" /> {f.email}</div>}
                     {!f.telefone && !f.email && '—'}
                   </td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                     {f.cidade ? (
                       <div className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {f.cidade}{f.estado ? `, ${f.estado}` : ''}</div>
                     ) : '—'}
                   </td>
-                  <td className="px-5 py-3 text-gray-400">{f.cpf_cnpj || '—'}</td>
-                  <td className="px-5 py-3">
+                  <td className="px-3 md:px-5 py-3 text-gray-400">{f.cpf_cnpj || '—'}</td>
+                  <td className="px-3 md:px-5 py-3">
                     <div className="flex items-center gap-1 whitespace-nowrap">
                       <button
                         onClick={() => abrirEdicao(f)}

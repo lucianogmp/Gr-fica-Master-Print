@@ -107,10 +107,10 @@ export function EstoqueAtual() {
   if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando Estoque...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <Warehouse className="w-6 h-6 text-blue-400" /> Estoque Atual
           </h1>
           <p className="text-gray-500 text-sm">Saldo de matérias-primas e insumos</p>
@@ -139,7 +139,7 @@ export function EstoqueAtual() {
               ? 'Tudo reposto! Nenhum item em alerta.'
               : `Mostrando só os ${emAlerta.length} ${emAlerta.length === 1 ? 'item em alerta' : 'itens em alerta'} (zerados ou abaixo do mínimo).`}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <button onClick={() => setSoAlertas(false)} className="text-[11px] font-bold text-blue-400 hover:text-blue-300 underline">
               Ver todo o estoque
             </button>
@@ -169,20 +169,20 @@ export function EstoqueAtual() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-              <th className="px-5 py-3 text-left">Matéria-Prima</th>
-              <th className="px-5 py-3 text-left">
+              <th className="px-3 md:px-5 py-3 text-left">Matéria-Prima</th>
+              <th className="px-3 md:px-5 py-3 text-left">
                 <CabecalhoFiltro label="Categoria" valor={filtros.categoria?.length === 1 ? filtros.categoria[0] : ''}
                   opcoes={opcoesCategoria} onChange={x => setFiltros(p => ({ ...p, categoria: x ? [x] : [] }))} />
               </th>
-              <th className="px-5 py-3 text-right">Saldo</th>
-              <th className="px-5 py-3 text-right">Mínimo</th>
-              <th className="px-5 py-3 text-right">Custo/un</th>
-              <th className="px-5 py-3 text-right">Venda/un</th>
-              <th className="px-5 py-3 text-center">
+              <th className="px-3 md:px-5 py-3 text-right">Saldo</th>
+              <th className="px-3 md:px-5 py-3 text-right">Mínimo</th>
+              <th className="px-3 md:px-5 py-3 text-right">Custo/un</th>
+              <th className="px-3 md:px-5 py-3 text-right">Venda/un</th>
+              <th className="px-3 md:px-5 py-3 text-center">
                 <CabecalhoFiltro label="Status" align="center" valor={filtros.status?.length === 1 ? filtros.status[0] : ''}
                   opcoes={opcoesStatus} onChange={x => setFiltros(p => ({ ...p, status: x ? [x] : [] }))} />
               </th>
-              <th className="px-5 py-3 text-center">Movimentar</th>
+              <th className="px-3 md:px-5 py-3 text-center">Movimentar</th>
             </tr>
           </thead>
           <tbody>
@@ -193,35 +193,35 @@ export function EstoqueAtual() {
               const st = statusEstoque(mp);
               return (
                 <tr key={mp.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                  <td className="px-5 py-3 font-medium text-white">{mp.nome}</td>
-                  <td className="px-5 py-3 text-gray-500 text-xs">{mp.categoria || '—'}</td>
-                  <td className="px-5 py-3 text-right font-bold text-white">
+                  <td className="px-3 md:px-5 py-3 font-medium text-white">{mp.nome}</td>
+                  <td className="px-3 md:px-5 py-3 text-gray-500 text-xs">{mp.categoria || '—'}</td>
+                  <td className="px-3 md:px-5 py-3 text-right font-bold text-white">
                     {mp.controla_estoque === false
                       ? <span className="text-gray-600 font-normal text-xs">— sob medida —</span>
                       : <>{Number(mp.saldo).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} {mp.unidade}</>}
                   </td>
-                  <td className="px-5 py-3 text-right text-gray-500 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-right text-gray-500 text-xs">
                     {mp.controla_estoque === false ? '—' : (mp.estoque_minimo ? `${mp.estoque_minimo} ${mp.unidade}` : '—')}
                   </td>
-                  <td className="px-5 py-3 text-right text-gray-400 text-xs">{fmtBRL(mp.custo_unitario)}</td>
-                  <td className="px-5 py-3 text-right text-gray-500 text-xs">{mp.preco_venda ? fmtBRL(mp.preco_venda) : '—'}</td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 text-right text-gray-400 text-xs">{fmtBRL(mp.custo_unitario)}</td>
+                  <td className="px-3 md:px-5 py-3 text-right text-gray-500 text-xs">{mp.preco_venda ? fmtBRL(mp.preco_venda) : '—'}</td>
+                  <td className="px-3 md:px-5 py-3 text-center">
                     <span className="px-2 py-1 rounded-full text-[10px] font-bold border"
                       style={{ color: st.corTexto, borderColor: st.cor + '40', backgroundColor: st.cor + '15' }}>
                       {st.label}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 text-center">
                     {mp.controla_estoque === false ? (
                       <span className="text-[10px] text-gray-600">—</span>
                     ) : (
                       <div className="flex gap-1.5 justify-center">
                         <button onClick={() => abrirMov(mp, 'entrada')}
-                          className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-green-500/15 text-green-400 hover:bg-green-500/25 border border-green-500/30 transition-all">
+                          className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-green-500/15 text-green-400 hover:bg-green-500/25 border border-green-500/30 transition-all">
                           +Entrada
                         </button>
                         <button onClick={() => abrirMov(mp, 'saida')}
-                          className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30 transition-all">
+                          className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30 transition-all">
                           −Saída
                         </button>
                       </div>

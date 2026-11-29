@@ -26,7 +26,7 @@ import { InteiroInput } from '../../components/ui/InteiroInput';
 import { AutoTextarea } from '../../components/ui/AutoTextarea';
 import { useConfirm } from '../../components/ui/ConfirmModal';
 
-const IN = 'w-full bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-2 text-white text-xs focus:outline-none focus:border-purple-500 transition-colors';
+const IN = 'w-full bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-2 text-white text-base md:text-xs focus:outline-none focus:border-purple-500 transition-colors';
 const LABEL = 'text-[10px] font-bold text-gray-400 uppercase block mb-1';
 
 type Produto = { id: string; nome: string; preco_venda: number; status: string };
@@ -62,7 +62,7 @@ export function DatasComerciais() {
       <div className="p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
               <CalendarHeart className="w-6 h-6 text-purple-400" /> Datas Comerciais
             </h1>
             <p className="text-gray-500 text-sm">
@@ -148,7 +148,7 @@ function CartaoData({ d, proxima, inicialAberto, produtosCatalogo, linhas, naLoj
 
   return (
     <div ref={raiz} className={`bg-[#1f2937] border rounded-xl ${emAviso ? 'border-purple-500/40' : 'border-gray-700'} ${d.ativa ? '' : 'opacity-60'}`}>
-      <button onClick={() => setAberto(a => !a)} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left">
+      <button onClick={() => setAberto(a => !a)} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-3 md:px-4 py-3 text-left">
         {aberto ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
         <span className="font-bold text-white text-sm">{d.nome}</span>
         <span className="text-xs text-gray-400">{fmtDataCurta(proxima)}</span>

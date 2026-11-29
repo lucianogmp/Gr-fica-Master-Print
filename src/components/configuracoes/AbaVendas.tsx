@@ -19,9 +19,9 @@ import { PctInput } from '../ui/PctInput';
 import { QtdInput } from '../ui/QtdInput';
 import { DarkSelect } from '../ui/DarkSelect';
 
-const IN   = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN   = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const IN_N = IN + " [appearance:textfield]";
-const IN_SM = "bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none focus:border-blue-500 transition-colors w-full text-right [appearance:textfield]";
+const IN_SM = "bg-[#0d1117] border border-gray-700 rounded-lg px-2 py-1.5 text-white text-base md:text-xs focus:outline-none focus:border-blue-500 transition-colors w-full text-right [appearance:textfield]";
 
 // ── Parse seguro: aceita array, string JSON ou null/undefined ────────────────
 function parseFormas(raw: any): FormasPagamentoConfig[] {
@@ -259,7 +259,7 @@ function FormaCard({
           <QtdInput
             value={String(formaNorm.dias_uteis_liquidacao ?? 0)}
             onChange={v => onChange({ ...formaNorm, dias_uteis_liquidacao: Math.max(0, Math.round(parseFloat(v) || 0)) })}
-            className="bg-[#0d1117] border border-gray-700 rounded-lg px-1 py-1 text-white text-sm text-center focus:outline-none focus:border-blue-500"
+            className="bg-[#0d1117] border border-gray-700 rounded-lg px-1 py-1 text-white text-base md:text-sm text-center focus:outline-none focus:border-blue-500"
             style={{ width: 72 }}
           />
           <span className="text-[10px] text-gray-500 whitespace-nowrap">dia(s) útil(eis)</span>
@@ -289,7 +289,7 @@ function FormaCard({
               value={formaNorm.tabela_taxas[0]?.taxa_pct ?? 0}
               casasDecimais={4}
               onChange={v => onChange({ ...formaNorm, tabela_taxas: [{ parcelas: 1, taxa_pct: v }] })}
-              className="bg-[#0d1117] border border-gray-700 rounded-lg px-1 py-1 text-white text-sm text-center focus:outline-none focus:border-blue-500"
+              className="bg-[#0d1117] border border-gray-700 rounded-lg px-1 py-1 text-white text-base md:text-sm text-center focus:outline-none focus:border-blue-500"
               style={{ width: 96 }}
             />
             <span className="text-[10px] text-gray-500 whitespace-nowrap">%</span>
@@ -444,7 +444,7 @@ export function AbaVendas({ form, set }: Props) {
             onChange={e => setNovaForma(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') adicionarForma(); }}
             placeholder="Nome da nova forma (ex: Crediário próprio)"
-            className="flex-1 bg-[#111827] border border-dashed border-gray-600 rounded-xl px-3 py-1.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors"
+            className="flex-1 bg-[#111827] border border-dashed border-gray-600 rounded-xl px-3 py-1.5 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors"
           />
           <button
             onClick={adicionarForma}

@@ -15,7 +15,7 @@ interface Props {
   placeholder?: string;
 }
 
-const IN = 'w-full bg-[#111827] border border-gray-700 rounded-lg pl-9 pr-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors';
+const IN = 'w-full bg-[#111827] border border-gray-700 rounded-lg pl-9 pr-3 py-2.5 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors';
 
 export function BuscaClienteCadastrado({ onEscolher, placeholder = 'Buscar cliente já cadastrado...' }: Props) {
   const { data: clientes = [] } = useClientes();

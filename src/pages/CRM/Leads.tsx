@@ -21,7 +21,7 @@ const NOVO = {
   status: 'novo' as StatusLead, observacoes: '',
 };
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const LABEL = "text-xs font-bold text-gray-400 uppercase block mb-1";
 
 export function Leads() {
@@ -101,8 +101,8 @@ export function Leads() {
   }
 
   if (isLoading) return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+      <div className="flex justify-between items-center gap-2 flex-wrap">
         <div className="space-y-2">
           <div className="skeleton h-7 w-40 rounded-md" />
           <div className="skeleton h-3 w-48 rounded-md" />
@@ -117,10 +117,10 @@ export function Leads() {
   return (
     <>
       <ConfirmModal />
-      <div className="p-6 space-y-6">
-        <div className="flex justify-between items-center">
+      <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+        <div className="flex justify-between items-center gap-2 flex-wrap">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2"><UserPlus className="w-6 h-6 text-yellow-400" /> Leads</h1>
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><UserPlus className="w-6 h-6 text-yellow-400" /> Leads</h1>
             <p className="text-gray-500 text-sm">{leadsAtivos.length} lead(s) ainda não convertido(s)</p>
           </div>
           <button
@@ -211,18 +211,18 @@ export function Leads() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                <th className="px-5 py-3 text-left">Nome</th>
-                <th className="px-5 py-3 text-left">Contato</th>
-                <th className="px-5 py-3 text-left">Interesse</th>
-                <th className="px-5 py-3 text-left">
+                <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+                <th className="px-3 md:px-5 py-3 text-left">Contato</th>
+                <th className="px-3 md:px-5 py-3 text-left">Interesse</th>
+                <th className="px-3 md:px-5 py-3 text-left">
                   <CabecalhoFiltro label="Origem" valor={filtros.origem?.length === 1 ? filtros.origem[0] : ''}
                     opcoes={opcoesOrigem} onChange={x => setFiltros(p => ({ ...p, origem: x ? [x] : [] }))} />
                 </th>
-                <th className="px-5 py-3 text-center">
+                <th className="px-3 md:px-5 py-3 text-center">
                   <CabecalhoFiltro label="Status" align="center" valor={filtros.status?.length === 1 ? filtros.status[0] : ''}
                     opcoes={opcoesStatus} onChange={x => setFiltros(p => ({ ...p, status: x ? [x] : [] }))} />
                 </th>
-                <th className="px-5 py-3 text-center">Ações</th>
+                <th className="px-3 md:px-5 py-3 text-center">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -233,18 +233,18 @@ export function Leads() {
                 const st = STATUS_LEAD[l.status] ?? STATUS_LEAD.novo;
                 return (
                   <tr key={l.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                    <td className="px-5 py-3 font-medium text-white">
+                    <td className="px-3 md:px-5 py-3 font-medium text-white">
                       {l.nome}
                       {l.empresa && (
                         <div className="text-[10px] text-gray-500 flex items-center gap-1"><Building2 className="w-3 h-3" /> {l.empresa}</div>
                       )}
                     </td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">
+                    <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                       {l.telefone ? <div className="flex items-center gap-1"><Phone className="w-3 h-3" /> {l.telefone}</div> : '—'}
                     </td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">{l.produto_interesse || '—'}</td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">{l.como_conheceu || '—'}</td>
-                    <td className="px-5 py-3 text-center">
+                    <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{l.produto_interesse || '—'}</td>
+                    <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{l.como_conheceu || '—'}</td>
+                    <td className="px-3 md:px-5 py-3 text-center">
                       <DarkSelect
                         value={l.status}
                         onChange={v => atualizarStatus({ id: l.id, status: v as StatusLead })}
@@ -254,12 +254,12 @@ export function Leads() {
                         options={Object.entries(STATUS_LEAD).map(([k, v]) => ({ value: k, label: v.label }))}
                       />
                     </td>
-                    <td className="px-5 py-3 text-center">
+                    <td className="px-3 md:px-5 py-3 text-center">
                       <div className="flex gap-1.5 justify-center">
                         <button
                           onClick={() => handleConverter(l)}
                           disabled={convertendoId === l.id && isConvertendo}
-                          className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-green-500/15 text-green-400 hover:bg-green-500/25 border border-green-500/30 disabled:opacity-40 transition-all"
+                          className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-green-500/15 text-green-400 hover:bg-green-500/25 border border-green-500/30 disabled:opacity-40 transition-all"
                         >
                           <ArrowRightCircle className="w-3 h-3" />
                           {convertendoId === l.id && isConvertendo ? 'Convertendo...' : 'Converter'}

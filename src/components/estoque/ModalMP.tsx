@@ -137,7 +137,7 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
         </>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-3 md:space-y-4">
         <Field label="Nome *">
           <input autoFocus value={form.nome} onChange={e => set('nome', e.target.value)}
             className={INPUT} placeholder="Ex: Papel Couchê 150g" />
@@ -145,7 +145,7 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
 
         {/* Controlar estoque: desliga pra itens comprados sob medida/encomenda
             (ex: metalon cortado sob medida) — não faz sentido rastrear saldo. */}
-        <div className="flex items-center justify-between bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5">
+        <div className="flex items-center justify-between gap-3 bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5">
           <div>
             <p className="text-sm font-bold text-white">Controlar estoque?</p>
             <p className="text-[10px] text-gray-500">Desligue para itens comprados sob medida — não calcula saldo nem avisa falta.</p>
@@ -157,7 +157,7 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2 md:gap-4">
           <Field label="Categoria">
             <CategoriaSelector tipo="material" value={form.categoria} onChange={v => set('categoria', v)} />
           </Field>
@@ -184,7 +184,7 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
         )}
 
         {form.controla_estoque ? (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2 md:gap-4">
             <Field label="Custo por Unidade (R$)">
               <MoneyInput value={form.custo_unitario}
                 onChange={setCustoUnitario}
@@ -251,4 +251,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const INPUT = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const INPUT = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";

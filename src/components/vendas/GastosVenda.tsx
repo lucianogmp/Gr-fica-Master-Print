@@ -20,7 +20,7 @@ import { VendaItem } from '../../types/venda';
 import { Lancamento } from '../../types/financeiro';
 import { useConfirm } from '../ui/ConfirmModal';
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-xs focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-xs focus:outline-none focus:border-blue-500 transition-colors";
 
 const fmtBRL = (v: number) =>
   Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

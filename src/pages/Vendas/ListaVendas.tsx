@@ -357,15 +357,15 @@ export function ListaVendas({
   return (
     <>
       <ConfirmModal />
-      <div className={`p-6 space-y-6 ${selecionadas.size > 0 ? 'pb-24' : ''}`}>
+      <div className={`p-3 md:p-6 space-y-3 md:space-y-6 ${selecionadas.size > 0 ? 'pb-28 md:pb-24' : ''}`}>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2">
-              <Icon className="w-6 h-6 text-blue-400" /> {titulo}
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <Icon className="w-5 h-5 md:w-6 md:h-6 text-blue-400" /> {titulo}
             </h1>
             <p className="text-gray-500 text-sm">{buscando ? `${filtradas.length} venda(s) encontradas em todos os meses` : `${vendasDoMes.length} venda(s)${mes ? ' neste mês' : ''}`}</p>
           </div>
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 md:gap-3 flex-wrap">
             {/* Compacto — mesmo padrão do Fluxo de Caixa: card pequeno com
                 ícone + label + valor, encaixado ao lado do título em vez de
                 ocupar uma linha inteira embaixo. */}
@@ -373,7 +373,7 @@ export function ListaVendas({
               const KIcon = k.icon;
               const valor = k.calcular(vendasDoMes);
               return (
-                <div key={i} className="bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 flex items-center gap-2">
+                <div key={i} className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 md:px-4 py-2 flex items-center gap-2">
                   <div className="p-1.5 rounded-lg bg-gray-800/60">
                     <KIcon className={`w-4 h-4 ${k.color}`} />
                   </div>
@@ -387,7 +387,7 @@ export function ListaVendas({
             {mostrarBotaoNovo && (
               <button
                 onClick={() => navigate(`${rotaDetalhe}/__novo__`, { state: { from: rotaAtual } })}
-                className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-900/30 whitespace-nowrap"
+                className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-900/30 whitespace-nowrap min-h-10 w-full sm:w-auto"
               >
                 + Nova Venda
               </button>
@@ -399,16 +399,16 @@ export function ListaVendas({
           {/* Navegador de mês — padrão mês atual, ajustável ou removível */}
           <div className="flex items-center gap-1 bg-[#1f2937] border border-gray-700 rounded-xl px-1.5 py-1.5 flex-shrink-0">
             <button onClick={() => deslocarMes(-1)} title="Mês anterior"
-              className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+              className="p-2 md:p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
               <ChevronLeft className="w-4 h-4" />
             </button>
             <MonthInput
               value={mes}
               onChange={v => setMes(v || null)}
-              className="bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-xs font-bold capitalize min-w-[132px]"
+              className="bg-[#111827] border border-gray-700 rounded-lg px-3 py-1.5 text-white text-xs font-bold capitalize min-w-[132px] max-w-[48vw]"
             />
             <button onClick={() => deslocarMes(1)} title="Próximo mês"
-              className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+              className="p-2 md:p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -425,7 +425,7 @@ export function ListaVendas({
           )}
 
           {mostrarFiltroStatus && (
-            <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap">
+            <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap max-w-full">
               {(['todos', ...(statusPermitidos ?? Object.keys(STATUS_VENDA) as StatusVenda[])] as const).map(f => (
                 <button key={f} onClick={() => setFiltroExtra(f as any)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all capitalize ${
@@ -440,7 +440,7 @@ export function ListaVendas({
             value={busca}
             onChange={e => setBusca(e.target.value)}
             placeholder="Buscar por cliente, solicitante, nº ou palavra-chave..."
-            className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500"
+            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500"
           />
           <OrdenarMenu
             valor={ordenacao}
@@ -456,9 +456,17 @@ export function ListaVendas({
         </div>
 
         <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
+          <div className="md:hidden flex items-center gap-2 px-3 py-2 border-b border-gray-700 bg-gray-800/40">
+            <button onClick={toggleTodasVisiveis} className="flex items-center gap-2 text-xs font-bold text-gray-400 min-h-9">
+              {filtradas.length > 0 && filtradas.every(v => selecionadas.has(v.id))
+                ? <CheckSquare className="w-4 h-4 text-blue-400" />
+                : <Square className="w-4 h-4" />}
+              Selecionar todas
+            </button>
+          </div>
+          <div className="md:overflow-x-auto">
+          <table data-sem-cartoes className="w-full text-sm block md:table">
+            <thead className="hidden md:table-header-group">
               <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
                 <th className="px-3 py-3 text-center w-8">
                   <button onClick={toggleTodasVisiveis} title="Selecionar/desmarcar todas visíveis" className="text-gray-500 hover:text-blue-400 transition-colors">
@@ -487,9 +495,9 @@ export function ListaVendas({
                 <th className="px-5 py-3 text-center">Ações</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {filtradas.length === 0 && (
-                <tr><td colSpan={10} className="px-5 py-12 text-center text-gray-600">{mensagemVazio}</td></tr>
+                <tr className="block md:table-row"><td colSpan={10} className="block md:table-cell px-5 py-12 text-center text-gray-600">{mensagemVazio}</td></tr>
               )}
               {filtradas.map(v => {
                 const st = STATUS_VENDA[v.status] ?? STATUS_VENDA.orcamento;
@@ -499,14 +507,14 @@ export function ListaVendas({
                 const marcada = selecionadas.has(v.id);
                 return (
                   <tr key={v.id} onClick={() => abrirDetalhe(v)}
-                    className={`border-b border-gray-800 hover:bg-gray-800/30 transition-colors cursor-pointer ${marcada ? 'bg-blue-500/5' : ''}`}>
-                    <td className="px-3 py-3 text-center" onClick={e => e.stopPropagation()}>
+                    className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 md:table-row md:p-0 border-b border-gray-800 hover:bg-gray-800/30 transition-colors cursor-pointer ${marcada ? 'bg-blue-500/5' : ''}`}>
+                    <td className="order-1 p-0 md:px-3 md:py-3 text-center" onClick={e => e.stopPropagation()}>
                       <button onClick={() => toggleSelecionada(v.id)} className="text-gray-500 hover:text-blue-400 transition-colors">
                         {marcada ? <CheckSquare className="w-4 h-4 text-blue-400" /> : <Square className="w-4 h-4" />}
                       </button>
                     </td>
-                    <td className="px-5 py-3 text-gray-500 font-mono text-xs">{v.numero ? `#${v.numero}` : '—'}</td>
-                    <td className="px-5 py-3 font-medium text-white">
+                    <td className="order-2 p-0 md:px-5 md:py-3 text-gray-500 font-mono text-xs">{v.numero ? `#${v.numero}` : '—'}</td>
+                    <td className="order-4 basis-full min-w-0 p-0 md:px-5 md:py-3 font-medium text-white break-words">
                       {v.cliente_nome || '—'}
                       {ehLoja(v) ? (
                         <span className="ml-2 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap" title="Pedido feito no site (loja virtual)">
@@ -518,8 +526,8 @@ export function ListaVendas({
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">{fmtData(v.data_venda)}</td>
-                    <td className="px-5 py-3 text-xs">
+                    <td className="order-5 p-0 md:px-5 md:py-3 text-gray-400 text-xs">{fmtData(v.data_venda)}</td>
+                    <td className="order-6 p-0 md:px-5 md:py-3 text-xs">
                       {v.status === 'entregue' ? (
                         <>
                           <div className="text-gray-300">{fmtData(v.data_entrega)}</div>
@@ -536,7 +544,7 @@ export function ListaVendas({
                         </>
                       ) : <div className="text-gray-600">—</div>}
                     </td>
-                    <td className="px-5 py-3 text-right">
+                    <td className="order-7 ml-auto p-0 md:px-5 md:py-3 text-right">
                       <div className="font-bold text-white">
                         {fmtBRL(v.valor_total ?? v.total)}
                         {Number((v as any).valor_original ?? 0) > 0 &&
@@ -553,15 +561,15 @@ export function ListaVendas({
                         : null
                       }
                     </td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">{v.vendedor || '—'}</td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">
+                    <td className="order-8 p-0 md:px-5 md:py-3 text-gray-400 text-xs">{v.vendedor || '—'}</td>
+                    <td className="order-9 p-0 md:px-5 md:py-3 text-gray-400 text-xs">
                       {formasDe(v).map(x => x === '__nd__' ? '—' : x).join(', ')}
                     </td>
-                    <td className="px-5 py-3 text-center">
+                    <td className="order-3 ml-auto md:ml-0 p-0 md:px-5 md:py-3 text-center">
                       <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${st.cor}`}>{st.label}</span>
                     </td>
-                    <td className="px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
-                      <div className="flex gap-1.5 justify-center">
+                    <td className="order-10 basis-full p-0 md:px-5 md:py-3 text-center" onClick={e => e.stopPropagation()}>
+                      <div className="flex gap-1.5 md:justify-center [&>button]:min-h-9 md:[&>button]:min-h-0 [&>button]:flex-1 md:[&>button]:flex-none">
                         <button onClick={() => abrirDetalhe(v)}
                           className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30 transition-all">
                           Editar
@@ -596,23 +604,23 @@ export function ListaVendas({
       {/* Barra de seleção — fixa embaixo, só aparece com algo marcado */}
       {selecionadas.size > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
-          <div className="max-w-full px-6 py-3 flex items-center gap-4 flex-wrap">
+          <div className="max-w-full px-3 md:px-6 py-2 md:py-3 flex items-center gap-2 md:gap-4 flex-wrap">
             <span className="text-sm text-gray-300">
               <span className="font-black text-white">{selecionadas.size}</span> selecionada{selecionadas.size > 1 ? 's' : ''}
             </span>
             <span className="text-sm font-black text-green-400">{fmtBRL(totalSelecionadas)}</span>
             <div className="flex-1" />
             <button onClick={() => setSelecionadas(new Set())}
-              className="text-xs font-bold text-gray-400 hover:text-white transition-colors">
+              className="text-xs font-bold text-gray-400 hover:text-white transition-colors min-h-9">
               Limpar seleção
             </button>
             <button onClick={imprimirSelecionadas} disabled={filaImpressao.length > 0 || imprimindoId !== null}
-              className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg bg-gray-600 hover:bg-gray-500 disabled:opacity-40 text-white transition-all">
+              className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 min-h-9 rounded-lg bg-gray-600 hover:bg-gray-500 disabled:opacity-40 text-white transition-all">
               <Printer className="w-3.5 h-3.5" />
               {filaImpressao.length > 0 || imprimindoId !== null ? 'Imprimindo...' : 'Imprimir selecionadas'}
             </button>
             <button onClick={excluirSelecionadas}
-              className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-all">
+              className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 min-h-9 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-all">
               <X className="w-3.5 h-3.5" /> Excluir selecionadas
             </button>
           </div>

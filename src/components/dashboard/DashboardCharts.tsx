@@ -67,7 +67,7 @@ export function DashboardCharts({ data }: { data: ChartData | undefined }) {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
       {/* Gráfico 6 meses */}
       <div className={`${CARD_BASE} lg:col-span-5 p-3`}>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between flex-wrap gap-x-3 gap-y-1 mb-2">
           <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">Vendas x Despesas — Últimos 6 Meses <HelpTooltip texto="Barras verdes: total vendido no mês (vendas não canceladas, pela data da venda, mesmo que ainda não tenha sido pago). Barras vermelhas: despesas do mês (contas a pagar + saídas do caixa). Retirada de sócios e ajustes de saldo não entram." /></h3>
           <div className="flex gap-3 text-[10px] text-gray-500">
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 inline-block" />Vendas</span>
@@ -97,7 +97,7 @@ export function DashboardCharts({ data }: { data: ChartData | undefined }) {
       {/* Ponto de Equilíbrio */}
       <div className={`${CARD_BASE} lg:col-span-4 p-3`}>
         <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">Ponto de Equilíbrio <HelpTooltip texto="É quanto você precisa receber no mês para pagar todos os custos fixos e ficar no zero a zero. Acima disso, é lucro. Fórmula: custo fixo ÷ margem de contribuição. A rosca mostra a receita do mês até agora em relação a essa meta." /></h3>
-        <div className="grid grid-cols-2 gap-3 flex-1 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 items-stretch">
           <div className="flex flex-col justify-between gap-2">
             {[
               { label: 'Receita Necessária (mês)', value: fmtBRL(data?.pontoEq), ajuda: 'Quanto precisa entrar de receita no mês para cobrir os custos fixos. É o mesmo valor do Ponto de Equilíbrio.' },

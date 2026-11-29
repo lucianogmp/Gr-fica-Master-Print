@@ -25,7 +25,7 @@ export function Dashboard() {
   const { data: pedidosSite } = usePedidosSite(mes, verSite);
 
   if (isLoading) return (
-    <div className="p-5 space-y-4">
+    <div className="p-3 md:p-5 space-y-4">
       <VersiculoDoDia />
       <div className="flex justify-between items-center">
         <div className="space-y-2">
@@ -47,11 +47,11 @@ export function Dashboard() {
   );
 
   return (
-    <div className="p-4 space-y-3 min-h-screen">
+    <div className="p-3 md:p-4 space-y-3 min-h-screen">
       <VersiculoDoDia />
       {/* Header com botão de refresh */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <DashboardHeader mes={mes} setMes={setMes} />
         </div>
         <button

@@ -405,7 +405,7 @@ export function Layout() {
         <div className="p-4 border-b border-gray-700 flex-shrink-0 relative">
           <button
             onClick={() => setMenuOpen(false)}
-            className="md:hidden absolute top-4 right-4 text-gray-400 hover:text-white"
+            className="md:hidden absolute top-2 right-2 w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white"
             aria-label="Fechar menu"
           >
             <X className="w-5 h-5" />
@@ -457,7 +457,7 @@ export function Layout() {
                       aoTrocarDeTela(item.path!);
                     }}
                     title={collapsed ? item.label : undefined}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${collapsed ? 'md:justify-center md:px-2' : ''} ${
+                    className={`flex items-center gap-3 px-3 py-2.5 md:py-2 rounded-lg text-sm font-medium transition-all ${collapsed ? 'md:justify-center md:px-2' : ''} ${
                       isActive
                         ? 'bg-blue-600 text-white shadow-lg'
                         : 'text-gray-300 hover:bg-gray-700/60 hover:text-white'
@@ -489,7 +489,7 @@ export function Layout() {
                 <button
                   onClick={() => { expandirSeRecolhido(); toggleGroup(item.label); }}
                   title={collapsed ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${collapsed ? 'md:justify-center md:px-2' : ''} ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 md:py-2 rounded-lg text-sm font-medium transition-all ${collapsed ? 'md:justify-center md:px-2' : ''} ${
                     anyChildActive && !isOpen
                       ? 'text-blue-400 bg-blue-500/10'
                       : 'text-gray-300 hover:bg-gray-700/60 hover:text-white'
@@ -520,7 +520,7 @@ export function Layout() {
                             if (!podeSairSemSalvar()) { e.preventDefault(); return; }
                             aoTrocarDeTela(child.path);
                           }}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                          className={`flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-lg text-xs font-medium transition-all ${
                             isActive
                               ? 'bg-blue-600 text-white shadow-md'
                               : 'text-gray-400 hover:bg-gray-700/60 hover:text-gray-200'
@@ -569,7 +569,7 @@ export function Layout() {
           <button
             onClick={() => setTrocarSenhaAberto(true)}
             title={collapsed ? 'Trocar minha senha' : undefined}
-            className="w-full text-xs text-gray-400 hover:text-white hover:bg-gray-700/60 py-2 rounded-lg transition-all font-medium mb-1"
+            className="w-full text-xs text-gray-400 hover:text-white hover:bg-gray-700/60 py-2.5 md:py-2 rounded-lg transition-all font-medium mb-1"
           >
             <span className={collapsed ? 'md:hidden' : ''}>Trocar minha senha</span>
             <span className={collapsed ? 'md:inline hidden' : 'hidden'}>🔑</span>
@@ -577,7 +577,7 @@ export function Layout() {
           <button
             onClick={handleLogout}
             title={collapsed ? 'Sair da conta' : undefined}
-            className="w-full text-xs text-gray-400 hover:text-red-400 hover:bg-red-500/10 py-2 rounded-lg transition-all font-medium"
+            className="w-full text-xs text-gray-400 hover:text-red-400 hover:bg-red-500/10 py-2.5 md:py-2 rounded-lg transition-all font-medium"
           >
             <span className={collapsed ? 'md:hidden' : ''}>Sair da conta</span>
             <span className={collapsed ? 'md:inline hidden' : 'hidden'}>⏻</span>
@@ -590,16 +590,16 @@ export function Layout() {
       {/* Área Principal */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Topbar */}
-        <header className="h-14 bg-[#1f2937] border-b border-gray-700 flex items-center justify-between px-4 md:px-8 flex-shrink-0">
-          <div className="flex items-center gap-3 text-sm min-w-0">
+        <header className="h-14 bg-[#1f2937] border-b border-gray-700 flex items-center justify-between gap-2 px-3 md:px-8 flex-shrink-0">
+          <div className="flex items-center gap-1 md:gap-3 text-sm min-w-0">
             <button
               onClick={() => setMenuOpen(true)}
-              className="md:hidden text-gray-300 hover:text-white -ml-1"
+              className="md:hidden text-gray-300 hover:text-white -ml-1 w-10 h-10 flex items-center justify-center flex-shrink-0"
               aria-label="Abrir menu"
             >
               <Menu className="w-6 h-6" />
             </button>
-            <div className="flex items-center gap-2 truncate">
+            <div className="flex items-center gap-2 truncate min-w-0">
               <span className="text-gray-400 hidden sm:inline">ERP</span>
               <span className="text-gray-600 hidden sm:inline">/</span>
               <span className="text-gray-100 font-medium truncate flex items-center gap-1.5">
@@ -618,10 +618,10 @@ export function Layout() {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 md:gap-4 flex-shrink-0">
             <button
               onClick={toggleTheme}
-              className="theme-toggle relative text-gray-300 hover:text-white transition-colors"
+              className="theme-toggle relative text-gray-300 w-10 h-10 md:w-auto md:h-auto flex items-center justify-center hover:text-white transition-colors"
               aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
             >
               {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
@@ -631,7 +631,7 @@ export function Layout() {
         </header>
 
         {versiculoTopo && (
-          <div className="lg:hidden bg-[#1f2937] border-b border-gray-700 px-4 py-1.5 text-xs leading-snug">
+          <div className="lg:hidden bg-[#1f2937] border-b border-gray-700 px-3 md:px-4 py-1.5 text-xs leading-snug">
             {primeiroNome && <span className="text-gray-200 font-semibold">Olá, {primeiroNome}! </span>}
             <span className="text-amber-300/90 italic">“{versiculoTopo.texto}”</span>
             <span className="text-amber-400 font-bold whitespace-nowrap"> — {versiculoTopo.ref}</span>

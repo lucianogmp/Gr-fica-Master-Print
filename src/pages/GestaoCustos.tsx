@@ -12,7 +12,7 @@ import {
 
 type Aba = 'resumo' | 'fixos' | 'depreciacao';
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 export function GestaoCustos() {
   const { data: gc }          = useGestaoCustos();
@@ -64,9 +64,9 @@ export function GestaoCustos() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2"><TrendingDown className="w-6 h-6 text-blue-400" /> Gestão de Custos</h1>
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><TrendingDown className="w-6 h-6 text-blue-400" /> Gestão de Custos</h1>
         <p className="text-gray-500 text-sm">Custos fixos, depreciação e cálculo de overhead</p>
       </div>
 
@@ -94,8 +94,8 @@ export function GestaoCustos() {
 
       {/* ─── RESUMO ─── */}
       {aba === 'resumo' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-[#1f2937] border-t-2 border-blue-500 border-x border-b border-gray-700 rounded-xl p-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
+          <div className="bg-[#1f2937] border-t-2 border-blue-500 border-x border-b border-gray-700 rounded-xl p-3 md:p-5">
             <p className="text-xs font-bold text-gray-400 uppercase mb-4">Composição do Overhead Mensal</p>
             <div className="space-y-3">
               <LinhaCusto label="Custos Fixos"   valor={gcData.fixos} total={gcData.total} cor="bg-blue-500" />
@@ -107,7 +107,7 @@ export function GestaoCustos() {
             </div>
           </div>
 
-          <div className="bg-[#1f2937] border-t-2 border-purple-500 border-x border-b border-gray-700 rounded-xl p-5">
+          <div className="bg-[#1f2937] border-t-2 border-purple-500 border-x border-b border-gray-700 rounded-xl p-3 md:p-5">
             <p className="text-xs font-bold text-gray-400 uppercase mb-4">Overhead por Período</p>
             <div className="space-y-3">
               {[
@@ -134,7 +134,7 @@ export function GestaoCustos() {
         <div className="space-y-4">
           <div className="flex justify-end">
             <button onClick={() => setModalFixo(true)}
-              className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
+              className="bg-blue-600 hover:bg-blue-500 text-white px-3 md:px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
               + Novo Custo Fixo
             </button>
           </div>
@@ -143,23 +143,23 @@ export function GestaoCustos() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                  <th className="px-5 py-3 text-left">Nome</th>
-                  <th className="px-5 py-3 text-left">Categoria</th>
-                  <th className="px-5 py-3 text-right">Valor/mês</th>
-                  <th className="px-5 py-3 text-center">Ativo</th>
-                  <th className="px-5 py-3 text-center">Ações</th>
+                  <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+                  <th className="px-3 md:px-5 py-3 text-left">Categoria</th>
+                  <th className="px-3 md:px-5 py-3 text-right">Valor/mês</th>
+                  <th className="px-3 md:px-5 py-3 text-center">Ativo</th>
+                  <th className="px-3 md:px-5 py-3 text-center">Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {fixos.length === 0 && (
-                  <tr><td colSpan={5} className="px-5 py-12 text-center text-gray-600">Nenhum custo fixo cadastrado.</td></tr>
+                  <tr><td colSpan={5} className="px-3 md:px-5 py-12 text-center text-gray-600">Nenhum custo fixo cadastrado.</td></tr>
                 )}
                 {fixos.map(f => (
                   <tr key={f.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                    <td className="px-5 py-3 font-medium text-white">{f.nome}</td>
-                    <td className="px-5 py-3 text-gray-400 text-xs">{f.categoria || '—'}</td>
-                    <td className="px-5 py-3 text-right font-bold text-red-400">{fmtBRL(f.valor_mensal)}</td>
-                    <td className="px-5 py-3 text-center">
+                    <td className="px-3 md:px-5 py-3 font-medium text-white">{f.nome}</td>
+                    <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{f.categoria || '—'}</td>
+                    <td className="px-3 md:px-5 py-3 text-right font-bold text-red-400">{fmtBRL(f.valor_mensal)}</td>
+                    <td className="px-3 md:px-5 py-3 text-center">
                       <button onClick={() => atualizarFixo({ id: f.id, dados: { ativo: !f.ativo } as any })}
                         className={`px-2 py-1 rounded-full text-[10px] font-bold border transition-all ${
                           f.ativo ? 'bg-green-500/15 text-green-400 border-green-500/30' : 'bg-gray-500/15 text-gray-400 border-gray-500/30'
@@ -167,7 +167,7 @@ export function GestaoCustos() {
                         {f.ativo ? 'Ativo' : 'Inativo'}
                       </button>
                     </td>
-                    <td className="px-5 py-3 text-center">
+                    <td className="px-3 md:px-5 py-3 text-center">
                       <button onClick={() => { if (confirm(`Remover "${f.nome}"?`)) deletarFixo(f.id); }}
                         className="text-[10px] font-bold px-2 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30 transition-all">
                         Excluir
@@ -179,8 +179,8 @@ export function GestaoCustos() {
               {fixos.length > 0 && (
                 <tfoot>
                   <tr className="border-t border-blue-500/20 bg-blue-900/10">
-                    <td colSpan={2} className="px-5 py-2.5 text-right text-xs font-bold text-gray-500 uppercase">Total ativo/mês</td>
-                    <td className="px-5 py-2.5 text-right font-black text-blue-400">
+                    <td colSpan={2} className="px-3 md:px-5 py-2.5 text-right text-xs font-bold text-gray-500 uppercase">Total ativo/mês</td>
+                    <td className="px-3 md:px-5 py-2.5 text-right font-black text-blue-400">
                       {fmtBRL(fixos.filter(f => f.ativo).reduce((s, f) => s + Number(f.valor_mensal), 0))}
                     </td>
                     <td colSpan={2}></td>
@@ -198,7 +198,7 @@ export function GestaoCustos() {
         <div className="space-y-4">
           <div className="flex justify-end">
             <button onClick={() => setModalDepr(true)}
-              className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
+              className="bg-blue-600 hover:bg-blue-500 text-white px-3 md:px-5 py-2.5 rounded-xl font-bold text-sm transition-all">
               + Novo Ativo
             </button>
           </div>
@@ -207,28 +207,28 @@ export function GestaoCustos() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                  <th className="px-5 py-3 text-left">Nome</th>
-                  <th className="px-5 py-3 text-left">Categoria</th>
-                  <th className="px-5 py-3 text-right">Valor</th>
-                  <th className="px-5 py-3 text-center">Vida útil</th>
-                  <th className="px-5 py-3 text-right">Depr./mês</th>
-                  <th className="px-5 py-3 text-center">Ações</th>
+                  <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+                  <th className="px-3 md:px-5 py-3 text-left">Categoria</th>
+                  <th className="px-3 md:px-5 py-3 text-right">Valor</th>
+                  <th className="px-3 md:px-5 py-3 text-center">Vida útil</th>
+                  <th className="px-3 md:px-5 py-3 text-right">Depr./mês</th>
+                  <th className="px-3 md:px-5 py-3 text-center">Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {deprs.length === 0 && (
-                  <tr><td colSpan={6} className="px-5 py-12 text-center text-gray-600">Nenhum ativo cadastrado.</td></tr>
+                  <tr><td colSpan={6} className="px-3 md:px-5 py-12 text-center text-gray-600">Nenhum ativo cadastrado.</td></tr>
                 )}
                 {deprs.map(d => {
                   const deprMes = Number(d.valor) / (Number(d.vida_util_anos) * 12);
                   return (
                     <tr key={d.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                      <td className="px-5 py-3 font-medium text-white">{d.nome}</td>
-                      <td className="px-5 py-3 text-gray-400 text-xs">{d.categoria || '—'}</td>
-                      <td className="px-5 py-3 text-right text-gray-300">{fmtBRL(Number(d.valor))}</td>
-                      <td className="px-5 py-3 text-center text-gray-400 text-xs">{d.vida_util_anos} anos</td>
-                      <td className="px-5 py-3 text-right font-bold text-yellow-400">{fmtBRL(deprMes)}</td>
-                      <td className="px-5 py-3 text-center">
+                      <td className="px-3 md:px-5 py-3 font-medium text-white">{d.nome}</td>
+                      <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{d.categoria || '—'}</td>
+                      <td className="px-3 md:px-5 py-3 text-right text-gray-300">{fmtBRL(Number(d.valor))}</td>
+                      <td className="px-3 md:px-5 py-3 text-center text-gray-400 text-xs">{d.vida_util_anos} anos</td>
+                      <td className="px-3 md:px-5 py-3 text-right font-bold text-yellow-400">{fmtBRL(deprMes)}</td>
+                      <td className="px-3 md:px-5 py-3 text-center">
                         <button onClick={() => { if (confirm(`Remover "${d.nome}"?`)) deletarDepr(d.id); }}
                           className="text-[10px] font-bold px-2 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30 transition-all">
                           Excluir
@@ -250,7 +250,7 @@ export function GestaoCustos() {
           <>
             <button onClick={() => setModalFixo(false)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-sm font-medium transition-all">Cancelar</button>
             <button onClick={salvarFixo} disabled={salvando || !formFixo.nome || !formFixo.valor_mensal}
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
+              className="px-3 md:px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
               {salvando ? 'Salvando...' : 'Criar'}
             </button>
           </>
@@ -273,7 +273,7 @@ export function GestaoCustos() {
           <>
             <button onClick={() => setModalDepr(false)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-sm font-medium transition-all">Cancelar</button>
             <button onClick={salvarDepr} disabled={salvando || !formDepr.nome || !formDepr.valor || !formDepr.vida_util_anos}
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
+              className="px-3 md:px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
               {salvando ? 'Salvando...' : 'Criar'}
             </button>
           </>

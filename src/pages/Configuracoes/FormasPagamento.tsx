@@ -127,7 +127,7 @@ export function FormasPagamento() {
 
         {/* Contas bancárias */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Building2 className="w-4 h-4 text-blue-400" /> Contas Bancárias
             </h2>
@@ -284,7 +284,7 @@ export function FormasPagamento() {
         </div>
 
         {dirty && (
-          <div className="fixed bottom-6 right-6 z-40">
+          <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
             <button onClick={handleSalvar} disabled={isSaving}
               className="bg-green-600 hover:bg-green-500 disabled:opacity-60 text-white px-6 py-3 rounded-2xl font-bold text-sm shadow-2xl transition-all flex items-center gap-2">
               <Save className="w-4 h-4" /> {isSaving ? 'Salvando...' : 'Salvar alterações'}

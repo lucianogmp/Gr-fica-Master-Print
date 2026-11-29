@@ -23,7 +23,7 @@ import { aplicarOrdenacao, Ordenacao } from '../../components/ui/OrdenarMenu';
 import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const NOVO = { cliente_id: '', nome: '', cargo: '', telefone: '', whatsapp: '', email: '', data_nascimento: '', observacoes: '' };
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const LABEL = "text-xs font-bold text-gray-400 uppercase block mb-1";
 
 const fmtData = (d?: string | null) => d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
@@ -157,8 +157,8 @@ export function Contatos() {
   }
 
   if (isLoading) return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+      <div className="flex justify-between items-center gap-2 flex-wrap">
         <div className="space-y-2">
           <div className="skeleton h-7 w-40 rounded-md" />
           <div className="skeleton h-3 w-48 rounded-md" />
@@ -173,10 +173,10 @@ export function Contatos() {
   return (
     <>
       <ConfirmModal />
-      <div className="p-6 space-y-6">
-        <div className="flex justify-between items-center">
+      <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+        <div className="flex justify-between items-center gap-2 flex-wrap">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2"><PhoneCall className="w-6 h-6 text-blue-400" /> Contatos</h1>
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><PhoneCall className="w-6 h-6 text-blue-400" /> Contatos</h1>
             <p className="text-gray-500 text-sm">{contatos?.length ?? 0} contato(s) cadastrado(s)</p>
           </div>
           <button
@@ -269,18 +269,18 @@ export function Contatos() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-gray-400 text-xs font-bold uppercase border-b border-gray-700">
-                <th className="px-5 py-3 text-left">Nome</th>
-                <th className="px-5 py-3 text-left">
+                <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+                <th className="px-3 md:px-5 py-3 text-left">
                   <CabecalhoFiltro label="Empresa" valor={filtros.empresa?.length === 1 ? filtros.empresa[0] : ''}
                     opcoes={opcoesEmpresa} onChange={x => setFiltros(p => ({ ...p, empresa: x ? [x] : [] }))} />
                 </th>
-                <th className="px-5 py-3 text-left">
+                <th className="px-3 md:px-5 py-3 text-left">
                   <CabecalhoFiltro label="Cargo" valor={filtros.cargo?.length === 1 ? filtros.cargo[0] : ''}
                     opcoes={opcoesCargo} onChange={x => setFiltros(p => ({ ...p, cargo: x ? [x] : [] }))} />
                 </th>
-                <th className="px-5 py-3 text-left">Contato</th>
-                <th className="px-5 py-3 text-left">Aniversário</th>
-                <th className="px-5 py-3 text-center">Ações</th>
+                <th className="px-3 md:px-5 py-3 text-left">Contato</th>
+                <th className="px-3 md:px-5 py-3 text-left">Aniversário</th>
+                <th className="px-3 md:px-5 py-3 text-center">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -289,25 +289,25 @@ export function Contatos() {
               )}
               {filtrados.map(c => (
                 <tr key={c.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                  <td className="px-5 py-3 font-medium text-white">{c.nome}</td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">
+                  <td className="px-3 md:px-5 py-3 font-medium text-white">{c.nome}</td>
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                     {c.clientes?.nome
                       ? <div className="flex items-center gap-1"><Building2 className="w-3 h-3" /> {c.clientes.nome}</div>
                       : '—'}
                   </td>
-                  <td className="px-5 py-3 text-gray-400">{c.cargo || '—'}</td>
-                  <td className="px-5 py-3 text-gray-400 text-xs space-y-0.5">
+                  <td className="px-3 md:px-5 py-3 text-gray-400">{c.cargo || '—'}</td>
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs space-y-0.5">
                     {c.telefone && <div className="flex items-center gap-1"><PhoneCall className="w-3 h-3" /> {c.telefone}</div>}
                     {c.whatsapp && <div className="flex items-center gap-1"><MessageCircle className="w-3 h-3" /> {c.whatsapp}</div>}
                     {c.email && <div className="flex items-center gap-1"><Mail className="w-3 h-3" /> {c.email}</div>}
                     {!c.telefone && !c.whatsapp && !c.email && '—'}
                   </td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                     {c.data_nascimento
                       ? <div className="flex items-center gap-1"><Cake className="w-3 h-3 text-pink-400" /> {fmtData(c.data_nascimento)}</div>
                       : '—'}
                   </td>
-                  <td className="px-5 py-3 text-center">
+                  <td className="px-3 md:px-5 py-3 text-center">
                     <div className="flex gap-1.5 justify-center">
                       <button
                         onClick={() => abrirEdicao(c)}

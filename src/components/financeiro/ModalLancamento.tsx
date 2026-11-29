@@ -10,7 +10,7 @@ import { DarkSelect } from '../ui/DarkSelect';
 import { ClienteFornecedorSelector } from './ClienteFornecedorSelector';
 import { marcarAlteracoesPendentes, limparAlteracoesPendentes } from '../../lib/unsavedChangesGuard';
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 type FormData = {
   tipo: 'receita' | 'despesa';
@@ -168,7 +168,7 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
             Cancelar
           </button>
           <button onClick={handleSalvar} disabled={salvando || !podeSalvar}
-            className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
+            className="px-3 md:px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
             {salvando ? 'Salvando...' : 'Salvar'}
           </button>
         </>

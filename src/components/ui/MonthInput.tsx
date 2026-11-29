@@ -64,7 +64,7 @@ export function MonthInput({ value, onChange, className, placeholder = 'mês/aaa
       left = Math.min(Math.max(left, 8), window.innerWidth - largura - 8);
 
       setPos({
-        top: abrirParaCima ? r.top - alturaEstimada - 6 : r.bottom + 6,
+        top: Math.max(8, Math.min(abrirParaCima ? r.top - alturaEstimada - 6 : r.bottom + 6, window.innerHeight - alturaEstimada - 8)),
         left,
         width: largura,
       });

@@ -60,7 +60,7 @@ interface SnapshotOrcamento {
 
 const fmtBRL  = (v: number | null | undefined) => Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d?: string | null) => d ? new Date(d).toLocaleDateString('pt-BR') : '—';
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 const TIPO_LABEL: Record<string, string> = {
   metro: 'm²', metro_manual: 'm² Manual', folha: 'Folha', livre: 'Livre',
@@ -735,19 +735,19 @@ export function Orcamentos() {
     });
   }, [orcamentosLista, filtro, busca, filtrosAv, ordenacao, produtosPorOrc, clientes]);
 
-  if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando Orçamentos...</div>;
+  if (isLoading) return <div className="p-4 md:p-8 text-blue-500 animate-pulse font-bold">Carregando Orçamentos...</div>;
 
   /* ── CALCULADORA DE FOLHAS ── */
   if (view === 'folhas') return (
     <>
     <ConfirmModal />
-    <div className="p-6 space-y-5">
-      <div className="flex items-center gap-4">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-5">
+      <div className="flex items-center gap-3 md:gap-4">
         <button onClick={() => setView('lista')}
-          className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center">
+          className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0">
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-xl font-black text-white">Calculadora de Folhas</h1>
           <p className="text-gray-500 text-sm">
             Ferramenta auxiliar — calcula quantas folhas são necessárias para um serviço.
@@ -765,19 +765,19 @@ export function Orcamentos() {
   if (view === 'acabamentos') return (
     <>
     <ConfirmModal />
-    <div className="p-6 space-y-5">
-      <div className="flex items-center gap-4">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-5">
+      <div className="flex items-center gap-3 md:gap-4">
         <button onClick={() => setView('lista')}
-          className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center">
+          className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0">
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-xl font-black text-white">Acabamentos</h1>
           <p className="text-gray-500 text-sm">Opções de acabamento disponíveis nos orçamentos</p>
         </div>
       </div>
 
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
         <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-2"><Plus className="w-3.5 h-3.5" />Novo Acabamento</h3>
         <div className="space-y-3">
           <div className="flex gap-2">
@@ -935,10 +935,10 @@ export function Orcamentos() {
   if (view === 'lista') return (
     <>
     <ConfirmModal />
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white">Orçamentos</h1>
+          <h1 className="text-xl md:text-2xl font-black text-white">Orçamentos</h1>
           <p className="text-gray-500 text-sm">{orcamentos.length} orçamento(s)</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -947,19 +947,19 @@ export function Orcamentos() {
           <KpiCard compact label="Valor total" value={fmtBRL(valorTotal)} icon={Banknote} color="text-yellow-400" />
 
           <button onClick={() => setView('folhas')}
-            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap justify-center min-h-10">
             <Ruler className="w-4 h-4 flex-shrink-0" /> Calc. Folhas
           </button>
           <button onClick={() => setView('acabamentos')}
-            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+            className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap justify-center min-h-10">
             <Scissors className="w-4 h-4 flex-shrink-0" /> Acabamentos
           </button>
           <button onClick={() => abrirDetalhe(null)}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+            className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap justify-center min-h-10">
             <Plus className="w-4 h-4 flex-shrink-0" /> Novo Orçamento
           </button>
           <button onClick={() => abrirDetalhe(null, 'placa')}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+            className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap justify-center min-h-10">
             <Layers className="w-4 h-4 flex-shrink-0" /> Orçamento de Placa
           </button>
         </div>
@@ -975,7 +975,7 @@ export function Orcamentos() {
           ))}
         </div>
         <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..."
-          className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+          className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
         <OrdenarMenu
           valor={ordenacao}
           onChange={setOrdenacao}
@@ -1089,7 +1089,7 @@ export function Orcamentos() {
     {/* Barra de seleção — fixa embaixo, só aparece com algo marcado */}
     {selecionados.size > 0 && (
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
-        <div className="px-6 py-3 flex items-center gap-4 flex-wrap">
+        <div className="px-3 md:px-6 py-2 md:py-3 flex items-center gap-2 md:gap-4 flex-wrap">
           <span className="text-sm text-gray-300">
             <span className="font-black text-white">{selecionados.size}</span> selecionado{selecionados.size > 1 ? 's' : ''}
           </span>
@@ -1161,8 +1161,8 @@ export function Orcamentos() {
   return (
     <>
     <ConfirmModal />
-    <div className="p-6 space-y-5">
-      <div className="flex items-center gap-4 flex-wrap">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-5">
+      <div className="flex items-center gap-3 md:gap-4 flex-wrap">
         <button onClick={fechar}
           className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0">
           <ArrowLeft className="w-4 h-4" />
@@ -1172,7 +1172,7 @@ export function Orcamentos() {
             {isNovo ? 'Novo Orçamento' : `Orçamento ${form.numero ? `#${form.numero}` : ''} — ${form.cliente_nome || 'Editar'}`}
           </h1>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none [&>button]:justify-center [&>button]:min-h-10">
           {!jaConvertido && (
             <DarkSelect
               value={form.status}
@@ -1212,9 +1212,9 @@ export function Orcamentos() {
         </div>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-3 md:space-y-5">
           {/* Dados do Orçamento — largura total, igual à tela de Vendas */}
-          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Dados do Orçamento</h3>
             <div className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1287,7 +1287,7 @@ export function Orcamentos() {
           </div>
 
           {/* Itens — largura total, logo abaixo dos Dados */}
-          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Itens do Orçamento</h3>
               <div className="flex items-center gap-4">
@@ -1364,14 +1364,14 @@ export function Orcamentos() {
                             ? it.quantidade
                             : <QtdInput value={String(it.quantidade ?? '')}
                                 onChange={v => { setItens(p => p.map((x, idx) => idx === i ? aplicarQuantidadeItem(x, parseFloat(v) || 0) : x)); marcarSujoOrc(); }}
-                                className="w-20 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-blue-500" />}
+                                className="w-20 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs text-right focus:outline-none focus:border-blue-500" />}
                         </td>
                         <td className="px-3 py-1.5 text-right text-gray-300">
                           {jaConvertido
                             ? fmtBRL(brutoItem(it) / (Number(it.quantidade) || 1))
                             : <MoneyInput value={r2(brutoItem(it) / (Number(it.quantidade) || 1))}
                                 onChange={v => { setItens(p => p.map((x, idx) => idx === i ? aplicarPrecoUnitarioItem(x, v) : x)); marcarSujoOrc(); }}
-                                className="w-24 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-blue-500"
+                                className="w-24 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs text-right focus:outline-none focus:border-blue-500"
                                 placeholder="0,00" />}
                         </td>
                         <td className="px-3 py-1.5 text-right">
@@ -1379,7 +1379,7 @@ export function Orcamentos() {
                             ? (Number(it.desconto_valor ?? 0) > 0 ? <span className="text-red-400">−{fmtBRL(Number(it.desconto_valor))}</span> : <span className="text-gray-600">—</span>)
                             : <MoneyInput value={Number(it.desconto_valor ?? 0)}
                                 onChange={v => { setItens(p => p.map((x, idx) => idx === i ? aplicarDescontoItem(x, v) : x)); marcarSujoOrc(); }}
-                                className="w-24 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-blue-500"
+                                className="w-24 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs text-right focus:outline-none focus:border-blue-500"
                                 placeholder="0,00" />}
                           {Number(it.desconto ?? 0) > 0 && <span className="block text-[10px] text-red-400 mt-0.5">−{Number(it.desconto)}%</span>}
                         </td>
@@ -1429,7 +1429,7 @@ export function Orcamentos() {
 
               if (tipoEditor === null) {
                 return (
-                  <div className="mt-3 bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+                  <div className="mt-3 bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
                     <h3 className="text-xs font-bold text-gray-400 uppercase mb-4">Que tipo de item?</h3>
                     <div className="grid grid-cols-2 gap-3">
                       <button onClick={() => setTipoItemNovo('padrao')}
@@ -1487,10 +1487,10 @@ export function Orcamentos() {
           </div>
 
           {/* Resumo — tudo em uma linha só, igual o resumo financeiro de Vendas */}
-          <div className="bg-[#1f2937] border-t-2 border-blue-500 border-x border-b border-gray-700 rounded-xl px-5 py-4">
+          <div className="bg-[#1f2937] border-t-2 border-blue-500 border-x border-b border-gray-700 rounded-xl px-3 md:px-5 py-3 md:py-4">
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Resumo</h3>
 
-            <div className="flex items-center gap-4 flex-wrap justify-between">
+            <div className="flex items-center gap-x-4 gap-y-2 md:gap-4 flex-wrap justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] text-gray-500 uppercase font-bold">Subtotal</span>
                 <span className="text-2xl font-black text-white">{fmtBRL(subtotal)}</span>
@@ -1503,13 +1503,13 @@ export function Orcamentos() {
                 <MoneyInput
                   value={descGlobalRs}
                   onChange={v => { setDescGlobalRs(v); setF('desconto', subtotal > 0 ? Math.min(100, (v / subtotal) * 100) : 0); }}
-                  className="w-24 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-sm text-right focus:outline-none focus:border-blue-500"
+                  className="w-24 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-sm text-right focus:outline-none focus:border-blue-500"
                   placeholder="R$ 0,00"
                 />
                 <PctInput
                   value={Number(form.desconto ?? 0)}
                   onChange={v => { setF('desconto', v); setDescGlobalRs(subtotal > 0 ? subtotal * (v / 100) : 0); }}
-                  className="w-16 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-sm text-right focus:outline-none focus:border-blue-500"
+                  className="w-16 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-sm text-right focus:outline-none focus:border-blue-500"
                 />
                 <span className="text-[10px] text-gray-500 font-bold">%</span>
               </div>
@@ -1550,7 +1550,7 @@ export function Orcamentos() {
                 </>
               )}
 
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap w-full md:w-auto [&>button]:flex-1 md:[&>button]:flex-none [&>button]:justify-center [&>button]:min-h-10">
               {itens.length > 0 && !jaConvertido && (
                 <button onClick={handleConverter} disabled={isConvertendo || isSaving}
                   className="bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex-shrink-0">

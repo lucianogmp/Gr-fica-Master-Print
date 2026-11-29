@@ -18,7 +18,7 @@ export function EstoqueAlertBanner() {
   const baixos  = alertas.filter(a => a.saldo > 0);
 
   return (
-    <div className="bg-yellow-500/10 border-b border-yellow-500/30 px-4 py-2">
+    <div className="bg-yellow-500/10 border-b border-yellow-500/30 px-3 md:px-4 py-2">
       <div className="max-w-7xl mx-auto">
 
         {/* Linha principal */}
@@ -54,7 +54,7 @@ export function EstoqueAlertBanner() {
 
             <button
               onClick={() => setExpandido(e => !e)}
-              className="text-yellow-500 hover:text-yellow-300 transition-colors"
+              className="text-yellow-500 hover:text-yellow-300 transition-colors p-2 -m-1 md:p-0 md:m-0"
               aria-label={expandido ? 'Recolher' : 'Expandir'}
             >
               {expandido
@@ -65,7 +65,7 @@ export function EstoqueAlertBanner() {
 
             <button
               onClick={() => setFechado(true)}
-              className="text-yellow-600 hover:text-yellow-400 transition-colors"
+              className="text-yellow-600 hover:text-yellow-400 transition-colors p-2 -m-1 md:p-0 md:m-0"
               aria-label="Fechar aviso"
             >
               <X className="w-4 h-4" />

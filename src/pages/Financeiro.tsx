@@ -84,7 +84,7 @@ function calcStatusLanc(l: Lancamento): string {
 type SubAba = 'lancamentos' | 'vendas' | 'fluxo' | 'resumo';
 type FiltroLanc = 'todos' | 'receita' | 'despesa' | 'pendente' | 'atrasado';
 
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 
 // ── Estado de edição de venda (aberta a partir do financeiro) ────────────────
 const NOVA_VENDA_FORM = {
@@ -367,7 +367,7 @@ export function Financeiro() {
     return (
       <>
         <ConfirmModal />
-        <div className="p-6 space-y-6">
+        <div className="p-3 md:p-6 space-y-4 md:space-y-6">
           {/* Header com botão voltar para financeiro */}
           <div className="flex items-center gap-4 flex-wrap">
             <button
@@ -409,19 +409,19 @@ export function Financeiro() {
               <button
                 onClick={salvarVenda}
                 disabled={isSavingVenda || !formVenda.cliente_nome.trim()}
-                className="bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2"
+                className="bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white px-3 md:px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2"
               >
                 <Save className="w-4 h-4" /> {isSavingVenda ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 md:gap-6">
             {/* Coluna principal */}
             <div className="xl:col-span-2 space-y-5">
 
               {/* Dados da venda */}
-              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
                   Dados da Venda
                 </h3>
@@ -457,7 +457,7 @@ export function Financeiro() {
               </div>
 
               {/* Itens */}
-              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                   <Package className="w-3.5 h-3.5" /> Itens da Venda
                 </h3>
@@ -489,7 +489,7 @@ export function Financeiro() {
               />
 
               {/* Status */}
-              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+              <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Settings className="w-3.5 h-3.5" /> Status
                 </h3>
@@ -541,12 +541,12 @@ export function Financeiro() {
   return (
     <>
       <ConfirmModal />
-      <div className="p-6 space-y-6">
+      <div className="p-3 md:p-6 space-y-4 md:space-y-6">
 
         {/* Header */}
         <div className="flex justify-between items-start flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
               <Landmark className="w-6 h-6 text-blue-400" /> Financeiro
             </h1>
             <p className="text-gray-500 text-sm">Lançamentos, vendas, fluxo de caixa e resumo</p>
@@ -585,7 +585,7 @@ export function Financeiro() {
           <div className="space-y-5">
             {/* KPIs */}
             <div className="flex items-center gap-3 flex-wrap">
-              <MonthInput value={mesLanc} onChange={setMesLanc} className="bg-[#1f2937] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
+              <MonthInput value={mesLanc} onChange={setMesLanc} className="bg-[#1f2937] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500" />
               <span className="text-gray-600 text-xs">KPIs do mês selecionado</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -614,7 +614,7 @@ export function Financeiro() {
                 ))}
               </div>
               <input value={buscaLanc} onChange={e => setBuscaLanc(e.target.value)} placeholder="Buscar..."
-                className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+                className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
             </div>
 
             {/* Tabela de lançamentos */}
@@ -623,25 +623,25 @@ export function Financeiro() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                    <th className="px-5 py-3 text-left">Descrição</th>
-                    <th className="px-5 py-3 text-left">Categoria</th>
-                    <th className="px-5 py-3 text-left">Cliente/Forn.</th>
-                    <th className="px-5 py-3 text-right">Valor</th>
-                    <th className="px-5 py-3 text-center">Vencimento</th>
-                    <th className="px-5 py-3 text-center">Status</th>
-                    <th className="px-5 py-3 text-center">Ações</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Descrição</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Categoria</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Cliente/Forn.</th>
+                    <th className="px-3 md:px-5 py-3 text-right">Valor</th>
+                    <th className="px-3 md:px-5 py-3 text-center">Vencimento</th>
+                    <th className="px-3 md:px-5 py-3 text-center">Status</th>
+                    <th className="px-3 md:px-5 py-3 text-center">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {lancsFiltrados.length === 0 && (
-                    <tr><td colSpan={7} className="px-5 py-12 text-center text-gray-600">Nenhum lançamento encontrado.</td></tr>
+                    <tr><td colSpan={7} className="px-3 md:px-5 py-12 text-center text-gray-600">Nenhum lançamento encontrado.</td></tr>
                   )}
                   {lancsFiltrados.map(l => {
                     const st = l.statusCalc;
                     const isDeVenda = !!l.venda_id;
                     return (
                       <tr key={l.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                        <td className="px-5 py-3">
+                        <td className="px-3 md:px-5 py-3">
                           <div className="flex items-center gap-2">
                             <span className={l.tipo === 'receita' ? 'text-green-400' : 'text-red-400'}>
                               {l.tipo === 'receita' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
@@ -656,18 +656,18 @@ export function Financeiro() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-3 text-gray-400 text-xs">{l.categoria || '—'}</td>
-                        <td className="px-5 py-3 text-gray-400 text-xs">{l.cliente_nome || '—'}</td>
-                        <td className={`px-5 py-3 text-right font-black ${l.tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
+                        <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{l.categoria || '—'}</td>
+                        <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{l.cliente_nome || '—'}</td>
+                        <td className={`px-3 md:px-5 py-3 text-right font-black ${l.tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
                           {fmtBRL(Number(l.valor))}
                         </td>
-                        <td className="px-5 py-3 text-center text-xs text-gray-400">{fmtData(l.data_vencimento)}</td>
-                        <td className="px-5 py-3 text-center">
+                        <td className="px-3 md:px-5 py-3 text-center text-xs text-gray-400">{fmtData(l.data_vencimento)}</td>
+                        <td className="px-3 md:px-5 py-3 text-center">
                           <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${STATUS_COR[st] ?? STATUS_COR.pendente}`}>
                             {st}
                           </span>
                         </td>
-                        <td className="px-5 py-3 text-center">
+                        <td className="px-3 md:px-5 py-3 text-center">
                           {isDeVenda ? (
                             /* Lançamento gerado por venda — só navega para a venda, sem editar/pagar */
                             <button
@@ -730,7 +730,7 @@ export function Financeiro() {
               </div>
               <input value={buscaVenda} onChange={e => setBuscaVenda(e.target.value)}
                 placeholder="Buscar por cliente ou nº..."
-                className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+                className="flex-1 min-w-48 bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
             </div>
 
             {/* Tabela de vendas */}
@@ -739,20 +739,20 @@ export function Financeiro() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                    <th className="px-5 py-3 text-left">Nº</th>
-                    <th className="px-5 py-3 text-left">Cliente</th>
-                    <th className="px-5 py-3 text-left">Data / Entrega</th>
-                    <th className="px-5 py-3 text-left">Forma de Pgto</th>
-                    <th className="px-5 py-3 text-right">Total</th>
-                    <th className="px-5 py-3 text-right">Pago</th>
-                    <th className="px-5 py-3 text-right">Restante</th>
-                    <th className="px-5 py-3 text-center">Status</th>
-                    <th className="px-5 py-3 text-center">Ações</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Nº</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Cliente</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Data / Entrega</th>
+                    <th className="px-3 md:px-5 py-3 text-left">Forma de Pgto</th>
+                    <th className="px-3 md:px-5 py-3 text-right">Total</th>
+                    <th className="px-3 md:px-5 py-3 text-right">Pago</th>
+                    <th className="px-3 md:px-5 py-3 text-right">Restante</th>
+                    <th className="px-3 md:px-5 py-3 text-center">Status</th>
+                    <th className="px-3 md:px-5 py-3 text-center">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {vendasFinanceiro.length === 0 && (
-                    <tr><td colSpan={9} className="px-5 py-12 text-center text-gray-600">Nenhuma venda encontrada.</td></tr>
+                    <tr><td colSpan={9} className="px-3 md:px-5 py-12 text-center text-gray-600">Nenhuma venda encontrada.</td></tr>
                   )}
                   {vendasFinanceiro.map(v => {
                     const st        = STATUS_VENDA[v.status] ?? STATUS_VENDA.orcamento;
@@ -767,11 +767,11 @@ export function Financeiro() {
                         onClick={() => abrirVenda(v)}
                         className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors cursor-pointer"
                       >
-                        <td className="px-5 py-3 text-gray-500 font-mono text-xs">
+                        <td className="px-3 md:px-5 py-3 text-gray-500 font-mono text-xs">
                           {v.numero ? `#${v.numero}` : '—'}
                         </td>
-                        <td className="px-5 py-3 font-medium text-white">{v.cliente_nome}</td>
-                        <td className="px-5 py-3">
+                        <td className="px-3 md:px-5 py-3 font-medium text-white">{v.cliente_nome}</td>
+                        <td className="px-3 md:px-5 py-3">
                           <div className="text-xs text-gray-300">{fmtData(v.data_venda)}</div>
                           {v.data_entrega && (
                             <div className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
@@ -779,7 +779,7 @@ export function Financeiro() {
                             </div>
                           )}
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-3 md:px-5 py-3">
                           {v.forma_pagamento ? (
                             <span className="flex items-center gap-1.5 text-xs text-gray-300">
                               <CreditCard className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
@@ -794,13 +794,13 @@ export function Financeiro() {
                             <span className="text-xs text-gray-600">—</span>
                           )}
                         </td>
-                        <td className="px-5 py-3 text-right font-bold text-white text-sm">
+                        <td className="px-3 md:px-5 py-3 text-right font-bold text-white text-sm">
                           {fmtBRL(total)}
                         </td>
-                        <td className="px-5 py-3 text-right">
+                        <td className="px-3 md:px-5 py-3 text-right">
                           <span className="font-bold text-green-400 text-sm">{fmtBRL(pago)}</span>
                         </td>
-                        <td className="px-5 py-3 text-right">
+                        <td className="px-3 md:px-5 py-3 text-right">
                           {quitado ? (
                             <span className="text-[10px] font-black text-green-400 bg-green-500/15 border border-green-500/30 px-2 py-1 rounded-full">
                               QUITADO
@@ -809,12 +809,12 @@ export function Financeiro() {
                             <span className="font-bold text-yellow-400 text-sm">{fmtBRL(restante)}</span>
                           )}
                         </td>
-                        <td className="px-5 py-3 text-center">
+                        <td className="px-3 md:px-5 py-3 text-center">
                           <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${st.cor}`}>
                             {st.label}
                           </span>
                         </td>
-                        <td className="px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
+                        <td className="px-3 md:px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
                           <button
                             onClick={() => abrirVenda(v)}
                             className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30 transition-all"
@@ -829,16 +829,16 @@ export function Financeiro() {
                 {vendasFinanceiro.length > 0 && (
                   <tfoot>
                     <tr className="bg-gray-800/30 border-t border-gray-700">
-                      <td colSpan={4} className="px-5 py-2.5 text-right text-[10px] font-bold text-gray-500 uppercase">
+                      <td colSpan={4} className="px-3 md:px-5 py-2.5 text-right text-[10px] font-bold text-gray-500 uppercase">
                         Totais filtrados
                       </td>
-                      <td className="px-5 py-2.5 text-right font-black text-white">
+                      <td className="px-3 md:px-5 py-2.5 text-right font-black text-white">
                         {fmtBRL(vendasFinanceiro.reduce((s, v) => s + Number(v.valor_total ?? v.total ?? 0), 0))}
                       </td>
-                      <td className="px-5 py-2.5 text-right font-black text-green-400">
+                      <td className="px-3 md:px-5 py-2.5 text-right font-black text-green-400">
                         {fmtBRL(vendasFinanceiro.reduce((s, v) => s + Number(v.valor_pago ?? 0), 0))}
                       </td>
-                      <td className="px-5 py-2.5 text-right font-black text-yellow-400">
+                      <td className="px-3 md:px-5 py-2.5 text-right font-black text-yellow-400">
                         {fmtBRL(vendasFinanceiro.reduce((s, v) => {
                           const t = Number(v.valor_total ?? v.total ?? 0);
                           const p = Number(v.valor_pago ?? 0);
@@ -857,9 +857,9 @@ export function Financeiro() {
 
         {/* ─── SUB-ABA: FLUXO DE CAIXA ─── */}
         {subAba === 'fluxo' && (
-          <div className="space-y-6">
+          <div className="space-y-4 md:space-y-6">
             <div className="flex items-center gap-3 flex-wrap">
-              <MonthInput value={mesFx} onChange={setMesFx} className="bg-[#1f2937] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
+              <MonthInput value={mesFx} onChange={setMesFx} className="bg-[#1f2937] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500" />
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -870,17 +870,17 @@ export function Financeiro() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-[#1f2937] border border-green-500/20 rounded-xl p-5">
+              <div className="bg-[#1f2937] border border-green-500/20 rounded-xl p-3 md:p-5">
                 <p className="text-xs font-bold text-gray-500 uppercase mb-3 flex items-center gap-1.5">
                   <ArrowDownToLine className="w-3.5 h-3.5 text-green-400" /> A receber (pendente)
                 </p>
-                <p className="text-2xl font-black text-green-400">{fmtBRL(receber)}</p>
+                <p className="text-xl md:text-2xl font-black text-green-400">{fmtBRL(receber)}</p>
               </div>
-              <div className="bg-[#1f2937] border border-red-500/20 rounded-xl p-5">
+              <div className="bg-[#1f2937] border border-red-500/20 rounded-xl p-3 md:p-5">
                 <p className="text-xs font-bold text-gray-500 uppercase mb-3 flex items-center gap-1.5">
                   <ArrowUpFromLine className="w-3.5 h-3.5 text-red-400" /> A pagar (pendente)
                 </p>
-                <p className="text-2xl font-black text-red-400">{fmtBRL(pagar2)}</p>
+                <p className="text-xl md:text-2xl font-black text-red-400">{fmtBRL(pagar2)}</p>
               </div>
             </div>
 
@@ -896,7 +896,7 @@ export function Financeiro() {
                   const saiDia = movs.filter(m => m.tipo === 'saida').reduce((s, m) => s + Number(m.valor), 0);
                   return (
                     <div key={data} className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
-                      <div className="flex items-center justify-between px-5 py-3 border-b border-gray-700 bg-gray-800/40">
+                      <div className="flex items-center justify-between px-3 md:px-5 py-3 border-b border-gray-700 bg-gray-800/40">
                         <span className="text-sm font-bold text-white">
                           {new Date(data + 'T00:00:00').toLocaleDateString('pt-BR')}
                         </span>
@@ -909,7 +909,7 @@ export function Financeiro() {
                         </div>
                       </div>
                       {movs.map(m => (
-                        <div key={m.id} className="flex items-center justify-between px-5 py-2.5 border-b border-gray-800 last:border-b-0 hover:bg-gray-800/20 transition-colors">
+                        <div key={m.id} className="flex items-center justify-between px-3 md:px-5 py-2.5 border-b border-gray-800 last:border-b-0 hover:bg-gray-800/20 transition-colors">
                           <div className="flex items-center gap-3">
                             <span className={m.tipo === 'entrada' ? 'text-green-400' : 'text-red-400'}>
                               {m.tipo === 'entrada' ? <ArrowUp className="w-5 h-5" /> : <ArrowDown className="w-5 h-5" />}
@@ -947,7 +947,7 @@ export function Financeiro() {
             </div>
 
             {/* Top formas de pagamento usadas */}
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
               <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 flex items-center gap-2">
                 <CreditCard className="w-4 h-4" /> Formas de Pagamento Mais Usadas
               </h3>
@@ -979,7 +979,7 @@ export function Financeiro() {
             </div>
 
             {/* Vendas por status */}
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
               <h3 className="text-xs font-bold text-gray-400 uppercase mb-4">Vendas por Status</h3>
               <div className="space-y-2">
                 {Object.entries(STATUS_VENDA).map(([k, v]) => {

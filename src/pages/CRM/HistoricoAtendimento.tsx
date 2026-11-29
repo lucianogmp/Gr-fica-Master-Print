@@ -112,7 +112,7 @@ export function HistoricoAtendimento() {
   return (
     <div className="p-6 space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <History className="w-6 h-6 text-blue-400" /> Histórico de Clientes
         </h1>
         <p className="text-gray-500 text-sm">Montado automaticamente com as vendas e orçamentos de cada cliente.</p>
@@ -123,7 +123,7 @@ export function HistoricoAtendimento() {
         {([['ativo', resumo.ativos, 'comprou nos últimos 60 dias'], ['esfriando', resumo.esfriando, 'última compra entre 60 e 120 dias'],
            ['inativo', resumo.inativos, 'sem comprar há mais de 120 dias'], ['nunca', resumo.nunca, 'cadastrados sem nenhuma venda']] as [Situacao, number, string][]).map(([k, n, dica]) => (
           <button key={k} type="button" onClick={() => setFiltro(f => f === k ? '' : k)} title={dica}
-            className={`text-left bg-[#1f2937] border rounded-xl px-4 py-3 transition-colors ${filtro === k ? 'border-blue-500' : 'border-gray-700 hover:border-gray-500'}`}>
+            className={`text-left bg-[#1f2937] border rounded-xl px-3 md:px-4 py-3 transition-colors ${filtro === k ? 'border-blue-500' : 'border-gray-700 hover:border-gray-500'}`}>
             <p className="text-[10px] font-bold uppercase text-gray-400">{SIT[k].label}</p>
             <p className="text-2xl font-black text-white">{n}</p>
             <p className="text-[10px] text-gray-500 truncate">{dica}</p>
@@ -147,12 +147,12 @@ export function HistoricoAtendimento() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-                <th className="px-4 py-3 text-left">Cliente</th>
-                <th className="px-4 py-3 text-center">Situação</th>
-                <th className="px-4 py-3 text-center">Última compra</th>
-                <th className="px-4 py-3 text-center">Pedidos</th>
-                <th className="px-4 py-3 text-right">Total gasto</th>
-                <th className="px-4 py-3 text-right">Ticket médio</th>
+                <th className="px-3 md:px-4 py-3 text-left">Cliente</th>
+                <th className="px-3 md:px-4 py-3 text-center">Situação</th>
+                <th className="px-3 md:px-4 py-3 text-center">Última compra</th>
+                <th className="px-3 md:px-4 py-3 text-center">Pedidos</th>
+                <th className="px-3 md:px-4 py-3 text-right">Total gasto</th>
+                <th className="px-3 md:px-4 py-3 text-right">Ticket médio</th>
               </tr>
             </thead>
             <tbody>
@@ -171,7 +171,7 @@ export function HistoricoAtendimento() {
                   <>
                     <tr key={l.c.id} onClick={() => setAberto(exp ? null : l.c.id)}
                       className="border-b border-gray-700/50 hover:bg-gray-800/30 cursor-pointer">
-                      <td className="px-4 py-3">
+                      <td className="px-3 md:px-4 py-3">
                         <div className="flex items-center gap-2">
                           {exp ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
                           <div>
@@ -180,15 +180,15 @@ export function HistoricoAtendimento() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-3 md:px-4 py-3 text-center">
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${SIT[l.sit].cor}`}>{SIT[l.sit].label}</span>
                       </td>
-                      <td className="px-4 py-3 text-center text-gray-300 text-xs">
+                      <td className="px-3 md:px-4 py-3 text-center text-gray-300 text-xs">
                         {fmtData(l.ultima)}{l.dias != null && <span className="text-gray-600"> · há {l.dias}d</span>}
                       </td>
-                      <td className="px-4 py-3 text-center text-gray-300">{l.vs.length}</td>
-                      <td className="px-4 py-3 text-right font-bold text-green-400">{l.total ? fmtBRL(l.total) : '—'}</td>
-                      <td className="px-4 py-3 text-right text-gray-300">{l.ticket ? fmtBRL(l.ticket) : '—'}</td>
+                      <td className="px-3 md:px-4 py-3 text-center text-gray-300">{l.vs.length}</td>
+                      <td className="px-3 md:px-4 py-3 text-right font-bold text-green-400">{l.total ? fmtBRL(l.total) : '—'}</td>
+                      <td className="px-3 md:px-4 py-3 text-right text-gray-300">{l.ticket ? fmtBRL(l.ticket) : '—'}</td>
                     </tr>
                     {exp && (
                       <tr key={l.c.id + '-det'} className="bg-gray-900/40 border-b border-gray-700/50">

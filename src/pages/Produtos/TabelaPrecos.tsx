@@ -66,10 +66,10 @@ export function TabelaPrecos() {
   if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div className="flex justify-between items-start flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <DollarSign className="w-6 h-6 text-green-400" /> Tabela de Preços
           </h1>
           <p className="text-gray-500 text-sm">{ativos.length} produto(s) ativo(s)</p>
@@ -94,13 +94,13 @@ export function TabelaPrecos() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-              <th className="px-5 py-3 text-left">Produto</th>
-              <th className="px-5 py-3 text-left">SKU</th>
-              <th className="px-5 py-3 text-center">
+              <th className="px-3 md:px-5 py-3 text-left">Produto</th>
+              <th className="px-3 md:px-5 py-3 text-left">SKU</th>
+              <th className="px-3 md:px-5 py-3 text-center">
                 <CabecalhoFiltro label="Unidade" align="center" valor={filtros.unidade?.length === 1 ? filtros.unidade[0] : ''}
                   opcoes={(camposFiltro[3] as any).opcoes} onChange={x => setFiltros(p => ({ ...p, unidade: x ? [x] : [] }))} />
               </th>
-              <th className="px-5 py-3 text-right">Preço de Venda</th>
+              <th className="px-3 md:px-5 py-3 text-right">Preço de Venda</th>
             </tr>
           </thead>
           <tbody>
@@ -109,14 +109,14 @@ export function TabelaPrecos() {
             )}
             {ativos.map(p => (
               <tr key={p.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                <td className="px-5 py-3 font-medium text-white">{p.nome}</td>
-                <td className="px-5 py-3 text-gray-500 font-mono text-xs">{p.sku || '—'}</td>
-                <td className="px-5 py-3 text-center">
+                <td className="px-3 md:px-5 py-3 font-medium text-white">{p.nome}</td>
+                <td className="px-3 md:px-5 py-3 text-gray-500 font-mono text-xs">{p.sku || '—'}</td>
+                <td className="px-3 md:px-5 py-3 text-center">
                   <span className="text-[10px] font-bold bg-gray-700 text-gray-300 px-2 py-0.5 rounded-full">
                     {p.unidade_medida === 'm2' ? 'm²' : 'un'}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-right font-black text-green-400">
+                <td className="px-3 md:px-5 py-3 text-right font-black text-green-400">
                   {fmtBRL(Number(p.preco_venda))}
                   {p.unidade_medida === 'm2' && <span className="text-[10px] text-gray-500 font-normal ml-0.5">/m²</span>}
                 </td>

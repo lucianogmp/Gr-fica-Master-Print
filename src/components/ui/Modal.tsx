@@ -53,31 +53,31 @@ export function Modal({ open, onClose, title, children, actions, maxWidth = '480
         if (mouseDownNoOverlay.current && e.target === overlayRef.current) onClose();
         mouseDownNoOverlay.current = false;
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4"
     >
       <div
-        className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl w-full flex flex-col max-h-[90vh]"
+        className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl w-full flex flex-col max-h-[92dvh] md:max-h-[90vh] min-w-0"
         style={{ maxWidth }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700 flex-shrink-0">
-          <div className="font-bold text-white text-base">{title}</div>
+        <div className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4 gap-2 border-b border-gray-700 flex-shrink-0">
+          <div className="font-bold text-white text-base min-w-0">{title}</div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-700 transition-all"
+            className="text-gray-400 hover:text-white w-9 h-9 md:w-8 md:h-8 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-gray-700 transition-all"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5" onKeyDown={enterSalva}>
+        <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4 md:py-5" onKeyDown={enterSalva}>
           {children}
         </div>
 
         {/* Footer */}
         {actions && (
-          <div ref={rodapeRef} className="flex justify-end gap-3 px-6 py-4 border-t border-gray-700 flex-shrink-0">
+          <div ref={rodapeRef} className="flex justify-end flex-wrap gap-2 md:gap-3 px-4 md:px-6 py-3 md:py-4 border-t border-gray-700 flex-shrink-0">
             {actions}
           </div>
         )}

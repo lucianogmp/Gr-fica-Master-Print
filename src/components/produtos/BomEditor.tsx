@@ -71,7 +71,7 @@ export function BomEditor({ bom, materias, onChange, porMetroQuadrado }: BomEdit
 
   return (
     <>
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
             <Boxes className="w-4 h-4" /> Matérias-Primas (BOM)
@@ -118,7 +118,7 @@ export function BomEditor({ bom, materias, onChange, porMetroQuadrado }: BomEdit
                           <QtdInput
                             value={String(b.quantidade ?? '')}
                             onChange={v => handleQtdChange(i, v)}
-                            className="w-24 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-right text-white text-xs focus:outline-none focus:border-blue-500"
+                            className="w-24 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-right text-white text-base md:text-xs focus:outline-none focus:border-blue-500"
                           />
                         </span>
                       </td>
@@ -193,7 +193,7 @@ export function BomEditor({ bom, materias, onChange, porMetroQuadrado }: BomEdit
                 }
               }}
               placeholder="Digite para filtrar... (setas + Enter pra selecionar)"
-              className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500"
+              className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500"
             />
           </div>
 
@@ -209,7 +209,7 @@ export function BomEditor({ bom, materias, onChange, porMetroQuadrado }: BomEdit
                     data-nav={idx}
                     onClick={() => { setSelecionada(m); setBusca(m.nome); }}
                     onMouseEnter={() => setIndiceAtivo(idx)}
-                    className={`w-full flex items-center justify-between px-4 py-3 border-b border-gray-800 last:border-b-0 text-left transition-colors duration-150 ${
+                    className={`w-full flex items-center justify-between px-3 md:px-4 py-3 border-b border-gray-800 last:border-b-0 text-left transition-colors duration-150 ${
                       idx === indiceAtivo ? 'bg-blue-900/30' : 'hover:bg-blue-900/20'
                     }`}
                   >
@@ -225,7 +225,7 @@ export function BomEditor({ bom, materias, onChange, porMetroQuadrado }: BomEdit
           )}
 
           {selecionada && (
-            <div className="bg-blue-900/20 border border-blue-500/30 rounded-lg px-4 py-3 text-sm">
+            <div className="bg-blue-900/20 border border-blue-500/30 rounded-lg px-3 md:px-4 py-3 text-sm">
               <span className="font-bold text-blue-300">{selecionada.nome}</span>
               <span className="text-gray-400"> · {unidadeLabel(selecionada.unidade)} · {fmtBRL(selecionada.custo_unitario)}/un</span>
               <button onClick={() => { setSelecionada(null); setBusca(''); }} className="ml-2 inline-flex text-gray-600 hover:text-red-400"><X className="w-3 h-3" /></button>
@@ -244,7 +244,7 @@ export function BomEditor({ bom, materias, onChange, porMetroQuadrado }: BomEdit
                 onChange={setQtd}
                 placeholder="0,000"
                 big
-                className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 text-center text-lg font-bold"
+                className="w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 text-center text-lg font-bold"
               />
               {porMetroQuadrado && (
                 <p className="text-[10px] text-blue-400 mt-1.5 leading-relaxed">

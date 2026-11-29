@@ -176,8 +176,8 @@ export function DarkSelect({
 
     setCoords({
       top: openUp ? rect.top - gap - maxHeight : rect.bottom + gap,
-      left: rect.left,
-      width: rect.width,
+      left: Math.max(4, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 8) - 4)),
+      width: Math.min(rect.width, window.innerWidth - 8),
       maxHeight,
     });
   }

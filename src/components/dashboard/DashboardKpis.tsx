@@ -28,8 +28,8 @@ function KpiCard({ title, ajuda, value, pct, icon: Icon, cor, spark, invertPct =
   const { ref: chartRef, pronto: chartPronto } = useContainerReady<HTMLDivElement>();
   return (
     <div className="bg-[#1a2332] border border-gray-700/60 rounded-xl p-3 relative overflow-hidden">
-      <div className="flex items-start justify-between mb-1.5">
-        <div>
+      <div className="flex items-start justify-between gap-2 mb-1.5">
+        <div className="min-w-0">
           <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wider mb-0.5 flex items-center gap-1">{title}{ajuda && <HelpTooltip texto={ajuda} />}</p>
           <p className="text-lg font-black text-white">{fmtBRL(value)}</p>
           {!hideVar && (
@@ -39,7 +39,7 @@ function KpiCard({ title, ajuda, value, pct, icon: Icon, cor, spark, invertPct =
             </p>
           )}
         </div>
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
           style={{ backgroundColor: cor + '20' }}>
           <Icon className="w-4 h-4" style={{ color: cor }} />
         </div>

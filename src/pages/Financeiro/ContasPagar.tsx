@@ -14,10 +14,10 @@ export function ContasPagar() {
   const total     = despesas.reduce((s, l) => s + Number(l.valor), 0);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <ArrowUpCircle className="w-6 h-6 text-red-400" /> Contas a Pagar
           </h1>
           <p className="text-gray-500 text-sm">{despesas.length} lançamento(s) de despesa</p>

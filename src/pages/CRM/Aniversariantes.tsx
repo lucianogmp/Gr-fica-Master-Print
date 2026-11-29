@@ -62,7 +62,7 @@ export function Aniversariantes() {
   const hojeMes = hoje.getMonth();
 
   if (isLoading) return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div className="space-y-2">
         <div className="skeleton h-7 w-40 rounded-md" />
         <div className="skeleton h-3 w-48 rounded-md" />
@@ -72,9 +72,9 @@ export function Aniversariantes() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <Cake className="w-6 h-6 text-pink-400" /> Aniversariantes
         </h1>
         <p className="text-gray-500 text-sm">{aniversariantes.length} aniversariante(s) em {MESES[mesSelecionado]}</p>
@@ -110,10 +110,10 @@ export function Aniversariantes() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-xs font-bold uppercase border-b border-gray-700">
-              <th className="px-5 py-3 text-left">Dia</th>
-              <th className="px-5 py-3 text-left">Nome</th>
-              <th className="px-5 py-3 text-left">Tipo</th>
-              <th className="px-5 py-3 text-left">Contato</th>
+              <th className="px-3 md:px-5 py-3 text-left">Dia</th>
+              <th className="px-3 md:px-5 py-3 text-left">Nome</th>
+              <th className="px-3 md:px-5 py-3 text-left">Tipo</th>
+              <th className="px-3 md:px-5 py-3 text-left">Contato</th>
             </tr>
           </thead>
           <tbody>
@@ -125,19 +125,19 @@ export function Aniversariantes() {
               return (
                 <tr key={`${a.tipo}-${a.id}`}
                   className={`border-b border-gray-800 transition-colors ${ehHoje ? 'bg-pink-500/10' : 'hover:bg-gray-800/30'}`}>
-                  <td className="px-5 py-3">
+                  <td className="px-3 md:px-5 py-3">
                     <span className={`font-mono font-bold ${ehHoje ? 'text-pink-400' : 'text-gray-400'}`}>
                       {String(a.dia).padStart(2, '0')}
                     </span>
                     {ehHoje && <span className="ml-2 text-[9px] font-bold text-pink-400 bg-pink-500/20 px-1.5 py-0.5 rounded-full">HOJE 🎉</span>}
                   </td>
-                  <td className="px-5 py-3 font-medium text-white">
+                  <td className="px-3 md:px-5 py-3 font-medium text-white">
                     {a.nome}
                     {a.empresa && (
                       <div className="text-[10px] text-gray-500 flex items-center gap-1"><Building2 className="w-3 h-3" /> {a.empresa}</div>
                     )}
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-3 md:px-5 py-3">
                     <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${
                       a.tipo === 'cliente'
                         ? 'bg-blue-500/20 text-blue-400 border-blue-500/30'
@@ -146,7 +146,7 @@ export function Aniversariantes() {
                       {a.tipo === 'cliente' ? <span className="flex items-center gap-1"><Users2 className="w-3 h-3" /> Cliente</span> : 'Contato'}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-gray-400 text-xs">
+                  <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                     {a.telefone ? <div className="flex items-center gap-1"><PhoneCall className="w-3 h-3" /> {a.telefone}</div> : '—'}
                   </td>
                 </tr>

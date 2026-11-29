@@ -44,13 +44,13 @@ export function NotificacoesSino() {
           atualizar();
           setAberto(a => !a);
         }}
-        className="relative text-gray-300 hover:text-white transition-colors"
+        className="relative text-gray-300 hover:text-white transition-colors w-10 h-10 md:w-auto md:h-auto flex items-center justify-center"
         aria-label={naoLidas > 0 ? `Notificações (${naoLidas} novas)` : 'Notificações'}
         aria-expanded={aberto}
       >
         <Bell className="w-5 h-5" />
         {naoLidas > 0 && (
-          <span className="absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center">
+          <span className="absolute -top-0.5 right-0 md:-top-1.5 md:-right-2 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center">
             {naoLidas > 99 ? '99+' : naoLidas}
           </span>
         )}
@@ -59,7 +59,7 @@ export function NotificacoesSino() {
       {aberto && createPortal(
         <div ref={painel} style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 9999, backdropFilter: 'none' }}
           className="w-[min(24rem,calc(100vw-1rem))] floating-panel flex flex-col max-h-[70vh]">
-          <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-gray-700">
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b flex-wrap border-gray-700">
             <h3 className="text-sm font-bold text-white">Notificações</h3>
             <div className="flex items-center gap-1">
               <button onClick={marcarTodasLidas} disabled={naoLidas === 0}
@@ -89,7 +89,7 @@ export function NotificacoesSino() {
                     </div>
                   </button>
                   <button onClick={() => marcarLida(n.key)} title="Marcar só esta como lida"
-                    className="flex-shrink-0 px-2 flex items-center text-gray-400 hover:text-white hover:bg-white/10 rounded-r-lg">
+                    className="flex-shrink-0 px-3 md:px-2 flex items-center text-gray-400 hover:text-white hover:bg-white/10 rounded-r-lg">
                     <Check className="w-4 h-4" />
                   </button>
                 </div>

@@ -57,7 +57,7 @@ export function DashboardAlerts(_props: { data?: any; pedidosSite?: PedidosSiteD
                   </div>
                 </button>
                 <button onClick={() => marcarLida(n.key)} title="Marcar só esta como lida"
-                  className="flex-shrink-0 px-1.5 flex items-center text-gray-400 hover:text-white hover:bg-white/10 rounded-r-lg">
+                  className="flex-shrink-0 px-2.5 md:px-1.5 flex items-center text-gray-400 hover:text-white hover:bg-white/10 rounded-r-lg">
                   <Check className="w-3.5 h-3.5" />
                 </button>
               </div>

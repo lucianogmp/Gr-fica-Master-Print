@@ -86,7 +86,7 @@ export function DateInput({
       left = Math.min(Math.max(left, 8), window.innerWidth - larguraPainel - 8);
 
       setPos({
-        top: abrirParaCima ? r.top - alturaPainelEstimada - 6 : r.bottom + 6,
+        top: Math.max(8, Math.min(abrirParaCima ? r.top - alturaPainelEstimada - 6 : r.bottom + 6, window.innerHeight - alturaPainelEstimada - 8)),
         left,
         width: larguraPainel,
       });
@@ -213,7 +213,7 @@ export function DateInput({
           <div className="flex items-center justify-between mb-2">
             <button type="button"
               onClick={() => modoAno ? setAnoGradeCentro(a => a - 12) : setMesVisivel(new Date(ano, mes - 1, 1))}
-              className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+              className="p-2 md:p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
@@ -226,7 +226,7 @@ export function DateInput({
             </button>
             <button type="button"
               onClick={() => modoAno ? setAnoGradeCentro(a => a + 12) : setMesVisivel(new Date(ano, mes + 1, 1))}
-              className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+              className="p-2 md:p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -274,7 +274,7 @@ export function DateInput({
                       key={i}
                       onClick={() => selecionar(data)}
                       className={[
-                        'text-xs w-8 h-8 rounded-md transition-colors',
+                        'text-xs w-8 h-9 md:h-8 rounded-md transition-colors',
                         foraDoMes ? 'text-gray-600' : 'text-gray-200',
                         isSelecionado ? 'bg-blue-600 text-white font-bold hover:bg-blue-500'
                           : isHoje ? 'bg-gray-700 text-white font-bold hover:bg-gray-600'

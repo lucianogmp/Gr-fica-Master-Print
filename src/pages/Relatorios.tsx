@@ -17,7 +17,7 @@ import { useContainerReady } from '../hooks/useContainerReady';
 
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d?: string | null) => d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
-const IN = "bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const valorVenda = (v: { valor_total?: number | null; total?: number | null }) =>
   Number(v.valor_total ?? v.total ?? 0);
 
@@ -145,7 +145,7 @@ export function Relatorios() {
 
   function ErroRelatorio({ msg }: { msg: string }) {
     return (
-      <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-6 flex items-start gap-3">
+      <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 md:p-6 flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
         <div>
           <p className="font-bold text-red-400 text-sm">Erro ao gerar relatório</p>
@@ -255,7 +255,7 @@ export function Relatorios() {
               </div>
             </div>
 
-            {relV.isLoading && <div className="p-6 text-center text-blue-500 animate-pulse font-bold text-sm">Gerando relatório...</div>}
+            {relV.isLoading && <div className="p-3 md:p-6 text-center text-blue-500 animate-pulse font-bold text-sm">Gerando relatório...</div>}
             {relV.isError && <ErroRelatorio msg={(relV.error as Error)?.message ?? 'Falha ao carregar dados de vendas.'} />}
 
             {relV.data && relV.data.vendas.length === 0 && (
@@ -280,7 +280,7 @@ export function Relatorios() {
 
                 {/* Gráfico por dia */}
                 {relV.data.resumo.por_dia.length > 0 && (
-                  <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5 print:border-gray-300">
+                  <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5 print:border-gray-300">
                     <p className="text-xs font-bold text-gray-400 uppercase mb-4">Vendas por Dia</p>
                     <div className="h-52" ref={chart1Ref}>
                       {chart1Pronto && (
@@ -303,26 +303,26 @@ export function Relatorios() {
 
                 {/* Top clientes */}
                 <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden print:border-gray-300">
-                  <div className="px-5 py-3 border-b border-gray-700 print:border-gray-300">
+                  <div className="px-3 md:px-5 py-3 border-b border-gray-700 print:border-gray-300">
                     <p className="text-xs font-bold text-gray-400 uppercase">Top Clientes</p>
                   </div>
                   <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-gray-400 text-[10px] font-bold uppercase bg-gray-800/40 print:bg-gray-100">
-                        <th className="px-5 py-2 text-left">#</th>
-                        <th className="px-5 py-2 text-left">Cliente</th>
-                        <th className="px-5 py-2 text-right">Pedidos</th>
-                        <th className="px-5 py-2 text-right">Total</th>
+                        <th className="px-3 md:px-5 py-2 text-left">#</th>
+                        <th className="px-3 md:px-5 py-2 text-left">Cliente</th>
+                        <th className="px-3 md:px-5 py-2 text-right">Pedidos</th>
+                        <th className="px-3 md:px-5 py-2 text-right">Total</th>
                       </tr>
                     </thead>
                     <tbody>
                       {relV.data.resumo.por_cliente.map((c, i) => (
                         <tr key={c.nome} className="border-b border-gray-800 print:border-gray-200">
-                          <td className="px-5 py-2 text-gray-500 font-bold">{i + 1}</td>
-                          <td className="px-5 py-2 text-white font-medium">{c.nome}</td>
-                          <td className="px-5 py-2 text-right text-gray-400">{c.count}</td>
-                          <td className="px-5 py-2 text-right font-bold text-green-400">{fmtBRL(c.total)}</td>
+                          <td className="px-3 md:px-5 py-2 text-gray-500 font-bold">{i + 1}</td>
+                          <td className="px-3 md:px-5 py-2 text-white font-medium">{c.nome}</td>
+                          <td className="px-3 md:px-5 py-2 text-right text-gray-400">{c.count}</td>
+                          <td className="px-3 md:px-5 py-2 text-right font-bold text-green-400">{fmtBRL(c.total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -332,7 +332,7 @@ export function Relatorios() {
 
                 {/* Lista completa de vendas */}
                 <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden print:border-gray-300">
-                  <div className="px-5 py-3 border-b border-gray-700 print:border-gray-300">
+                  <div className="px-3 md:px-5 py-3 border-b border-gray-700 print:border-gray-300">
                     <p className="text-xs font-bold text-gray-400 uppercase">
                       Todas as Vendas ({relV.data.vendas.length})
                     </p>
@@ -435,7 +435,7 @@ export function Relatorios() {
 
                 {/* Gráfico por mês */}
                 {relF.data.resumo.por_mes.length > 0 && (
-                  <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5">
+                  <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
                     <p className="text-xs font-bold text-gray-400 uppercase mb-4">Receita × Despesa por Mês</p>
                     <div className="h-52" ref={chart2Ref}>
                       {chart2Pronto && (
@@ -465,7 +465,7 @@ export function Relatorios() {
                     if (cats.length === 0) return null;
                     return (
                       <div key={tipo} className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
-                        <div className="px-5 py-3 border-b border-gray-700">
+                        <div className="px-3 md:px-5 py-3 border-b border-gray-700">
                           <p className={`text-xs font-bold uppercase ${tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
                             {tipo === 'receita' ? 'Receitas por Categoria' : 'Despesas por Categoria'}
                           </p>
@@ -475,8 +475,8 @@ export function Relatorios() {
                           <tbody>
                             {cats.map(c => (
                               <tr key={c.categoria} className="border-b border-gray-800">
-                                <td className="px-5 py-2 text-gray-300">{c.categoria}</td>
-                                <td className={`px-5 py-2 text-right font-bold ${tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
+                                <td className="px-3 md:px-5 py-2 text-gray-300">{c.categoria}</td>
+                                <td className={`px-3 md:px-5 py-2 text-right font-bold ${tipo === 'receita' ? 'text-green-400' : 'text-red-400'}`}>
                                   {fmtBRL(c.total)}
                                 </td>
                               </tr>
@@ -491,7 +491,7 @@ export function Relatorios() {
 
                 {/* Lançamentos */}
                 <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
-                  <div className="px-5 py-3 border-b border-gray-700">
+                  <div className="px-3 md:px-5 py-3 border-b border-gray-700">
                     <p className="text-xs font-bold text-gray-400 uppercase">
                       Lançamentos ({relF.data.lancamentos.length})
                     </p>

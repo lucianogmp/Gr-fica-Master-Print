@@ -54,9 +54,9 @@ export function Historico() {
   if (isLoading) return <div className="p-8 text-blue-500 animate-pulse font-bold">Carregando...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <History className="w-6 h-6 text-blue-400" /> Histórico de Movimentos
         </h1>
         <p className="text-gray-500 text-sm">{movimentos.length} movimento(s) registrado(s)</p>
@@ -94,14 +94,14 @@ export function Historico() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
-              <th className="px-5 py-3 text-left">Data</th>
-              <th className="px-5 py-3 text-left">
+              <th className="px-3 md:px-5 py-3 text-left">Data</th>
+              <th className="px-3 md:px-5 py-3 text-left">
                 <CabecalhoFiltro label="Matéria-Prima" valor={filtros.mp?.length === 1 ? filtros.mp[0] : ''}
                   opcoes={opcoesMp} onChange={x => setFiltros(p => ({ ...p, mp: x ? [x] : [] }))} />
               </th>
-              <th className="px-5 py-3 text-center">Tipo</th>
-              <th className="px-5 py-3 text-right">Quantidade</th>
-              <th className="px-5 py-3 text-left">Motivo</th>
+              <th className="px-3 md:px-5 py-3 text-center">Tipo</th>
+              <th className="px-3 md:px-5 py-3 text-right">Quantidade</th>
+              <th className="px-3 md:px-5 py-3 text-left">Motivo</th>
             </tr>
           </thead>
           <tbody>
@@ -110,11 +110,11 @@ export function Historico() {
             )}
             {filtrados.map(m => (
               <tr key={m.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
-                <td className="px-5 py-3 text-gray-400 text-xs whitespace-nowrap">
+                <td className="px-3 md:px-5 py-3 text-gray-400 text-xs whitespace-nowrap">
                   {new Date(m.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
                 </td>
-                <td className="px-5 py-3 font-medium text-white">{m.materias_primas?.nome ?? '—'}</td>
-                <td className="px-5 py-3 text-center">
+                <td className="px-3 md:px-5 py-3 font-medium text-white">{m.materias_primas?.nome ?? '—'}</td>
+                <td className="px-3 md:px-5 py-3 text-center">
                   <span className={`px-2 py-1 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${
                     m.tipo === 'entrada'
                       ? 'bg-green-500/15 text-green-400 border-green-500/30'
@@ -124,10 +124,10 @@ export function Historico() {
                     {m.tipo === 'entrada' ? 'Entrada' : 'Saída'}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-right font-bold text-white">
+                <td className="px-3 md:px-5 py-3 text-right font-bold text-white">
                   {Number(m.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} {m.materias_primas?.unidade ?? ''}
                 </td>
-                <td className="px-5 py-3 text-gray-400 text-xs">{m.motivo || '—'}</td>
+                <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{m.motivo || '—'}</td>
               </tr>
             ))}
           </tbody>

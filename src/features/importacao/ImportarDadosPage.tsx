@@ -531,7 +531,7 @@ export default function ImportarDadosPage() {
                 type="file"
                 accept=".xlsx,.xls,.csv,.txt,.tsv"
                 onChange={handleArquivo}
-                className="block w-full text-sm text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-blue-600 file:text-white file:text-sm hover:file:bg-blue-500"
+                className="block w-full text-base md:text-sm text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-blue-600 file:text-white file:text-sm hover:file:bg-blue-500"
               />
               <p className="text-xs text-gray-500 mt-2">
                 O sistema acha sozinho a linha dos nomes das colunas (mesmo com títulos acima), aceita CSV com ; ou , e

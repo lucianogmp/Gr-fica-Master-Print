@@ -29,7 +29,7 @@ export function RelatorioClientes() {
   const ticketMedio = ranking.length > 0
     ? ranking.reduce((s, c) => s + c.total / c.pedidos, 0) / ranking.length : 0;
 
-  if (loadC || loadV) return <div className="p-6 text-blue-500 animate-pulse font-bold text-sm">Carregando...</div>;
+  if (loadC || loadV) return <div className="p-3 md:p-6 text-blue-500 animate-pulse font-bold text-sm">Carregando...</div>;
 
   return (
     <div className="p-4 space-y-4">

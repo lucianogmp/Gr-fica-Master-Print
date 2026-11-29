@@ -64,16 +64,16 @@ export function Backup() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
           <HardDrive className="w-6 h-6 text-blue-400" /> Backup
         </h1>
         <p className="text-gray-500 text-sm">Planilhas Excel dos seus dados e backup completo do banco</p>
       </div>
 
       {/* Status real do plano — sem backup automático no Free */}
-      <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-5 flex items-start gap-4">
+      <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-3 md:p-5 flex items-start gap-4">
         <AlertTriangle className="w-6 h-6 text-orange-400 flex-shrink-0 mt-0.5" />
         <div>
           <p className="font-bold text-orange-400 text-sm">Backup manual — plano Free não inclui backup automático</p>
@@ -87,7 +87,7 @@ export function Backup() {
       </div>
 
       {/* Status do último backup */}
-      <div className={`rounded-xl p-5 flex items-start gap-4 border ${
+      <div className={`rounded-xl p-3 md:p-5 flex items-start gap-4 border ${
         atrasado ? 'bg-red-500/10 border-red-500/20' : 'bg-green-500/10 border-green-500/20'
       }`}>
         {atrasado
@@ -117,7 +117,7 @@ export function Backup() {
       </div>
 
       {/* ═══ Exportar em planilha (Excel) ═══ */}
-      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5 space-y-4">
+      <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5 space-y-4">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <h2 className="font-bold text-white flex items-center gap-2">
@@ -151,9 +151,9 @@ export function Backup() {
           ))}
           {periodoOp === 'datas' && (
             <span className="flex items-center gap-1.5 text-xs text-gray-400">
-              <input type="date" value={de} onChange={e => setDe(e.target.value)} className="bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs" />
+              <input type="date" value={de} onChange={e => setDe(e.target.value)} className="bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs" />
               até
-              <input type="date" value={ate} onChange={e => setAte(e.target.value)} className="bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-xs" />
+              <input type="date" value={ate} onChange={e => setAte(e.target.value)} className="bg-[#111827] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs" />
             </span>
           )}
           <span className="text-[10px] text-gray-600 w-full">
@@ -207,7 +207,7 @@ export function Backup() {
         </div>
       </div>
 
-      <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-5">
+      <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 md:p-5">
         <p className="font-bold text-blue-400 text-sm">⚠️ O arquivo gerado fica só no seu computador</p>
         <p className="text-gray-400 text-xs mt-1">
           Um backup só protege de verdade se ficar num lugar <strong>diferente</strong> de
@@ -219,7 +219,7 @@ export function Backup() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5 space-y-3">
+        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-blue-400" />
             <h3 className="font-bold text-white">Opção 1 — Supabase CLI (recomendado)</h3>
@@ -242,7 +242,7 @@ export function Backup() {
           </p>
         </div>
 
-        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-5 space-y-3">
+        <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Download className="w-5 h-5 text-purple-400" />
             <h3 className="font-bold text-white">Opção 2 — Painel do Supabase</h3>

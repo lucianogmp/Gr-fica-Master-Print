@@ -25,7 +25,7 @@ import { MonthInput } from '../../components/ui/MonthInput';
 
 const fmtBRL  = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('pt-BR');
-const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors";
+const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
 const LABEL = "text-xs font-bold text-gray-400 uppercase block mb-1";
 
 const NOVO_MOV = {
@@ -247,13 +247,13 @@ export function FluxoCaixa() {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-[#1f2937] border border-gray-700 rounded-2xl w-full max-w-md shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-gray-700">
+            <div className="flex items-center justify-between p-3 md:p-5 border-b border-gray-700">
               <h2 className="font-black text-white">{editando ? 'Editar Movimentação' : 'Nova Movimentação'}</h2>
               <button onClick={() => { setShowModal(false); setEditando(null); }} className="text-gray-400 hover:text-white transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleSalvar} className="p-5 space-y-4">
+            <form onSubmit={handleSalvar} className="p-3 md:p-5 space-y-4">
 
               {/* Tipo: toggle visual */}
               <div>
@@ -335,11 +335,11 @@ export function FluxoCaixa() {
 
               <div className="flex justify-end gap-2 pt-1">
                 <button type="button" onClick={() => { setShowModal(false); setEditando(null); }}
-                  className="px-5 py-2.5 rounded-xl font-bold text-sm text-gray-400 hover:text-white bg-gray-700/50 hover:bg-gray-700 transition-all">
+                  className="px-3 md:px-5 py-2.5 rounded-xl font-bold text-sm text-gray-400 hover:text-white bg-gray-700/50 hover:bg-gray-700 transition-all">
                   Cancelar
                 </button>
                 <button type="submit" disabled={isSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all">
+                  className="flex items-center gap-2 px-3 md:px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all">
                   <Save className="w-4 h-4" /> {isSaving ? 'Salvando...' : editando ? 'Salvar' : 'Registrar'}
                 </button>
               </div>
@@ -350,11 +350,11 @@ export function FluxoCaixa() {
 
       <ModalTransferencia aberto={showTransfModal} onFechar={() => setShowTransfModal(false)} />
 
-      <div className="p-6 space-y-6">
+      <div className="p-3 md:p-6 space-y-4 md:space-y-6">
         {/* Header */}
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
               <TrendingUp className="w-6 h-6 text-blue-400" /> Fluxo de Caixa
             </h1>
             <p className="text-gray-500 text-sm">Movimentos de dinheiro físico e avulsos</p>
@@ -401,7 +401,7 @@ export function FluxoCaixa() {
             Caixa como card à parte. Substitui o grid de cards grandes de
             antes, que ocupava altura demais. */}
         <div className="flex flex-wrap gap-4 items-stretch">
-          <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-5 py-3 flex-1 min-w-[280px]">
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 md:px-5 py-3 flex-1 min-w-[280px]">
             <p className="text-[10px] font-black text-gray-500 uppercase tracking-wide text-center mb-2">Resultados do Dia</p>
             <div className="grid grid-cols-3 gap-3">
               <MiniKpi label="Entradas hoje" value={fmtBRL(entradasHoje)} icon={ArrowUp} color="text-green-400" />
@@ -412,7 +412,7 @@ export function FluxoCaixa() {
           </div>
 
           {!isVendedor && (
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-5 py-3 flex-1 min-w-[280px]">
+            <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 md:px-5 py-3 flex-1 min-w-[280px]">
               <p className="text-[10px] font-black text-gray-500 uppercase tracking-wide text-center mb-2">Resultados do Mês</p>
               <div className="grid grid-cols-3 gap-3">
                 <MiniKpi label="Entradas no mês" value={fmtBRL(entradas)} icon={ArrowUp} color="text-green-400" />
@@ -423,7 +423,7 @@ export function FluxoCaixa() {
           )}
 
           {!isVendedor && (
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-5 py-3 flex items-center gap-3">
+            <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 md:px-5 py-3 flex items-center gap-3">
               <div className="p-2 rounded-lg bg-purple-500/10">
                 <Wallet className="w-5 h-5 text-purple-400" />
               </div>
@@ -488,11 +488,11 @@ export function FluxoCaixa() {
                   <thead>
                     <tr className="text-gray-400 text-[10px] font-bold uppercase border-b border-gray-700 bg-gray-800/40">
                       <th className="px-3 py-3 text-center w-8"></th>
-                      <th className="px-5 py-3 text-left">Descrição</th>
-                      <th className="px-5 py-3 text-left">Vendedor</th>
-                      <th className="px-5 py-3 text-left">Data</th>
-                      <th className="px-5 py-3 text-right">Valor</th>
-                      <th className="px-5 py-3 text-center w-24">Ações</th>
+                      <th className="px-3 md:px-5 py-3 text-left">Descrição</th>
+                      <th className="px-3 md:px-5 py-3 text-left">Vendedor</th>
+                      <th className="px-3 md:px-5 py-3 text-left">Data</th>
+                      <th className="px-3 md:px-5 py-3 text-right">Valor</th>
+                      <th className="px-3 md:px-5 py-3 text-center w-24">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -504,7 +504,7 @@ export function FluxoCaixa() {
                         <Fragment key={data}>
                           <tr className="fluxo-dia-espaco" aria-hidden><td colSpan={6} /></tr>
                           <tr className="fluxo-dia-cab">
-                            <td colSpan={6} className="px-5 py-2.5">
+                            <td colSpan={6} className="px-3 md:px-5 py-2.5">
                               <div className="flex items-center justify-between flex-wrap gap-x-4 gap-y-1">
                                 <span className="text-sm font-black text-white">{fmtData(data)}</span>
                                 <div className="flex gap-4 text-[11px] flex-wrap">
@@ -530,7 +530,7 @@ export function FluxoCaixa() {
                                     </button>
                                   )}
                                 </td>
-                                <td className="px-5 py-3">
+                                <td className="px-3 md:px-5 py-3">
                                   <div className="flex items-center gap-2 min-w-0">
                                     <span className={`flex-shrink-0 ${isTransferencia ? 'text-gray-400' : m.tipo === 'entrada' ? 'text-green-400' : 'text-red-400'}`}>
                                       {isTransferencia ? <ArrowLeftRight className="w-4 h-4" /> : m.tipo === 'entrada' ? <ArrowDown className="w-4 h-4" /> : <ArrowUp className="w-4 h-4" />}
@@ -552,18 +552,18 @@ export function FluxoCaixa() {
                                     </div>
                                   </div>
                                 </td>
-                                <td className="px-5 py-3 text-gray-400 text-xs">
+                                <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">
                                   {autor
                                     ? <span className="flex items-center gap-1"><User className="w-3 h-3 text-gray-600" /> {autor}</span>
                                     : '—'}
                                 </td>
-                                <td className="px-5 py-3 text-gray-400 text-xs">{fmtData(m.data)}</td>
-                                <td className="px-5 py-3 text-right">
+                                <td className="px-3 md:px-5 py-3 text-gray-400 text-xs">{fmtData(m.data)}</td>
+                                <td className="px-3 md:px-5 py-3 text-right">
                                   <span className={`font-black ${isTransferencia ? 'text-gray-300' : m.tipo === 'entrada' ? 'text-green-400' : 'text-red-400'}`}>
                                     {m.tipo === 'entrada' ? '+' : '-'}{fmtBRL(Number(m.valor))}
                                   </span>
                                 </td>
-                                <td className="px-5 py-3 text-center">
+                                <td className="px-3 md:px-5 py-3 text-center">
                                   <div className="flex items-center gap-1 justify-center opacity-0 group-hover:opacity-100 transition-all">
                                     {!m.venda_id && !isTransferencia && (
                                       <button
