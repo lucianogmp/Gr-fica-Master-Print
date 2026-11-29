@@ -1,5 +1,7 @@
 // src/pages/Financeiro/ResumoFinanceiro.tsx
 import { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '../../lib/supabase';
 import { useLancamentos } from '../../hooks/useLancamentos';
 import { useVendas } from '../../hooks/useVendas';
 import { useCaixaMovimentos } from '../../hooks/useCaixaMovimentos';
@@ -27,6 +29,19 @@ export function ResumoFinanceiro() {
   const { saldos, totalGeral,     isLoading: loadContas } = useSaldoContas();
 
   const [mes, setMes] = useState(() => iso(new Date()).slice(0, 7));
+  const { data: pagsMes = [] } = useQuery({
+    queryKey: ['pagamentos-venda', 'resumo-mes', mes],
+    queryFn: async () => {
+      const [y, m] = mes.split('-').map(Number);
+      const ini = `${mes}-01`;
+      const fim = iso(new Date(y, m, 1));
+      const { data, error } = await supabase.from('pagamentos_venda')
+        .select('forma_pagamento,valor,juros_pct,data_pagamento')
+        .gte('data_pagamento', ini).lt('data_pagamento', fim);
+      if (error) throw error;
+      return (data ?? []) as { forma_pagamento: string | null; valor: number; juros_pct: number | null }[];
+    },
+  });
   function deslocarMes(delta: number) {
     const [y, m] = mes.split('-').map(Number);
     const d = new Date(y, m - 1 + delta, 1);
@@ -196,19 +211,26 @@ export function ResumoFinanceiro() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3">
           <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <CreditCard className="w-3.5 h-3.5" /> Como o dinheiro entrou (por forma de pagamento)
+            <CreditCard className="w-3.5 h-3.5" /> Quanto caiu no mês (por forma de pagamento)
           </h3>
           {(() => {
-            // Dinheiro realmente recebido no mês (lançamentos de receita pagos), agrupado pela forma usada.
-            const mapa: Record<string, { count: number; total: number }> = {};
+            // Dinheiro que REALMENTE caiu no mês, por forma de pagamento: valor pago pelo cliente
+            // menos a taxa da maquininha (quando é você quem paga). Vendas vêm dos pagamentos;
+            // receitas lançadas à mão (sem venda) vêm dos lançamentos.
+            const mapa: Record<string, { count: number; total: number; bruto: number }> = {};
+            const add = (f: string, bruto: number, liq: number) => {
+              if (!mapa[f]) mapa[f] = { count: 0, total: 0, bruto: 0 };
+              mapa[f].count++; mapa[f].total += liq; mapa[f].bruto += bruto;
+            };
+            pagsMes.forEach(p => {
+              const bruto = Number(p.valor ?? 0);
+              const taxa = Number(p.juros_pct ?? 0) > 0 ? Math.round(bruto * Number(p.juros_pct)) / 100 : 0;
+              add(p.forma_pagamento || 'Não informada', bruto, bruto - taxa);
+            });
             (lancamentos as any[])
-              .filter(l => l.tipo === 'receita' && l.status === 'pago' && !foraDoResultado(l)
+              .filter(l => l.tipo === 'receita' && l.status === 'pago' && !l.venda_id && !foraDoResultado(l)
                 && (l.data_pagamento ?? l.data_vencimento ?? '').startsWith(mes))
-              .forEach(l => {
-                const f = l.forma_pagamento || 'Não informada';
-                if (!mapa[f]) mapa[f] = { count: 0, total: 0 };
-                mapa[f].count++; mapa[f].total += Number(l.valor ?? 0);
-              });
+              .forEach(l => add(l.forma_pagamento || 'Não informada', Number(l.valor ?? 0), Number(l.valor ?? 0)));
             const arr = Object.entries(mapa).sort((a, b) => b[1].total - a[1].total);
             if (arr.length === 0) return <p className="text-gray-600 text-xs py-2">Nenhum recebimento neste mês.</p>;
             const max = Math.max(...arr.map(a => a[1].total), 1);
@@ -218,7 +240,7 @@ export function ResumoFinanceiro() {
                   <div key={forma}>
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-white">{forma} <span className="text-[10px] text-gray-500 font-normal">· {d.count} recebimento(s)</span></span>
-                      <span className="font-black text-green-400">{fmtBRL(d.total)}</span>
+                      <span className="font-black text-green-400" title={d.bruto - d.total >= 0.01 ? `Cliente pagou ${fmtBRL(d.bruto)} · taxa da maquininha ${fmtBRL(d.bruto - d.total)}` : undefined}>{fmtBRL(d.total)}{d.bruto - d.total >= 0.01 && <span className="text-[10px] text-gray-500 font-normal"> (taxa −{fmtBRL(d.bruto - d.total)})</span>}</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-gray-800 mt-0.5"><div className="h-full rounded-full bg-blue-500" style={{ width: `${(d.total / max) * 100}%` }} /></div>
                   </div>
