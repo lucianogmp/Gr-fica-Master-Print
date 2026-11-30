@@ -430,7 +430,7 @@ function LinhaRascunho({ indice, total, linha, contas, formas, onChange, onRemov
     });
     return () => { cancelado = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVendedor, linha.forma_pagamento]);
+  }, [isVendedor, linha.forma_pagamento, linha.conta_id ? 1 : 0]);
 
   // Parcela já nasce com a forma padrão (PIX), mas a conta de destino só era
   // preenchida ao reescolher a forma. Aqui preenche sozinha, uma vez por forma,

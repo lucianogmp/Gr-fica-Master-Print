@@ -146,6 +146,9 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
   // (era o que duplicava/quadruplicava as parcelas).
   const salvandoRef = useRef(false);
   const [salvandoTudo, setSalvandoTudo] = useState(false);
+  // Venda nova que já foi criada no banco nesta tela: se algo falhar depois (ex.: pagamento),
+  // o próximo clique em Salvar ATUALIZA essa venda em vez de criar outra (evita duplicar).
+  const vendaCriadaRef = useRef<{ id: string; numero: any } | null>(null);
   // Enquanto os dados ainda estão sendo carregados (venda existente: form +
   // itens chegam em momentos diferentes), ignora as mudanças de estado pra
   // não marcar "alterações pendentes" por causa do próprio carregamento.
@@ -437,7 +440,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
   const [posSalvar, setPosSalvar] = useState<{ id: string; doc: DocumentoImpressaoData } | null>(null);
 
   // Criar/editar produto só pra quem tem acesso ao Catálogo nas permissões.
-  const { pode, podeVerCustos } = useRole();
+  const { pode, podeVerCustos, isVendedor } = useRole();
   const podeProdutos = pode('/produtos/catalogo');
 
   const layoutVenda = { ...DEFAULT_LAYOUT_VENDA, ...(cfg?.layout_impressao_venda ?? {}) };
@@ -528,10 +531,35 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
       .filter(p => p.status === 'recebido')
       .map(p => ({ ...p, juros_pct: resolverTaxaRascunho(p, cfg) || null }));
 
+    // Vendedor: a conta de destino é definida pela configuração (ele não escolhe). Se a parcela
+    // ficou sem conta (ex.: a tela recriou a linha), resolve aqui pelo mesmo critério da tela.
+    if (isVendedor) {
+      for (const p of parcelasParaCommitar) {
+        if (p.conta_id || !p.forma_pagamento) continue;
+        const { data } = await supabase.rpc('obter_conta_padrao_pagamento', { p_forma: p.forma_pagamento });
+        const reg: any = Array.isArray(data) ? data[0] : data;
+        if (reg?.conta_id) p.conta_id = reg.conta_id;
+      }
+    }
+
     let idSalvo: string | null = vendaId ?? null;
     let numeroSalvo: any = (form as any).numero ?? null;
-    if (isNovo) {
+    if (isNovo && vendaCriadaRef.current) {
+      // Segunda tentativa de uma venda nova que já foi criada: só atualiza e completa pagamentos.
+      const { id: idJa, numero: numJa } = vendaCriadaRef.current;
+      idSalvo = idJa; numeroSalvo = numJa ?? numeroSalvo;
+      await atualizar({ id: idJa, payload: payload as any, itens });
+      for (const pag of parcelasParaCommitar) {
+        const { status: _status, ...pagamento } = pag;
+        await registrarPagamento({ ...pagamento, venda_id: idJa });
+      }
+      for (const gasto of gastosRascunho) {
+        const { id: _id, created_at: _createdAt, ...lancamento } = gasto;
+        await criarLancamento({ ...lancamento, venda_id: idJa });
+      }
+    } else if (isNovo) {
       const vendaCriada = await criar({ venda: payload as any, itens });
+      vendaCriadaRef.current = { id: vendaCriada.id, numero: (vendaCriada as any).numero ?? null };
       idSalvo = vendaCriada.id;
       numeroSalvo = (vendaCriada as any).numero ?? numeroSalvo;
       for (const pag of parcelasParaCommitar) {
