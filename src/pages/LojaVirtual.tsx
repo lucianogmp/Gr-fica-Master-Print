@@ -39,32 +39,37 @@ type Pedido = {
   codigo_rastreio: string | null;
   pagamento: { status: 'aguardando' | 'pago' | 'cancelado'; metodo: string | null; parcelas: number | null; comprovante_url: string | null; pago_em: string | null } | null;
   venda: { numero: number | null; status: string } | null;
+  /** Andamento dos Correios guardado (atualiza sozinho ao abrir a tela) */
+  rastreio: { entregue: boolean; ultimo: string | null } | null;
   /** Pagamentos já recebidos: online (InfinitePay) ou lançados no ERP quando o cliente paga direto com a gráfica. */
   pagamentos: PagamentoRegistrado[];
 };
 
 const situacaoDe = (p: Pedido): Situacao =>
-  situacaoPedidoSite({ status: p.status, venda_id: p.venda_id, pagamentoStatus: p.pagamento?.status, vendaStatus: p.venda?.status });
+  situacaoPedidoSite({ status: p.status, venda_id: p.venda_id, pagamentoStatus: p.pagamento?.status, vendaStatus: p.venda?.status, codigoRastreio: p.codigo_rastreio, rastreioEntregue: p.rastreio?.entregue });
 
 /** Pedido recusado: mostra se foi o próprio cliente que cancelou no site. */
-const textoSituacao = (s: Situacao, p: { observacoes: string | null; venda?: { status: string } | null }) =>
+const textoSituacao = (s: Situacao, p: { observacoes: string | null; venda?: { status: string } | null; rastreio?: { ultimo: string | null } | null }) =>
   s === 'recusado' ? (foiCanceladoPeloCliente(p.observacoes) ? 'Cancelado pelo cliente' : 'Recusado pela gráfica')
   : s === 'venda' && p.venda?.status === 'pronto' ? 'Pronto — retirar/enviar'
+  : s === 'enviado' && p.rastreio?.ultimo ? `Enviado — ${p.rastreio.ultimo}`
   : ROTULO[s].texto;
 
 const ROTULO: Record<Situacao, { texto: string; cor: string }> = {
   novo:       { texto: 'Novo',                 cor: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
   aguardando: { texto: 'Aguardando pagamento', cor: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
   pago:       { texto: 'Pago — aprovar',       cor: 'bg-green-500/15 text-green-400 border-green-500/30' },
+  enviado:    { texto: 'Enviado — em rota',    cor: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
   venda:      { texto: 'Em produção',          cor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
   concluido:  { texto: 'Concluído',            cor: 'bg-gray-500/15 text-gray-300 border-gray-500/30' },
   recusado:   { texto: 'Cancelado/recusado',           cor: 'bg-red-500/15 text-red-400 border-red-500/30' },
 };
 
-type Aba = 'abertos' | 'aguardando' | 'concluidos' | 'recusados' | 'todos';
+type Aba = 'abertos' | 'enviados' | 'aguardando' | 'concluidos' | 'recusados' | 'todos';
 const ABAS: { id: Aba; rotulo: string; passa: (s: Situacao) => boolean }[] = [
   // Em aberto = tudo que ainda precisa de atenção: novos, pagos e vendas em produção/prontas. Só falta pagar? Aba própria.
   { id: 'abertos',    rotulo: 'Em aberto',            passa: ehEmAberto },
+  { id: 'enviados',   rotulo: 'Enviados (em rota)',   passa: s => s === 'enviado' },
   { id: 'aguardando', rotulo: 'Aguardando pagamento', passa: s => s === 'aguardando' },
   { id: 'concluidos', rotulo: 'Concluídos',           passa: s => s === 'concluido' },
   { id: 'recusados',  rotulo: 'Cancelados',            passa: s => s === 'recusado' },
@@ -94,12 +99,14 @@ function usePedidosLoja() {
       if (lista.length === 0) return [];
       const ids = lista.map(o => o.id);
       const vendaIds = lista.map(o => o.venda_id).filter(Boolean);
-      const [pg, vd, pv, it] = await Promise.all([
+      const [pg, vd, pv, it, rs] = await Promise.all([
         supabase.from('loja_pagamentos').select('orcamento_id,status,metodo,parcelas,comprovante_url,pago_em,pago_centavos,valor_centavos').in('orcamento_id', ids),
         vendaIds.length ? supabase.from('vendas').select('id,numero,status').in('id', vendaIds) : Promise.resolve({ data: [] as any[] }),
         vendaIds.length ? supabase.from('pagamentos_venda').select('venda_id,forma_pagamento,valor,parcelas,observacoes').in('venda_id', vendaIds) : Promise.resolve({ data: [] as any[] }),
         supabase.from('orcamento_itens').select('orcamento_id,descricao').in('orcamento_id', ids),
+        supabase.from('loja_rastreio_cache').select('orcamento_id,codigo,entregue,eventos').in('orcamento_id', ids),
       ]);
+      const rsPor = new Map((rs.data ?? []).map((r: any) => [r.orcamento_id, r]));
       const itensPor = new Map<string, string>();
       for (const x of (it.data ?? []) as any[]) itensPor.set(x.orcamento_id, `${itensPor.get(x.orcamento_id) ?? ''} | ${x.descricao ?? ''}`);
       const pgPor = new Map((pg.data ?? []).map((g: any) => [g.orcamento_id, g]));
@@ -117,7 +124,9 @@ function usePedidosLoja() {
         if (pagamentos.length === 0 && g?.status === 'pago') {
           pagamentos = [{ forma: formaDoMetodoOnline(g.metodo), valor: Number(g.pago_centavos ?? g.valor_centavos ?? 0) / 100, parcelas: g.parcelas, origem: 'site' }];
         }
-        return { ...o, itensTexto: itensPor.get(o.id) ?? '', pagamento: g, pagamentos, venda: o.venda_id ? (vdPor.get(o.venda_id) ?? null) : null };
+        const rc: any = rsPor.get(o.id);
+        const rastreio = rc && rc.codigo === String(o.codigo_rastreio ?? '').trim().toUpperCase() ? { entregue: !!rc.entregue, ultimo: (rc.eventos?.[0]?.descricao as string | undefined) ?? null } : null;
+        return { ...o, rastreio, itensTexto: itensPor.get(o.id) ?? '', pagamento: g, pagamentos, venda: o.venda_id ? (vdPor.get(o.venda_id) ?? null) : null };
       });
     },
     staleTime: 0,
@@ -203,12 +212,26 @@ export function LojaVirtual() {
     qc.invalidateQueries({ queryKey: ['notificacoes'] });
   };
 
+  // Consulta os Correios (via função do servidor) e atualiza o status "Enviado → Concluído" sozinho
+  const sincronizarRastreio = async () => {
+    try {
+      const { data } = await supabase.functions.invoke('loja-rastreio-sync');
+      if ((data as any)?.atualizados > 0) refresh();
+    } catch { /* sem internet/Correios fora: tenta de novo depois */ }
+  };
+  useEffect(() => {
+    sincronizarRastreio();
+    const t = setInterval(sincronizarRastreio, 30 * 60 * 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const salvarRastreio = useMutation({
     mutationFn: async ({ id, codigo }: { id: string; codigo: string }) => {
       const { error } = await supabase.from('orcamentos').update({ codigo_rastreio: codigo || null }).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { refresh(); toast.success('Código de rastreio salvo.'); },
+    onSuccess: () => { refresh(); toast.success('Código de rastreio salvo.'); sincronizarRastreio(); },
     onError: (e: any) => toast.error(e.message ?? 'Não foi possível salvar o código.'),
   });
   const codigoLimpo = codigoRast.replace(/\s/g, '').toUpperCase();
@@ -295,7 +318,7 @@ export function LojaVirtual() {
       .filter(({ p }) => passaSimNao(f.pagoOnline, p.pagamento?.status === 'pago'))
       .filter(({ p }) => passaSimNao(f.rastreio, !!p.codigo_rastreio))
       .filter(({ p, s }) => passaSimNao(f.cancelCliente, s === 'recusado' && foiCanceladoPeloCliente(p.observacoes)))
-      .filter(({ p, s }) => passaSimNao(f.naoVisto, !p.loja_visto_em && s !== 'recusado' && s !== 'concluido'))
+      .filter(({ p, s }) => passaSimNao(f.naoVisto, !p.loja_visto_em && s !== 'recusado' && s !== 'concluido' && s !== 'enviado'))
       .filter(({ p }) => passaSimNao(f.cadastrado, !!p.cliente_id))
       .filter(({ p }) => passaSimNao(f.desconto, Number(p.desconto ?? 0) > 0));
     return aplicarOrdenacao(lista, ordenacao, {
@@ -316,7 +339,7 @@ export function LojaVirtual() {
   const emAberto = baseFiltrada.filter(x => ABAS[0].passa(x.s));
   const concluidos = baseFiltrada.filter(x => x.s === 'concluido');
   // Balão: pedidos que ninguém abriu ainda, inclusive os pagos que já viraram venda sozinhos (só não conta recusado/concluído)
-  const novos = comSituacao.filter(x => !x.p.loja_visto_em && x.s !== 'recusado' && x.s !== 'concluido').length;
+  const novos = comSituacao.filter(x => !x.p.loja_visto_em && x.s !== 'recusado' && x.s !== 'concluido' && x.s !== 'enviado').length;
   const valor = (v: number) => moeda(v);
 
   const linhaRecebimento = (obs: string | null, prefixo: string) =>
@@ -437,7 +460,7 @@ export function LojaVirtual() {
               <tr key={p.id} onClick={() => abrir(p)} className="border-b border-gray-800 last:border-0 hover:bg-gray-700/30 cursor-pointer transition-colors">
                 <td className="px-2 md:px-4 py-3 font-bold text-white whitespace-nowrap">
                   <span className="inline-flex items-center gap-2">
-                    {!p.loja_visto_em && s !== 'concluido' && s !== 'recusado' && <span title="Pedido novo" className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-lg shadow-red-500/50 animate-pulse" />}
+                    {!p.loja_visto_em && s !== 'concluido' && s !== 'enviado' && s !== 'recusado' && <span title="Pedido novo" className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-lg shadow-red-500/50 animate-pulse" />}
                     #{p.numero ?? '—'}
                   </span>
                 </td>
@@ -452,7 +475,7 @@ export function LojaVirtual() {
                 <td className="px-2 md:px-4 py-3 text-right font-bold text-white whitespace-nowrap">{valor(Number(p.total ?? 0))}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border whitespace-nowrap ${ROTULO[s].cor}`}>{textoSituacao(s, p)}</span>
-                  {(s === 'venda' || s === 'concluido') && p.venda && (
+                  {(s === 'venda' || s === 'enviado' || s === 'concluido') && p.venda && (
                     <span className="block md:inline md:ml-2 text-[10px] text-gray-500">Venda #{p.venda.numero ?? '—'} · {STATUS_VENDA[p.venda.status as keyof typeof STATUS_VENDA]?.label ?? p.venda.status}</span>
                   )}
                 </td>
@@ -475,7 +498,7 @@ export function LojaVirtual() {
               <button onClick={() => { setModoContato('pedido'); setContatoAberto(true); }} className="px-3 py-2 rounded-lg text-sm font-bold text-green-300 hover:text-green-200 hover:bg-green-600/10 border border-green-500/30 flex items-center gap-1.5">
                 <MessageCircle className="w-4 h-4" /> Falar com o cliente
               </button>
-              {(s === 'venda' || s === 'concluido') && aberto.venda_id && (
+              {(s === 'venda' || s === 'enviado' || s === 'concluido') && aberto.venda_id && (
                 <button onClick={() => navigate(`/vendas/nova/${aberto.venda_id}`)} className="px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5">
                   <ExternalLink className="w-4 h-4" /> Abrir a venda #{aberto.venda?.numero ?? ''}
                 </button>
@@ -557,6 +580,9 @@ export function LojaVirtual() {
                     <Truck className="w-4 h-4" /> Avisar envio no WhatsApp
                   </button>
                 </div>
+                {aberto.rastreio?.ultimo && (
+                  <p className="text-[11px] text-sky-300 mt-1">Correios: {aberto.rastreio.ultimo}{aberto.rastreio.entregue ? ' ✔' : ''}</p>
+                )}
                 <p className="text-[11px] text-gray-500 mt-1">
                   {codigoLimpo !== '' && !codigoValido ? 'O código tem 13 caracteres: 2 letras, 9 números e 2 letras (ex.: AA123456789BR).' : 'Quando salvar, o cliente já vê a linha do tempo no site. Use o botão do WhatsApp para avisar que foi enviado.'}
                 </p>
