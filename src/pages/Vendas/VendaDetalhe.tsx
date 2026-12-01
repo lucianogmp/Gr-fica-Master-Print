@@ -23,6 +23,7 @@ import { ItensEditor, normalizarItem } from '../../components/vendas/ItensEditor
 import { ClienteSelectorVenda } from '../../components/vendas/ClienteSelectorVenda';
 import { SolicitanteInput } from '../../components/vendas/SolicitanteInput';
 import { VendedorSelector } from '../../components/vendas/VendedorSelector';
+import { AutoTextarea } from '../../components/ui/AutoTextarea';
 import { PainelFinanceiro, RascunhoParcela, resolverTaxaRascunho } from '../../components/vendas/PainelFinanceiro';
 import { useContasBancarias } from '../../hooks/useContasBancarias';
 import { GastosVenda } from '../../components/vendas/GastosVenda';
@@ -761,13 +762,13 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div>
+                <div className="grid grid-cols-2 sm:flex sm:items-end gap-3">
+                  <div className="sm:w-40 sm:flex-shrink-0">
                     <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Data da Venda</label>
                     <DateInput value={form.data_venda}
                       onChange={v => setF('data_venda', v)} className={IN} />
                   </div>
-                  <div>
+                  <div className="sm:w-40 sm:flex-shrink-0">
                     <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1 flex items-center gap-1">
                       <Calendar className="w-3 h-3" /> Entrega
                       {isNovo && prazoEstimado && (
@@ -777,20 +778,12 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
                     <DateInput value={form.data_entrega}
                       onChange={v => { entregaManualRef.current = true; setF('data_entrega', v); }} className={IN} />
                   </div>
-                  <div className="col-span-2 sm:col-span-1">
+                  <div className="col-span-2 sm:col-span-1 sm:flex-1 min-w-0">
                     <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Título</label>
                     <input value={form.tipo ?? ''}
                       onChange={e => setF('tipo', e.target.value)}
                       className={IN} placeholder="Ex: Fachada, Cardápio..." />
                   </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Observações</label>
-                  <textarea rows={2} value={form.observacoes ?? ''}
-                    onChange={e => setF('observacoes', e.target.value)}
-                    className={IN + ' resize-none'}
-                    placeholder="Observações para o cliente, instrução de entrega..." />
                 </div>
               </div>
 
@@ -842,6 +835,15 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
                 marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
               }
             }} />
+          </div>
+
+          {/* ── Observações: quadro próprio, largo e alto, logo antes do Resumo Financeiro ── */}
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-4">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Observações</label>
+            <AutoTextarea minRows={4} value={form.observacoes ?? ''}
+              onChange={v => setF('observacoes', v)}
+              className={IN + ' min-h-[7rem]'}
+              placeholder="Observações para o cliente, instrução de entrega..." />
           </div>
 
           {/* ── Linha 3: Resumo Financeiro (fica ANTES de Gastos — o resumo não

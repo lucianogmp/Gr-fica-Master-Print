@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabase';
 import { FileText, Zap, Banknote, Scissors, Plus, Edit2, Check, ArrowLeft, X, CornerDownRight, Ruler, Printer, Copy, MessageCircle, Eye, EyeOff, CheckSquare, Square, Layers, PackageSearch } from 'lucide-react';
+import { AutoTextarea } from '../components/ui/AutoTextarea';
 import { Modal } from '../components/ui/Modal';
 import { useConfiguracoes } from '../hooks/useConfiguracoes';
 import { MENSAGEM_WHATSAPP_ORC_DEFAULT, preencherTemplateMensagem } from '../types/configuracoes';
@@ -1262,26 +1263,19 @@ export function Orcamentos() {
                 />
               </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">
-                    Título <span className="text-gray-600 normal-case font-normal">(opcional)</span>
-                  </label>
-                  <input
-                    value={form.tipo ?? ''}
-                    onChange={e => setF('tipo', e.target.value)}
-                    className={IN}
-                    placeholder="Ex: Fachada, Cardápio, Plaquinha PIX..."
-                  />
-                  <p className="text-[10px] text-gray-600 mt-1">
-                    Aparece no WhatsApp e, se aprovado, no card da Produção.
-                  </p>
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Observações</label>
-                  <textarea rows={1} value={form.observacoes ?? ''} onChange={e => setF('observacoes', e.target.value)}
-                    className={IN + ' resize-none'} placeholder="Condições, prazos, informações adicionais..." />
-                </div>
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">
+                  Título <span className="text-gray-600 normal-case font-normal">(opcional)</span>
+                </label>
+                <input
+                  value={form.tipo ?? ''}
+                  onChange={e => setF('tipo', e.target.value)}
+                  className={IN}
+                  placeholder="Ex: Fachada, Cardápio, Plaquinha PIX..."
+                />
+                <p className="text-[10px] text-gray-600 mt-1">
+                  Aparece no WhatsApp e, se aprovado, no card da Produção.
+                </p>
               </div>
             </div>
           </div>
@@ -1484,6 +1478,15 @@ export function Orcamentos() {
                 <Plus className="w-3.5 h-3.5" /> Adicionar Item
               </button>
             )}
+          </div>
+
+          {/* Observações: quadro próprio, largo e alto, logo antes do Resumo */}
+          <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Observações</label>
+            <AutoTextarea minRows={4} value={form.observacoes ?? ''}
+              onChange={v => setF('observacoes', v)}
+              className={IN + ' min-h-[7rem]'}
+              placeholder="Condições, prazos, informações adicionais..." />
           </div>
 
           {/* Resumo — tudo em uma linha só, igual o resumo financeiro de Vendas */}
