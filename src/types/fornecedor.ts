@@ -34,5 +34,6 @@ export const CATEGORIA_FORNECEDOR_OPCOES = [
   'Acabamento',
   'Equipamento',
   'Manutenção',
+  'Frete / Transportadora',
   'Outros',
 ];
