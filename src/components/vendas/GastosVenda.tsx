@@ -5,9 +5,8 @@
 // venda. Cria um lançamento de despesa (venda_id preenchido) que aparece
 // no Financeiro normalmente, mas fica rastreável de qual venda veio.
 
-import { useState, useRef, useCallback, useEffect } from 'react';
-import { PainelFlutuante } from '../ui/PainelFlutuante';
-import { Plus, Trash2, Truck, Receipt, X, Pencil } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Plus, Trash2, Truck, Receipt, X, Pencil, Lock, Unlock } from 'lucide-react';
 import { useLancamentos } from '../../hooks/useLancamentos';
 import { useFornecedores } from '../../hooks/useFornecedores';
 import { useContasBancarias } from '../../hooks/useContasBancarias';
@@ -46,13 +45,17 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
   const [mostrarForm, setMostrarForm] = useState(false);
   const [itemRelacionadoIdx, setItemRelacionadoIdx] = useState<string>('');
   const [fornecedorNome, setFornecedorNome] = useState('');
-  const [sugForn, setSugForn] = useState(false);
-  const fornecedorInputRef = useRef<HTMLInputElement>(null);
-  const fecharSugForn = useCallback(() => setSugForn(false), []);
-  const sugestoesForn = fornecedores
-    .filter(f => !fornecedorNome.trim() || (f.nome ?? '').toLowerCase().includes(fornecedorNome.trim().toLowerCase()))
-    .filter(f => (f.nome ?? '').toLowerCase() !== fornecedorNome.trim().toLowerCase())
-    .slice(0, 8);
+  // Seletor de fornecedor: lista completa com busca e teclado (↑/↓ + Enter), igual aos outros seletores.
+  // Depois de escolher, o foco vai para o Valor.
+  const valorWrapRef = useRef<HTMLDivElement>(null);
+  const dataWrapRef = useRef<HTMLDivElement>(null);
+  const opcoesFornecedor = (() => {
+    const nomes = fornecedores.filter(f => f.ativo !== false).map(f => f.nome).filter(Boolean) as string[];
+    if (fornecedorNome && !nomes.includes(fornecedorNome)) nomes.unshift(fornecedorNome); // gasto antigo com nome digitado à mão
+    return nomes.sort((a, b) => a.localeCompare(b, 'pt-BR')).map(n => ({ value: n, label: n }));
+  })();
+  const focarEm = (ref: React.RefObject<HTMLDivElement | null>) =>
+    setTimeout(() => ref.current?.querySelector<HTMLElement>('input,button')?.focus(), 30);
   const [valor, setValor] = useState(0);
   const [descricao, setDescricao] = useState('');
   const [dataVencimento, setDataVencimento] = useState(new Date().toISOString().split('T')[0]);
@@ -225,7 +228,7 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
       )}
 
       {mostrarForm && (
-        <div className="bg-[#111827] border border-gray-700 rounded-lg p-3 space-y-2.5">
+        <div className="bg-[#111827] border border-gray-700 rounded-lg p-3 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-[10px] font-bold text-blue-400 uppercase">{editandoId ? 'Editando gasto' : 'Novo gasto'}</span>
             <button onClick={limparForm} className="text-gray-500 hover:text-white" title="Cancelar">
@@ -233,42 +236,46 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
+          <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_8.5rem_9.5rem] gap-2.5">
+            <div className="col-span-2 md:col-span-1 min-w-0">
               <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Fornecedor / Pago a *</label>
-              <input ref={fornecedorInputRef} value={fornecedorNome}
-                onChange={e => { setFornecedorNome(e.target.value); setSugForn(true); }}
-                onFocus={() => setSugForn(true)}
-                className={IN} placeholder="Nome do fornecedor" autoComplete="off" />
-              <PainelFlutuante ancora={fornecedorInputRef} aberto={sugForn && sugestoesForn.length > 0}
-                onFechar={fecharSugForn} largura={260} alinhar="left">
-                {sugestoesForn.map(f => (
-                  <button key={f.id} type="button"
-                    onMouseDown={e => { e.preventDefault(); setFornecedorNome(f.nome); setSugForn(false); }}
-                    className="w-full text-left px-3 py-2 text-xs text-white hover:bg-blue-900/20 border-b border-gray-700/50 last:border-0">
-                    {f.nome}
-                  </button>
-                ))}
-              </PainelFlutuante>
+              <DarkSelect searchable value={fornecedorNome}
+                onChange={v => { setFornecedorNome(v); focarEm(valorWrapRef); }}
+                options={opcoesFornecedor} placeholder="Buscar fornecedor..."
+                triggerClassName={IN} />
             </div>
-            <div>
+            <div ref={valorWrapRef}>
               <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Valor *</label>
-              <MoneyInput value={valor} onChange={setValor} className={IN} />
+              <MoneyInput value={valor} onChange={setValor} className={IN} onEnter={() => focarEm(dataWrapRef)} />
+            </div>
+            <div ref={dataWrapRef}>
+              <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Data</label>
+              <DateInput value={dataVencimento} onChange={setDataVencimento} className={IN} />
             </div>
           </div>
 
-          {itens.length > 0 && (
-            <div>
-              <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Relacionado a qual item? (opcional)</label>
-              <DarkSelect
-                value={itemRelacionadoIdx}
-                onChange={selecionarItem}
-                placeholder="— Selecione um item da venda —"
-                triggerClassName={IN + ' text-left flex items-center justify-between gap-2 cursor-pointer'}
-                options={itens.map((it, idx) => ({ value: String(idx), label: it.descricao }))}
-              />
-            </div>
-          )}
+          <div className="flex items-end gap-2.5">
+            {itens.length > 0 && (
+              <div className="flex-1 min-w-0">
+                <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Relacionado a qual item? (opcional)</label>
+                <DarkSelect
+                  value={itemRelacionadoIdx}
+                  onChange={selecionarItem}
+                  placeholder="— Selecione um item da venda —"
+                  triggerClassName={IN + ' text-left flex items-center justify-between gap-2 cursor-pointer'}
+                  options={itens.map((it, idx) => ({ value: String(idx), label: it.descricao }))}
+                />
+              </div>
+            )}
+            <button type="button"
+              onClick={() => { const v = !jaPago; setJaPago(v); if (!v) { setFormaPagamento(''); setContaId(''); } }}
+              className={`flex items-center justify-center gap-1.5 rounded-full text-xs font-bold px-4 py-2 transition-colors min-h-9 flex-shrink-0 ${
+                itens.length === 0 ? 'w-full' : ''
+              } ${jaPago ? 'bg-blue-600 text-white' : 'bg-[#111827] border border-gray-700 text-gray-400 hover:border-blue-500 hover:text-blue-300'}`}>
+              {jaPago ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+              {jaPago ? 'Pago' : 'A pagar'}
+            </button>
+          </div>
 
           <div>
             <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Descrição</label>
@@ -276,54 +283,46 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
               placeholder="Ex: Cartão de Visita — João Silva" />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 items-end">
-            <div>
-              <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Data</label>
-              <DateInput value={dataVencimento} onChange={setDataVencimento} className={IN} />
-            </div>
-            <label className="flex items-center gap-2 text-xs text-gray-400 pb-2 cursor-pointer">
-              <input type="checkbox" checked={jaPago} onChange={e => { setJaPago(e.target.checked); if (!e.target.checked) { setFormaPagamento(''); setContaId(''); } }}
-                className="w-3.5 h-3.5 accent-blue-500" />
-              Já foi pago
-            </label>
-          </div>
-
           {jaPago && (
-            <div>
-              <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Forma de pagamento *</label>
-              <DarkSelect
-                value={formaPagamento}
-                onChange={v => { setFormaPagamento(v); setContaId(''); }}
-                allowEmpty
-                options={formas.map(f => f.nome)}
-              />
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Forma de pagamento *</label>
+                  <DarkSelect
+                    value={formaPagamento}
+                    onChange={v => { setFormaPagamento(v); setContaId(''); }}
+                    allowEmpty
+                    options={formas.map(f => f.nome)}
+                  />
+                </div>
+                {formaPagamento && (
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Conta (de onde saiu) *</label>
+                    {opcoesConta.length === 0 ? (
+                      <p className="text-[11px] text-yellow-400">Nenhuma conta cadastrada.</p>
+                    ) : (
+                      <DarkSelect
+                        value={contaId}
+                        onChange={setContaId}
+                        allowEmpty
+                        options={opcoesConta.map(c => ({ value: c.id, label: c.nome }))}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
               {editandoId && (
-                <div className="mt-2">
+                <div className="w-40">
                   <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Data do pagamento</label>
                   <DateInput value={dataPagamento || dataLiquidacao} onChange={setDataPagamento} className={IN} />
                 </div>
               )}
               {formaSelecionada && !editandoId && (
-                <p className="text-[10px] text-gray-500 mt-1">
+                <p className="text-[10px] text-gray-500">
                   {(formaSelecionada.dias_uteis_liquidacao ?? 0) > 0
                     ? <>Compensa em {formaSelecionada.dias_uteis_liquidacao} dia(s) útil(eis) — <span className="text-yellow-400 font-bold">{new Date(dataLiquidacao + 'T00:00:00').toLocaleDateString('pt-BR')}</span></>
                     : <>Cai na hora — <span className="text-green-400 font-bold">{new Date(dataLiquidacao + 'T00:00:00').toLocaleDateString('pt-BR')}</span></>}
                 </p>
-              )}
-              {formaPagamento && (
-                <div className="mt-2">
-                  <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Conta financeira (de onde saiu) *</label>
-                  {opcoesConta.length === 0 ? (
-                    <p className="text-[11px] text-yellow-400">Nenhuma conta cadastrada.</p>
-                  ) : (
-                    <DarkSelect
-                      value={contaId}
-                      onChange={setContaId}
-                      allowEmpty
-                      options={opcoesConta.map(c => ({ value: c.id, label: c.nome }))}
-                    />
-                  )}
-                </div>
               )}
             </div>
           )}
