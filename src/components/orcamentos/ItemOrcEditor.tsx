@@ -4,7 +4,7 @@ import { useRolarItemAtivo } from '../../hooks/useListaTeclado';
 import { useQuery } from '@tanstack/react-query';
 import {
   Ruler, Pencil, Plus, X, AlertTriangle,
-  Check, Package, Search, type LucideIcon,
+  Check, Package, type LucideIcon,
 } from 'lucide-react';
 import { OrcamentoItem, TipoCalculo, calcTaxaArte } from '../../types/orcamento';
 import { useAcabamentos } from '../../hooks/useAcabamentos';
@@ -664,7 +664,6 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
           {/* Buscar produto do catálogo (igual à Nova Venda) */}
           <div ref={buscaWrapRef}>
             <div className="flex items-center gap-2 min-w-0 bg-[#0d1117] border border-blue-500/30 rounded-lg px-2.5 py-1.5 focus-within:border-blue-500 transition-colors">
-              <Search className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
               <input
                 ref={buscaRef}
                 data-busca-item-orc

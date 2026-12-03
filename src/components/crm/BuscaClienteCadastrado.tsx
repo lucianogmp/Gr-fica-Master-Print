@@ -5,7 +5,7 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useClientes } from '../../hooks/useClientes';
 import { correspondeABuscaEmCampos } from '../../lib/buscaFlexivel';
 import type { Cliente } from '../../types/cliente';
@@ -15,7 +15,7 @@ interface Props {
   placeholder?: string;
 }
 
-const IN = 'w-full bg-[#111827] border border-gray-700 rounded-lg pl-9 pr-3 py-2.5 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors';
+const IN = 'w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors';
 
 export function BuscaClienteCadastrado({ onEscolher, placeholder = 'Buscar cliente já cadastrado...' }: Props) {
   const { data: clientes = [] } = useClientes();
@@ -55,7 +55,6 @@ export function BuscaClienteCadastrado({ onEscolher, placeholder = 'Buscar clien
 
   return (
     <div className="relative">
-      <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input ref={inputRef} value={texto} className={IN} placeholder={placeholder}
         onChange={e => { setTexto(e.target.value); setAberto(true); }}
         onFocus={() => { atualizarRect(); setAberto(true); }} />

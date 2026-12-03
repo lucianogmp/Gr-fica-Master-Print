@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, MessageCircle, Globe, CheckCircle2, XCircle, ExternalLink, Search, CreditCard, ShoppingCart, Clock, Truck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Globe, CheckCircle2, XCircle, ExternalLink, CreditCard, ShoppingCart, Clock, Truck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { Modal } from '../components/ui/Modal';
 import { useConfirm } from '../components/ui/ConfirmModal';
@@ -420,9 +420,8 @@ export function LojaVirtual() {
           ))}
         </div>
         <div className="relative flex-1 min-w-40 md:min-w-48">
-          <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar cliente, nº do pedido..."
-            className="!pl-10 w-full bg-[#1f2937] border border-gray-700 rounded-xl pr-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+            className="w-full bg-[#1f2937] border border-gray-700 rounded-xl px-4 py-2 text-white text-base md:text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500" />
         </div>
         <OrdenarMenu
           valor={ordenacao}

@@ -7,7 +7,7 @@
 
 import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Filter, X, Search } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import { DateInput } from './DateInput';
 import { MoneyInput } from './MoneyInput';
 import { DarkSelect } from './DarkSelect';
@@ -113,8 +113,7 @@ function MultiCampo({ c, v, onChange }: { c: Extract<CampoFiltro, { tipo: 'multi
       <label className={LBL}>{c.label}{v.length > 0 && <span className="text-blue-400 normal-case"> · {v.length} marcado(s)</span>}</label>
       {c.opcoes.length > 8 && (
         <div className="relative mb-1.5">
-          <Search className="w-3 h-3 text-gray-500 absolute left-2 top-2" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Filtrar opções..." className={IN + ' pl-7'} />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Filtrar opções..." className={IN} />
         </div>
       )}
       <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto bg-[#111827] border border-gray-700 rounded-lg p-1.5">

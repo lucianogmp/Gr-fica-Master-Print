@@ -7,8 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  CalendarHeart, ChevronDown, ChevronRight, Plus, Pencil, Trash2, Star, X, Search,
-  Globe, TrendingUp, Lightbulb, BellRing,
+  CalendarHeart, ChevronDown, ChevronRight, Plus, Pencil, Trash2, Star, X, Globe, TrendingUp, Lightbulb, BellRing,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useProdutos } from '../../hooks/useProdutos';
@@ -233,8 +232,7 @@ function CartaoData({ d, proxima, inicialAberto, produtosCatalogo, linhas, naLoj
               <div>
                 <label className={LABEL}>Adicionar do catálogo</label>
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input value={busca} onChange={e => setBusca(e.target.value)} className={`${IN} pl-8`} placeholder="Buscar produto…" />
+                  <input value={busca} onChange={e => setBusca(e.target.value)} className={IN} placeholder="Buscar produto…" />
                 </div>
                 {resultadosBusca.length > 0 && (
                   <ul className="mt-1 space-y-1">

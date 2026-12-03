@@ -7,7 +7,7 @@ import { useProdutos } from '../../hooks/useProdutos';
 import { useProdutosMaisVendidos } from '../../hooks/useProdutosMaisVendidos';
 import { loadBom, calcCustoBOM } from '../../hooks/useBom';
 import { useRole } from '../../hooks/useRole';
-import { X, Search, Pencil, Check, Ruler, PackagePlus, PackageSearch } from 'lucide-react';
+import { X, Pencil, Check, Ruler, PackagePlus, PackageSearch } from 'lucide-react';
 import { ItemOrcEditor } from '../orcamentos/ItemOrcEditor';
 import { OrcamentoItem } from '../../types/orcamento';
 import { medidasDoItemOrcamento } from '../../lib/placaCalc';
@@ -458,7 +458,6 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
           ref={inputRef}
           className="flex-1 basis-full md:basis-auto min-w-0 flex items-center gap-2 bg-[#0d1117] border border-blue-500/30 rounded-lg px-2.5 py-1.5 focus-within:border-blue-500 transition-colors"
         >
-          <Search className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
           <input
             ref={buscaInputRef}
             value={buscaProduto}

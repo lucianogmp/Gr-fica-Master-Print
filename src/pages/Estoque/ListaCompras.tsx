@@ -2,7 +2,7 @@
 // Lembrete de compras: o dono pesquisa a matéria-prima e deixa marcada pra comprar, mesmo com
 // o estoque ok (ex.: se adiantar por causa de datas comerciais). Itens avulsos também entram.
 import { useMemo, useRef, useState } from 'react';
-import { ShoppingCart, Search, Plus, Trash2, Check, AlertTriangle, PackageSearch } from 'lucide-react';
+import { ShoppingCart, Plus, Trash2, Check, AlertTriangle, PackageSearch } from 'lucide-react';
 import { useMateriasPrimas } from '../../hooks/useEstoque';
 import { useListaCompras, ItemCompra } from '../../hooks/useListaCompras';
 import { statusEstoque, MateriaPrima } from '../../types/estoque';
@@ -124,7 +124,6 @@ export function ListaCompras() {
       {/* Pesquisa / adicionar */}
       <div className="relative">
         <div className="flex items-center gap-2 bg-[#1f2937] border border-blue-500/40 rounded-xl px-3 py-2 focus-within:border-blue-500">
-          <Search className="w-4 h-4 text-blue-400 flex-shrink-0" />
           <input ref={inputRef} value={busca} placeholder="Pesquise a matéria-prima para marcar como comprar…"
             onChange={e => { setBusca(e.target.value); setAberto(true); setIdx(0); }}
             onFocus={() => setAberto(true)}

@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Building2, Plus, X, AlertCircle, Pencil, Phone, Mail, Search, UserPlus, ExternalLink } from 'lucide-react';
+import { Building2, Plus, X, AlertCircle, Pencil, Phone, Mail, UserPlus, ExternalLink } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useClientes } from '../../hooks/useClientes';
 import { useContatosTodos, useContatos } from '../../hooks/useContatos';
@@ -251,8 +251,7 @@ function EmpresaModal({ empresaId, onClose }: { empresaId: string; onClose: () =
               ))}
             </div>
             <div className="max-w-sm relative">
-              <Search className="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-2.5" />
-              <input value={buscaPessoa} onChange={e => setBuscaPessoa(e.target.value)} placeholder="Buscar cliente para adicionar..." className={IN + ' pl-8'} />
+              <input value={buscaPessoa} onChange={e => setBuscaPessoa(e.target.value)} placeholder="Buscar cliente para adicionar..." className={IN} />
               {candidatos.length > 0 && (
                 <div className="mt-1 bg-[#0b1220] border border-gray-700 rounded-lg overflow-hidden">
                   {candidatos.map(c => (
