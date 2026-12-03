@@ -365,6 +365,30 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
     navigate(rotaVoltar);
   }
 
+  // ESC fecha a venda. Com alterações não salvas, pergunta: salvar e fechar / fechar sem salvar / continuar aqui.
+  const [perguntaSair, setPerguntaSair] = useState(false);
+  const escRef = useRef<() => void>(() => {});
+  escRef.current = () => {
+    if (perguntaSair) { setPerguntaSair(false); return; } // ESC de novo = Cancelar (continua na venda)
+    if (posSalvar) return;
+    if (unsavedChangesGuard.mensagem) setPerguntaSair(true);
+    else fechar();
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      // Já tem um modal/editor/lista aberto na frente: o ESC é dele, não da venda.
+      // (o diálogo de saída tem data-sair-venda e fica de fora desta checagem)
+      const overlays = Array.from(document.querySelectorAll('.fixed.inset-0')).filter(el => !el.hasAttribute('data-sair-venda'));
+      if (overlays.length > 0) return;
+      const t = e.target as HTMLElement | null;
+      if (t && t.closest('[role="listbox"], [aria-expanded="true"]')) return;
+      escRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   // Reabrir uma parcela já travada (paga e salva): remove o pagamento de
   // verdade (desfaz os efeitos financeiros — conta, taxa, lançamento, igual
   // já acontece ao excluir) e devolve os mesmos dados como uma parcela
@@ -441,7 +465,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
   const [posSalvar, setPosSalvar] = useState<{ id: string; doc: DocumentoImpressaoData } | null>(null);
 
   // Criar/editar produto só pra quem tem acesso ao Catálogo nas permissões.
-  const { pode, podeVerCustos, isVendedor } = useRole();
+  const { pode, podeVerCustos, isVendedor, isAdmin } = useRole();
   const podeProdutos = pode('/produtos/catalogo');
 
   const layoutVenda = { ...DEFAULT_LAYOUT_VENDA, ...(cfg?.layout_impressao_venda ?? {}) };
@@ -477,7 +501,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
 
   // Venda só salva com cliente cadastrado (vinculado) ou marcada como "Cliente sem cadastro".
   const clienteOk = !!form.consumidor_final || !!form.cliente_id;
-  async function handleSalvar() {
+  async function handleSalvar(fecharDepois = false) {
     if (!clienteOk) {
       toast.error('Escolha um cliente cadastrado, cadastre um novo ou marque "Cliente sem cadastro".');
       return;
@@ -605,7 +629,10 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
     }
     qc.invalidateQueries({ queryKey: ['lancamentos'] });
     setPagamentosRascunho([]);
-    if (idSalvo) {
+    if (idSalvo && fecharDepois) {
+      // Salvar vindo do ESC: salva e fecha a venda, sem passar pelas ações pós-salvar.
+      fechar();
+    } else if (idSalvo) {
       // Em vez de sair direto: mostra as ações da venda recém-salva (imprimir, PDF, abrir).
       limparAlteracoesPendentes();
       setPosSalvar({ id: idSalvo, doc: { ...docImpressaoVenda, numero: numeroSalvo, valorPago: form.valor_pago } });
@@ -685,6 +712,31 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
           </div>
         </Modal>
       )}
+      {perguntaSair && (
+        <div data-sair-venda className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onMouseDown={e => { if (e.target === e.currentTarget) setPerguntaSair(false); }}>
+          <div className="bg-[#1f2937] border border-gray-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+            <div>
+              <h3 className="text-base font-black text-white">Salvar as alterações?</h3>
+              <p className="text-sm text-gray-400 mt-1">Você fez alterações nesta venda que ainda não foram salvas.</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button autoFocus onClick={() => { setPerguntaSair(false); handleSalvar(true); }}
+                className="w-full bg-green-600 hover:bg-green-500 text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                <Save className="w-4 h-4" /> Salvar e fechar
+              </button>
+              <button onClick={() => { setPerguntaSair(false); fechar(); }}
+                className="w-full bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 px-4 py-2.5 rounded-xl font-bold text-sm">
+                Fechar sem salvar
+              </button>
+              <button onClick={() => setPerguntaSair(false)}
+                className="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2.5 rounded-xl font-bold text-sm">
+                Cancelar (continuar na venda)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="p-3 md:p-6 space-y-3 md:space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3 md:gap-4 flex-wrap">
@@ -709,6 +761,14 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
               )}
             </p>
           </div>
+          <button
+            onClick={() => handleSalvar()}
+            disabled={isSaving || salvandoTudo || !clienteOk}
+            title={!clienteOk ? 'Escolha ou cadastre o cliente (ou marque Cliente sem cadastro)' : undefined}
+            className="ml-auto bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white px-5 py-2 rounded-xl font-bold text-sm transition-all flex items-center gap-2 min-h-9"
+          >
+            <Save className="w-4 h-4" /> {(isSaving || salvandoTudo) ? 'Salvando...' : 'Salvar'}
+          </button>
         </div>
 
         <div className="space-y-3 md:space-y-5">
@@ -846,7 +906,32 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
               placeholder="Observações para o cliente, instrução de entrega..." />
           </div>
 
-          {/* ── Linha 3: Resumo Financeiro (fica ANTES de Gastos — o resumo não
+          {/* ── Gastos da venda: só dono/administrador vê e lança (vendedor não enxerga) ── */}
+          {isAdmin && (
+          <GastosVenda
+            vendaId={vendaId}
+            clienteNome={form.cliente_nome}
+            itens={itens}
+            gastosRascunho={gastosRascunho}
+            onAdicionarRascunho={gasto => {
+              setGastosRascunho(prev => [
+                ...prev,
+                { ...gasto, id: crypto.randomUUID(), created_at: new Date().toISOString() } as Lancamento,
+              ]);
+              marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
+            }}
+            onEditarRascunho={(id, dados) => {
+              setGastosRascunho(prev => prev.map(g => g.id === id ? ({ ...g, ...dados } as Lancamento) : g));
+              marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
+            }}
+            onExcluirRascunho={id => {
+              setGastosRascunho(prev => prev.filter(g => g.id !== id));
+              marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
+            }}
+          />
+          )}
+
+          {/* ── Linha 3: Resumo Financeiro (fica DEPOIS de Gastos; o resumo não
               desconta o gasto da venda, ele é só o custo, calculado à parte) ── */}
           <PainelFinanceiro
             subtotal={subtotal}
@@ -901,7 +986,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
               </button>
             )}
             <button
-              onClick={handleSalvar}
+              onClick={() => handleSalvar()}
               disabled={isSaving || salvandoTudo || !clienteOk}
               title={!clienteOk ? 'Escolha ou cadastre o cliente (ou marque Cliente sem cadastro)' : undefined}
               className="bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2"
@@ -910,28 +995,6 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
             </button>
           </div>
 
-          {/* ── Linha 2.5: Gastos vinculados a essa venda (fornecedor, terceirização) ── */}
-          <GastosVenda
-            vendaId={vendaId}
-            clienteNome={form.cliente_nome}
-            itens={itens}
-            gastosRascunho={gastosRascunho}
-            onAdicionarRascunho={gasto => {
-              setGastosRascunho(prev => [
-                ...prev,
-                { ...gasto, id: crypto.randomUUID(), created_at: new Date().toISOString() } as Lancamento,
-              ]);
-              marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
-            }}
-            onEditarRascunho={(id, dados) => {
-              setGastosRascunho(prev => prev.map(g => g.id === id ? ({ ...g, ...dados } as Lancamento) : g));
-              marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
-            }}
-            onExcluirRascunho={id => {
-              setGastosRascunho(prev => prev.filter(g => g.id !== id));
-              marcarAlteracoesPendentes('Você tem alterações não salvas nessa venda. Sair mesmo assim?');
-            }}
-          />
         </div>
       </div>
     </>
