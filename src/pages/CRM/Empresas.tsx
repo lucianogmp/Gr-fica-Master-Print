@@ -250,11 +250,11 @@ function EmpresaModal({ empresaId, onClose }: { empresaId: string; onClose: () =
                 </span>
               ))}
             </div>
-            <div className="relative max-w-sm">
+            <div className="max-w-sm relative">
               <Search className="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-2.5" />
               <input value={buscaPessoa} onChange={e => setBuscaPessoa(e.target.value)} placeholder="Buscar cliente para adicionar..." className={IN + ' pl-8'} />
               {candidatos.length > 0 && (
-                <div className="absolute z-10 left-0 right-0 mt-1 bg-[#111827] border border-gray-700 rounded-lg shadow-xl overflow-hidden">
+                <div className="mt-1 bg-[#0b1220] border border-gray-700 rounded-lg overflow-hidden">
                   {candidatos.map(c => (
                     <button key={c.id} onClick={() => vincular(c.id, empresaId)} className="w-full text-left px-3 py-1.5 text-sm text-white hover:bg-gray-800 flex justify-between gap-2">
                       <span className="truncate">{c.nome}</span>
