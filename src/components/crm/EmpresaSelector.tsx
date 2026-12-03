@@ -39,6 +39,7 @@ export function EmpresaSelector({ value, onChange, excluirId, placeholder = 'Bus
   const [ed, setEd] = useState({ nome: '', cpf_cnpj: '', razao_social: '', nome_fantasia: '', telefone: '', email: '' });
   const [rect, setRect] = useState<DOMRect | null>(null);
 
+  const [idx, setIdx] = useState(0);
   const atual = clientes.find(c => c.id === value);
 
   useEffect(() => {
@@ -192,22 +193,32 @@ export function EmpresaSelector({ value, onChange, excluirId, placeholder = 'Bus
 
   return (
     <div ref={wrapRef} className="relative">
-      <input ref={inputRef} value={texto} onChange={e => { setTexto(e.target.value); setAberto(true); }} onFocus={() => { atualizarRect(); setAberto(true); }}
-        placeholder={placeholder} className={IN} />
+      <input ref={inputRef} value={texto} onChange={e => { setTexto(e.target.value); setAberto(true); setIdx(0); }} onFocus={() => { atualizarRect(); setAberto(true); }}
+        placeholder={placeholder} className={IN} role="combobox" aria-expanded={aberto}
+        onKeyDown={e => {
+          const total = opcoes.length + (nomeNovo && !jaExiste ? 1 : 0);
+          if (e.key === 'ArrowDown') { e.preventDefault(); setAberto(true); setIdx(i => Math.min(i + 1, total - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setIdx(i => Math.max(i - 1, 0)); }
+          else if (e.key === 'Enter' && aberto && total > 0) {
+            e.preventDefault(); e.stopPropagation();
+            if (idx < opcoes.length) { onChange(opcoes[idx].id); setTexto(''); setAberto(false); }
+            else criarEmpresa();
+          } else if (e.key === 'Escape' && aberto) { e.stopPropagation(); setAberto(false); }
+        }} />
       {aberto && rect && createPortal(
         // Portal + floating-panel: fundo 100% opaco por cima de qualquer campo do formulário
         <div ref={listaRef} className="floating-panel"
           style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 99999, maxHeight: 256, overflowY: 'auto', overflowX: 'hidden' }}>
-          {opcoes.map(c => (
-            <button key={c.id} type="button" onClick={() => { onChange(c.id); setTexto(''); setAberto(false); }}
-              className="w-full text-left px-3 py-2 text-sm text-white hover:bg-blue-900/30 flex items-center gap-2 border-b border-gray-800 last:border-0">
+          {opcoes.map((c, i) => (
+            <button key={c.id} type="button" onMouseEnter={() => setIdx(i)} onClick={() => { onChange(c.id); setTexto(''); setAberto(false); }}
+              className={'w-full text-left px-3 py-2 text-sm text-white flex items-center gap-2 border-b border-gray-800 last:border-0 ' + (i === idx ? 'bg-blue-600/40' : 'hover:bg-blue-900/30')}>
               <Building2 className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
               <span className="truncate">{c.nome}</span>
             </button>
           ))}
           {nomeNovo && !jaExiste && (
-            <button type="button" onClick={criarEmpresa} disabled={criando}
-              className="w-full text-left px-3 py-2 text-sm font-bold text-green-400 hover:bg-green-500/10 flex items-center gap-2">
+            <button type="button" onMouseEnter={() => setIdx(opcoes.length)} onClick={criarEmpresa} disabled={criando}
+              className={'w-full text-left px-3 py-2 text-sm font-bold text-green-400 flex items-center gap-2 ' + (idx === opcoes.length ? 'bg-green-500/20' : 'hover:bg-green-500/10')}>
               {criando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               Cadastrar nova empresa "{nomeNovo}"
             </button>

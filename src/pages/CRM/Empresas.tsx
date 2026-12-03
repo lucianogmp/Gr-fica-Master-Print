@@ -169,6 +169,8 @@ function EmpresaModal({ empresaId, onClose }: { empresaId: string; onClose: () =
   }));
   const [salvando, setSalvando] = useState(false);
   const [buscaPessoa, setBuscaPessoa] = useState('');
+  const [idxCand, setIdxCand] = useState(0);
+  const [focarCargoId, setFocarCargoId] = useState<string | null>(null);
   const [novoContato, setNovoContato] = useState<{ id?: string; nome: string; cargo: string; telefone: string; email: string } | null>(null);
 
   const ids = useMemo(() => [empresaId, ...membros.map(m => m.id)], [empresaId, membros]);
@@ -202,13 +204,22 @@ function EmpresaModal({ empresaId, onClose }: { empresaId: string; onClose: () =
     if (error) return toast.error('Erro ao salvar a empresa.');
     qc.invalidateQueries({ queryKey: ['clientes'] });
     toast.success('Empresa salva!');
+    onClose();
   }
 
   async function vincular(pessoaId: string, empId: string | null) {
-    const { error } = await supabase.from('clientes').update({ empresa_id: empId }).eq('id', pessoaId);
+    const { error } = await supabase.from('clientes').update(empId ? { empresa_id: empId } : { empresa_id: null, cargo_empresa: null }).eq('id', pessoaId);
     if (error) return toast.error('Não foi possível alterar o vínculo.');
+    await qc.invalidateQueries({ queryKey: ['clientes'] });
+    setBuscaPessoa(''); setIdxCand(0);
+    if (empId) setFocarCargoId(pessoaId);
+  }
+
+  async function salvarCargo(pessoaId: string, cargo: string, atual?: string | null) {
+    if ((atual ?? '') === cargo.trim()) return;
+    const { error } = await supabase.from('clientes').update({ cargo_empresa: cargo.trim() || null }).eq('id', pessoaId);
+    if (error) return toast.error('Não foi possível salvar o cargo.');
     qc.invalidateQueries({ queryKey: ['clientes'] });
-    setBuscaPessoa('');
   }
 
   async function salvarContato() {
@@ -241,21 +252,35 @@ function EmpresaModal({ empresaId, onClose }: { empresaId: string; onClose: () =
           {/* Clientes vinculados */}
           <div>
             <p className={SEC}><UserPlus className="w-3.5 h-3.5" /> Clientes da empresa ({membros.length})</p>
-            <div className="flex flex-wrap gap-1.5 mb-2">
+            <div className="space-y-1 mb-2">
               {membros.length === 0 && <span className="text-xs text-gray-600">Nenhum cliente vinculado.</span>}
               {membros.map(m => (
-                <span key={m.id} className="inline-flex items-center gap-1 bg-blue-500/10 border border-blue-500/30 text-blue-300 rounded-lg pl-2 pr-1 py-0.5 text-xs">
-                  {m.nome}{m.telefone ? <span className="text-gray-500">· {m.telefone}</span> : null}
-                  <button title="Remover da empresa" onClick={() => vincular(m.id, null)} className="p-0.5 hover:text-red-400"><X className="w-3 h-3" /></button>
-                </span>
+                <div key={m.id} className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 rounded-lg pl-2.5 pr-1.5 py-1">
+                  <span className="text-sm text-blue-200 font-medium truncate">{m.nome}</span>
+                  {m.telefone && <span className="text-xs text-gray-500 hidden sm:inline">{m.telefone}</span>}
+                  <input
+                    ref={el => { if (el && focarCargoId === m.id) { el.focus(); setFocarCargoId(null); } }}
+                    defaultValue={m.cargo_empresa ?? ''} placeholder="Cargo / o que faz na empresa"
+                    onBlur={e => salvarCargo(m.id, e.target.value, m.cargo_empresa)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); (e.target as HTMLInputElement).blur(); } }}
+                    className="ml-auto w-48 bg-[#111827] border border-gray-700 rounded-md px-2 py-0.5 text-white text-base md:text-xs placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+                  <button title="Remover da empresa" onClick={() => vincular(m.id, null)} className="p-0.5 text-gray-500 hover:text-red-400"><X className="w-3.5 h-3.5" /></button>
+                </div>
               ))}
             </div>
             <div className="max-w-sm relative">
-              <input value={buscaPessoa} onChange={e => setBuscaPessoa(e.target.value)} placeholder="Buscar cliente para adicionar..." className={IN} />
+              <input value={buscaPessoa} onChange={e => { setBuscaPessoa(e.target.value); setIdxCand(0); }} placeholder="Buscar cliente para adicionar..." className={IN} role="combobox" aria-expanded={candidatos.length > 0}
+                onKeyDown={e => {
+                  if (!candidatos.length) return;
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setIdxCand(i => Math.min(i + 1, candidatos.length - 1)); }
+                  else if (e.key === 'ArrowUp') { e.preventDefault(); setIdxCand(i => Math.max(i - 1, 0)); }
+                  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); vincular(candidatos[idxCand].id, empresaId); }
+                  else if (e.key === 'Escape') { e.stopPropagation(); setBuscaPessoa(''); }
+                }} />
               {candidatos.length > 0 && (
                 <div className="mt-1 bg-[#0b1220] border border-gray-700 rounded-lg overflow-hidden">
-                  {candidatos.map(c => (
-                    <button key={c.id} onClick={() => vincular(c.id, empresaId)} className="w-full text-left px-3 py-1.5 text-sm text-white hover:bg-gray-800 flex justify-between gap-2">
+                  {candidatos.map((c, i) => (
+                    <button key={c.id} onMouseEnter={() => setIdxCand(i)} onClick={() => vincular(c.id, empresaId)} className={'w-full text-left px-3 py-1.5 text-sm text-white flex justify-between gap-2 ' + (i === idxCand ? 'bg-blue-600/40' : 'hover:bg-gray-800')}>
                       <span className="truncate">{c.nome}</span>
                       <span className="text-xs text-gray-500 shrink-0">{c.empresa_id ? 'outra empresa' : c.telefone ?? ''}</span>
                     </button>

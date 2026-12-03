@@ -24,6 +24,8 @@ export interface Cliente {
   empresa_id?: string | null;
   /** Cliente que é uma empresa (aparece na aba Empresas) */
   eh_empresa?: boolean;
+  /** O que a pessoa faz na empresa vinculada */
+  cargo_empresa?: string | null;
   created_at?: string;
   updated_at?: string;
 }

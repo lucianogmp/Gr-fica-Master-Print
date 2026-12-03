@@ -21,6 +21,7 @@ export function BuscaClienteCadastrado({ onEscolher, placeholder = 'Buscar clien
   const { data: clientes = [] } = useClientes();
   const [texto, setTexto] = useState('');
   const [aberto, setAberto] = useState(false);
+  const [idx, setIdx] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listaRef = useRef<HTMLDivElement>(null);
@@ -56,14 +57,21 @@ export function BuscaClienteCadastrado({ onEscolher, placeholder = 'Buscar clien
   return (
     <div className="relative">
       <input ref={inputRef} value={texto} className={IN} placeholder={placeholder}
-        onChange={e => { setTexto(e.target.value); setAberto(true); }}
-        onFocus={() => { atualizarRect(); setAberto(true); }} />
+        onChange={e => { setTexto(e.target.value); setAberto(true); setIdx(0); }}
+        onFocus={() => { atualizarRect(); setAberto(true); }} role="combobox" aria-expanded={aberto}
+        onKeyDown={e => {
+          if (!opcoes.length) return;
+          if (e.key === 'ArrowDown') { e.preventDefault(); setAberto(true); setIdx(i => Math.min(i + 1, opcoes.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setIdx(i => Math.max(i - 1, 0)); }
+          else if (e.key === 'Enter' && aberto) { e.preventDefault(); e.stopPropagation(); onEscolher(opcoes[idx]); setTexto(''); setAberto(false); }
+          else if (e.key === 'Escape' && aberto) { e.stopPropagation(); setAberto(false); }
+        }} />
       {aberto && rect && opcoes.length > 0 && createPortal(
         <div ref={listaRef} className="floating-panel"
           style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 99999, maxHeight: 280, overflowY: 'auto', overflowX: 'hidden' }}>
-          {opcoes.map(c => (
-            <button key={c.id} type="button" onMouseDown={e => { e.preventDefault(); onEscolher(c); setTexto(''); setAberto(false); }}
-              className="w-full text-left px-3 py-2 hover:bg-blue-900/30 border-b border-gray-700/50 last:border-0">
+          {opcoes.map((c, i) => (
+            <button key={c.id} type="button" onMouseEnter={() => setIdx(i)} onMouseDown={e => { e.preventDefault(); onEscolher(c); setTexto(''); setAberto(false); }}
+              className={'w-full text-left px-3 py-2 border-b border-gray-700/50 last:border-0 ' + (i === idx ? 'bg-blue-600/40' : 'hover:bg-blue-900/30')}>
               <span className="flex items-center gap-2 text-sm text-white">
                 <User className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
                 <span className="truncate font-semibold">{c.nome}</span>
