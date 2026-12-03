@@ -224,10 +224,12 @@ export function Clientes() {
                 <label className={LABEL}>Email</label>
                 <input type="email" value={form.email} onChange={e => setF('email', e.target.value)} className={IN} />
               </div>
+              {apenasNumeros(form.cpf_cnpj).length !== 14 && (
               <div className="w-32">
                 <label className={LABEL}>Aniversário</label>
                 <DateInput value={form.data_nascimento ?? ''} onChange={v => setF('data_nascimento', v)} className={IN} />
               </div>
+              )}
             </div>
 
             {/* Linha 2: empresa, CPF/CNPJ (com busca), IE e CNAE */}

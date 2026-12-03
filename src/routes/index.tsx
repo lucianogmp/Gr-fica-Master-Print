@@ -31,7 +31,7 @@ const Fornecedores = lazy(() => import('../pages/Fornecedores').then(m => ({ def
 // ─── CRM (sub-rotas) ─────────────────────────────────────────────────────────
 const CrmClientes             = lazy(() => import('../pages/CRM/Clientes').then(m => ({ default: m.Clientes })));
 const CrmLeads                = lazy(() => import('../pages/CRM/Leads').then(m => ({ default: m.Leads })));
-const CrmContatos             = lazy(() => import('../pages/CRM/Contatos').then(m => ({ default: m.Contatos })));
+const CrmContatos             = lazy(() => import('../pages/CRM/Empresas').then(m => ({ default: m.Empresas })));
 const CrmAniversariantes      = lazy(() => import('../pages/CRM/Aniversariantes').then(m => ({ default: m.Aniversariantes })));
 const CrmHistoricoAtendimento = lazy(() => import('../pages/CRM/HistoricoAtendimento').then(m => ({ default: m.HistoricoAtendimento })));
 

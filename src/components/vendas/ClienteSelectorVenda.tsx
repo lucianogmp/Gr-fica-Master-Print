@@ -62,7 +62,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
   const [carregandoEditar, setCarregandoEditar] = useState(false);
   const [salvandoEditar, setSalvandoEditar]   = useState(false);
   const [buscandoCnpjEditar, setBuscandoCnpjEditar] = useState(false);
-  const [editarForm, setEditarForm] = useState({ nome: '', telefone: '', email: '', cpf_cnpj: '', razao_social: '', nome_fantasia: '' });
+  const [editarForm, setEditarForm] = useState({ nome: '', telefone: '', email: '', cpf_cnpj: '', razao_social: '', nome_fantasia: '', empresa_id: '' });
 
   useEffect(() => {
     setBusca(value);
@@ -239,7 +239,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
     try {
       const { data, error } = await supabase
         .from('clientes')
-        .select('nome, telefone, email, cpf_cnpj, razao_social, nome_fantasia')
+        .select('nome, telefone, email, cpf_cnpj, razao_social, nome_fantasia, empresa_id')
         .eq('id', clienteId)
         .single();
       if (error) throw error;
@@ -250,6 +250,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
         cpf_cnpj: data?.cpf_cnpj ?? '',
         razao_social: data?.razao_social ?? '',
         nome_fantasia: data?.nome_fantasia ?? '',
+        empresa_id: data?.empresa_id ?? '',
       });
     } catch (e: any) {
       toast.error(e.message);
@@ -297,6 +298,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
           cpf_cnpj:      editarForm.cpf_cnpj.trim() || null,
           razao_social:  editarForm.razao_social.trim() || null,
           nome_fantasia: editarForm.nome_fantasia.trim() || null,
+          empresa_id:    editarForm.empresa_id || null,
         })
         .eq('id', clienteId);
       if (error) throw error;
@@ -550,7 +552,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
           open={showEditar}
           onClose={() => setShowEditar(false)}
           title={<span className="flex items-center gap-1.5"><Pencil className="w-4 h-4 text-blue-400" /> Editar Cliente</span>}
-          maxWidth="480px"
+          maxWidth="560px"
           actions={<>
             <button onClick={() => setShowEditar(false)}
               className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-sm font-medium transition-all">
@@ -565,19 +567,26 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
           {carregandoEditar ? (
             <div className="text-gray-500 animate-pulse py-6 text-center text-sm">Carregando dados do cliente...</div>
           ) : (
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Nome *</label>
-                <input
-                  value={editarForm.nome}
-                  onChange={e => setEditarForm(f => ({ ...f, nome: e.target.value }))}
-                  className={IN}
-                  placeholder="Nome do cliente"
-                />
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1">Nome *</label>
+                  <input
+                    value={editarForm.nome}
+                    onChange={e => setEditarForm(f => ({ ...f, nome: e.target.value }))}
+                    className={IN}
+                    placeholder="Nome do cliente"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1">Vinculado à empresa <span className="text-gray-600 normal-case font-normal">(opcional)</span></label>
+                  <EmpresaSelector value={editarForm.empresa_id} excluirId={clienteId}
+                    onChange={id => setEditarForm(f => ({ ...f, empresa_id: id }))} />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Telefone</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1">Telefone</label>
                   <input
                     value={editarForm.telefone}
                     onChange={e => setEditarForm(f => ({ ...f, telefone: e.target.value }))}
@@ -586,7 +595,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">E-mail</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase block mb-1">E-mail</label>
                   <input
                     type="email"
                     value={editarForm.email}

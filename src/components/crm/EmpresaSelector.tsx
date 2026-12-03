@@ -115,7 +115,7 @@ export function EmpresaSelector({ value, onChange, excluirId, placeholder = 'Bus
     if (!nomeNovo || criando) return;
     setCriando(true);
     try {
-      const { data, error } = await supabase.from('clientes').insert({ nome: nomeNovo }).select('id').single();
+      const { data, error } = await supabase.from('clientes').insert({ nome: nomeNovo, eh_empresa: true }).select('id').single();
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ['clientes'] });
       onChange(data.id);

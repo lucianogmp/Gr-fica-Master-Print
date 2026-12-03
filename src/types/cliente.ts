@@ -22,6 +22,8 @@ export interface Cliente {
   data_nascimento?: string | null;
   /** Empresa (outro cliente) à qual esta pessoa está vinculada */
   empresa_id?: string | null;
+  /** Cliente que é uma empresa (aparece na aba Empresas) */
+  eh_empresa?: boolean;
   created_at?: string;
   updated_at?: string;
 }

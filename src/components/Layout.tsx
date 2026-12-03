@@ -114,7 +114,7 @@ const ALL_MENU: MenuItem[] = [
     rota: '/crm',
     children: [
       { path: '/crm/clientes',            label: 'Clientes',               icon: Users2 },
-      { path: '/crm/contatos',            label: 'Contatos',               icon: PhoneCall },
+      { path: '/crm/contatos',            label: 'Empresas',               icon: Building2 },
       { path: '/crm/aniversariantes',     label: 'Aniversariantes',        icon: Cake },
       { path: '/crm/historico-atendimento', label: 'Histórico de Clientes', icon: History },
     ],
