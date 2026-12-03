@@ -21,7 +21,7 @@ import { useBloqueioInatividade } from '../hooks/useBloqueioInatividade';
 import { useConfiguracoes } from '../hooks/useConfiguracoes';
 import { lerLogoCache, salvarLogoCache, logosDaConfig } from '../lib/logoCache';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
-import { podeSairSemSalvar } from '../lib/unsavedChangesGuard';
+import { unsavedChangesGuard, sairComAviso } from '../lib/unsavedChangesGuard';
 import { TrocarSenhaModal } from './TrocarSenhaModal';
 import { RascunhosRecuperaveis } from './RascunhosRecuperaveis';
 import toast from 'react-hot-toast';
@@ -453,7 +453,11 @@ export function Layout() {
                     to={item.path!}
                     onClick={e => {
                       if (isActive) { e.preventDefault(); return; }
-                      if (!podeSairSemSalvar()) { e.preventDefault(); return; }
+                      if (unsavedChangesGuard.mensagem) {
+                        e.preventDefault();
+                        sairComAviso(() => { aoTrocarDeTela(item.path!); navigate(item.path!); setMenuOpen(false); });
+                        return;
+                      }
                       aoTrocarDeTela(item.path!);
                     }}
                     title={collapsed ? item.label : undefined}
@@ -517,7 +521,11 @@ export function Layout() {
                           to={child.path}
                           onClick={e => {
                             if (isActive) { e.preventDefault(); return; }
-                            if (!podeSairSemSalvar()) { e.preventDefault(); return; }
+                            if (unsavedChangesGuard.mensagem) {
+                              e.preventDefault();
+                              sairComAviso(() => { aoTrocarDeTela(child.path); navigate(child.path); setMenuOpen(false); });
+                              return;
+                            }
                             aoTrocarDeTela(child.path);
                           }}
                           className={`flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-lg text-xs font-medium transition-all ${

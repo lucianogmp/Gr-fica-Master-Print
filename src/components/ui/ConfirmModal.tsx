@@ -17,6 +17,8 @@ interface ConfirmState {
   aberto: boolean;
   mensagem: string;
   titulo: string;
+  textoConfirmar?: string;
+  textoCancelar?: string;
   resolve: ((v: boolean) => void) | null;
 }
 
@@ -30,10 +32,10 @@ const ouvintes = new Set<() => void>();
 const definir = (n: ConfirmState) => { estado = n; ouvintes.forEach(f => f()); };
 const assinar = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; };
 
-function confirmarGlobal(mensagem: string, titulo = 'Confirmar ação'): Promise<boolean> {
+export function confirmarGlobal(mensagem: string, titulo = 'Confirmar ação', textos?: { confirmar?: string; cancelar?: string }): Promise<boolean> {
   // se já havia uma confirmação aberta, cancela ela antes de abrir a nova
   estado.resolve?.(false);
-  return new Promise(resolve => definir({ aberto: true, mensagem, titulo, resolve }));
+  return new Promise(resolve => definir({ aberto: true, mensagem, titulo, textoConfirmar: textos?.confirmar, textoCancelar: textos?.cancelar, resolve }));
 }
 
 function responder(valor: boolean) {
@@ -74,13 +76,13 @@ export function ConfirmHost() {
               onClick={() => responder(false)}
               className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-xl text-sm font-bold transition-all"
             >
-              Cancelar
+              {state.textoCancelar ?? 'Cancelar'}
             </button>
             <button
               onClick={() => responder(true)}
               className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-red-900/30"
             >
-              Confirmar
+              {state.textoConfirmar ?? 'Confirmar'}
             </button>
           </div>
         </div>

@@ -510,14 +510,14 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
     salvandoRef.current = true;
     setSalvandoTudo(true);
     try {
-      await salvarVenda();
+      await salvarVenda(fecharDepois);
     } finally {
       salvandoRef.current = false;
       setSalvandoTudo(false);
     }
   }
 
-  async function salvarVenda() {
+  async function salvarVenda(fecharDepois = false) {
     const payload = {
       cliente_nome:    form.cliente_nome,
       cliente_id:      form.cliente_id,

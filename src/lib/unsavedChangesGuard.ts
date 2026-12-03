@@ -8,6 +8,8 @@
 // precisa de uma resposta SÍNCRONA no exato instante do clique, sem
 // esperar um re-render. Um objeto mutável simples resolve isso.
 
+import { confirmarGlobal } from '../components/ui/ConfirmModal';
+
 interface GuardaAlteracoes {
   mensagem: string | null;
 }
@@ -23,14 +25,22 @@ export function limparAlteracoesPendentes() {
 }
 
 /**
- * Pergunta (via confirm nativo) se pode navegar apesar das alterações
+ * Pergunta (com o aviso padrão do sistema) se pode navegar apesar das alterações
  * pendentes. Sem alterações pendentes, libera direto sem perguntar nada.
  */
-export function podeSairSemSalvar(): boolean {
+export async function podeSairSemSalvar(): Promise<boolean> {
   if (!unsavedChangesGuard.mensagem) return true;
-  const pode = window.confirm(unsavedChangesGuard.mensagem);
+  const pode = await confirmarGlobal(unsavedChangesGuard.mensagem, 'Alterações não salvas', {
+    confirmar: 'Sair sem salvar', cancelar: 'Continuar aqui',
+  });
   if (pode) limparAlteracoesPendentes();
   return pode;
+}
+
+/** Roda a navegação só se não houver alteração pendente ou se a pessoa confirmar a saída. */
+export function sairComAviso(acao: () => void) {
+  if (!unsavedChangesGuard.mensagem) { acao(); return; }
+  podeSairSemSalvar().then(ok => { if (ok) acao(); });
 }
 
 // Fechar a aba/janela ou dar F5 com alterações pendentes — aviso nativo do

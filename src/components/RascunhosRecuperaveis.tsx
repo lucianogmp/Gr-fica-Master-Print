@@ -26,8 +26,8 @@ export function RascunhosRecuperaveis() {
   useEffect(() => { if (user?.id) setLista(listarRascunhos(user.id)); }, [user?.id]);
   if (!user?.id || lista.length === 0) return null;
 
-  function recuperar(r: RascunhoGuardado) {
-    if (!podeSairSemSalvar()) return;
+  async function recuperar(r: RascunhoGuardado) {
+    if (!(await podeSairSemSalvar())) return;
     if (r.tipo === 'venda') {
       // a tela de venda já sabe restaurar este formato
       guardarRascunhoVenda(r.dados);
