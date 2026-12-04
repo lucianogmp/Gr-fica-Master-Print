@@ -150,6 +150,8 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
   // Venda nova que já foi criada no banco nesta tela: se algo falhar depois (ex.: pagamento),
   // o próximo clique em Salvar ATUALIZA essa venda em vez de criar outra (evita duplicar).
   const vendaCriadaRef = useRef<{ id: string; numero: any } | null>(null);
+  // Número da venda: o formulário não guarda o número (ele vem do banco), então lê direto da venda aberta
+  const numeroVenda: number | null = (vendas.find(x => x.id === vendaId)?.numero ?? vendaCriadaRef.current?.numero ?? null) as number | null;
   // Enquanto os dados ainda estão sendo carregados (venda existente: form +
   // itens chegam em momentos diferentes), ignora as mudanças de estado pra
   // não marcar "alterações pendentes" por causa do próprio carregamento.
@@ -354,7 +356,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
   async function excluirVenda() {
     if (!vendaId || vendaId === '__novo__') return;
     const nome = form.cliente_nome || 'este cliente';
-    const num = (form as any).numero ? ` #${(form as any).numero}` : '';
+    const num = numeroVenda ? ` #${numeroVenda}` : '';
     if (!(await confirmar(`Excluir a venda${num} de "${nome}"? Os pagamentos e lançamentos ligados a ela também serão removidos. Esta ação não pode ser desfeita.`, 'Excluir venda'))) return;
     limparAlteracoesPendentes();
     deletar(vendaId, { onSuccess: () => navigate(rotaVoltar) });
@@ -474,7 +476,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
 
   const docImpressaoVenda: DocumentoImpressaoData = {
     tipo: 'venda',
-    numero: (form as any).numero ?? null,
+    numero: numeroVenda ?? null,
     data: form.data_venda ?? null,
     dataEntrega: form.data_entrega ?? null,
     clienteNome: form.cliente_nome,
@@ -568,7 +570,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
     }
 
     let idSalvo: string | null = vendaId ?? null;
-    let numeroSalvo: any = (form as any).numero ?? null;
+    let numeroSalvo: any = numeroVenda ?? null;
     if (isNovo && vendaCriadaRef.current) {
       // Segunda tentativa de uma venda nova que já foi criada: só atualiza e completa pagamentos.
       const { id: idJa, numero: numJa } = vendaCriadaRef.current;
@@ -666,7 +668,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
     });
     const id = toast.loading('Gerando PDF...');
     baixarPdfCustos(cfg ?? {}, {
-      numero: (form as any).numero ?? null, data: form.data_venda ?? null, clienteNome: form.cliente_nome,
+      numero: numeroVenda ?? null, data: form.data_venda ?? null, clienteNome: form.cliente_nome,
       titulo: form.tipo ?? null, itens: itensCusto as any, descontoPct: Number(form.desconto ?? 0), observacoes: form.observacoes,
     })
       .then(() => toast.success('PDF baixado!', { id }))
@@ -748,7 +750,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
             <h1 className="text-xl font-black text-white truncate">
               {isNovo
                 ? 'Nova Venda'
-                : `Venda ${(form as any).numero ? `#${(form as any).numero}` : ''} — ${form.cliente_nome || 'Editar'}`}
+                : `Venda ${numeroVenda ? `#${numeroVenda}` : ''} — ${form.cliente_nome || 'Editar'}`}
             </h1>
             <p className="text-gray-500 text-sm">
               {isNovo ? 'Preencha os dados e salve' : 'Edite e salve as alterações'}

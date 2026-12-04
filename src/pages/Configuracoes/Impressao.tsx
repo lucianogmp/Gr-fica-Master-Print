@@ -1,5 +1,6 @@
 // src/pages/Configuracoes/Impressao.tsx
 import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useConfiguracoes } from '../../hooks/useConfiguracoes';
 import { Configuracoes as ConfigType } from '../../types/configuracoes';
 import { EditorLayoutImpressao } from '../../components/configuracoes/EditorLayoutImpressao';
@@ -18,15 +19,24 @@ import { useConfirm } from '../../components/ui/ConfirmModal';
 import toast from 'react-hot-toast';
 
 function NumeracaoCard({ tabela, label }: { tabela: 'vendas' | 'orcamentos'; label: string }) {
+  const qc = useQueryClient();
   const [valor, setValor] = useState('');
   const [aplicando, setAplicando] = useState(false);
   const { confirmar, ConfirmModal } = useConfirm();
+  const { data: proximo } = useQuery({
+    queryKey: ['proxima-numeracao', tabela],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('obter_proxima_numeracao', { p_tabela: tabela });
+      if (error) throw error;
+      return data as number;
+    },
+  });
 
   async function aplicar() {
     const n = parseInt(valor, 10);
     if (!n || n < 1) { toast.error('Digite um número válido (1 ou maior).'); return; }
     const ok = await confirmar(
-      `A próxima ${label.toLowerCase()} vai sair com o número ${n}. Isso não pode ser desfeito. Confirma?`,
+      `A próxima ${label.toLowerCase().replace(/s$/, '')} vai sair com o número ${n}. Isso não pode ser desfeito. Confirma?`,
       'Alterar Numeração'
     );
     if (!ok) return;
@@ -34,8 +44,9 @@ function NumeracaoCard({ tabela, label }: { tabela: 'vendas' | 'orcamentos'; lab
     try {
       const { error } = await supabase.rpc('definir_proxima_numeracao', { p_tabela: tabela, p_proximo_numero: n });
       if (error) throw error;
-      toast.success(`A próxima ${label.toLowerCase()} sairá com o número ${n}.`);
+      toast.success(`Próximo número: ${n}.`);
       setValor('');
+      qc.invalidateQueries({ queryKey: ['proxima-numeracao', tabela] });
     } catch (e: any) {
       toast.error(e.message || 'Erro ao alterar a numeração.');
     } finally {
@@ -44,23 +55,23 @@ function NumeracaoCard({ tabela, label }: { tabela: 'vendas' | 'orcamentos'; lab
   }
 
   return (
-    <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 w-full max-w-[300px]">
+    <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 py-2 flex items-center gap-x-4 gap-y-2 flex-wrap">
       <ConfirmModal />
-      <p className="text-xs font-bold text-gray-400 uppercase mb-2.5 flex items-center gap-1.5">
+      <p className="text-xs font-bold text-gray-400 uppercase flex items-center gap-1.5">
         <Hash className="w-3.5 h-3.5" /> Numeração de {label}
       </p>
-      <Lbl>Próximo número a usar</Lbl>
-      <div className="flex gap-2">
-        <QtdInput value={valor} onChange={setValor}
-          className={IN_N} placeholder="Ex: 1" />
+      <p className="text-sm text-gray-300">
+        Em uso: <span className="font-black text-white">{proximo != null ? `#${proximo}` : '…'}</span>
+        <span className="text-gray-500 text-xs"> (próxima a sair{proximo != null && proximo > 1 ? `; última: #${proximo - 1}` : ''})</span>
+      </p>
+      <div className="flex gap-2 items-center ml-auto">
+        <span className="text-xs text-gray-500">Mudar para</span>
+        <QtdInput value={valor} onChange={setValor} className={IN_N + ' !w-24'} placeholder={proximo != null ? String(proximo) : 'Ex: 1'} />
         <button onClick={aplicar} disabled={aplicando || !valor}
-          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-4 rounded-lg font-bold text-sm transition-all flex items-center gap-1.5 flex-shrink-0">
+          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-4 py-1.5 rounded-lg font-bold text-sm transition-all flex items-center gap-1.5 flex-shrink-0">
           {aplicando ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Aplicar'}
         </button>
       </div>
-      <p className="text-[11px] text-gray-500 mt-1.5">
-        Use pra resetar (ex: 1) ou pra continuar de onde seu sistema atual parou.
-      </p>
     </div>
   );
 }
@@ -181,21 +192,19 @@ export function Impressao() {
 
       {subAba === 'venda' && (
         <>
+          <NumeracaoCard tabela="vendas" label="Vendas" />
           <EditorLayoutImpressao tipo="venda"
             value={form.layout_impressao_venda ?? DEFAULT_LAYOUT_VENDA}
             onChange={v => set('layout_impressao_venda', v)} empresa={form} />
-          <div className="flex flex-wrap gap-3">
-            <NumeracaoCard tabela="vendas" label="Vendas" />
-          </div>
         </>
       )}
       {subAba === 'orcamento' && (
         <>
+          <NumeracaoCard tabela="orcamentos" label="Orçamentos" />
           <EditorLayoutImpressao tipo="orcamento"
             value={form.layout_impressao_orcamento ?? DEFAULT_LAYOUT_ORCAMENTO}
             onChange={v => set('layout_impressao_orcamento', v)} empresa={form} />
           <div className="flex flex-wrap gap-3">
-            <NumeracaoCard tabela="orcamentos" label="Orçamentos" />
             <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 w-full max-w-[300px]">
               <Lbl>Validade da proposta (dias)</Lbl>
               <QtdInput
