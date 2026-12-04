@@ -50,6 +50,8 @@ const ProdutosKits       = lazy(() => import('../pages/Produtos/Kits').then(m =>
 const ProdutosServicos   = lazy(() => import('../pages/Produtos/Servicos').then(m => ({ default: m.Servicos })));
 const ProdutosDatas      = lazy(() => import('../pages/Produtos/DatasComerciais').then(m => ({ default: m.DatasComerciais })));
 
+const Impressoras        = lazy(() => import('../pages/Impressoras').then(m => ({ default: m.Impressoras })));
+
 // ─── Estoque (sub-rotas) ─────────────────────────────────────────────────────
 const EstoqueAtual     = lazy(() => import('../pages/Estoque/EstoqueAtual').then(m => ({ default: m.EstoqueAtual })));
 const EstoqueGerenciar = lazy(() => import('../pages/Estoque/Gerenciar').then(m => ({ default: m.Gerenciar })));
@@ -204,6 +206,8 @@ export function AppRoutes() {
           <Route path="estoque/gerenciar" element={<PR rota="/estoque/gerenciar"><EstoqueGerenciar /></PR>} />
           <Route path="estoque/lista-compras" element={<PR rota="/estoque/lista-compras"><EstoqueListaCompras /></PR>} />
           <Route path="estoque/historico" element={<PR rota="/estoque/historico"><EstoqueHistorico /></PR>} />
+
+          <Route path="monitoramento-impressoras" element={<PR rota="/monitoramento-impressoras"><Impressoras /></PR>} />
 
           {/* ── Produção ── */}
           <Route path="producao" element={<PR rota="/producao"><Producao /></PR>} />

@@ -68,6 +68,9 @@ export const ROUTE_PERMISSIONS: Record<string, Role[]> = {
   // ── Produção ──
   '/producao': ['dono', 'admin', 'producao', 'vendedor'],
 
+  // ── Monitoramento de impressoras (liberável por usuário em Permissões) ──
+  '/monitoramento-impressoras': ['dono'],
+
   // ── Gestão de Custos ──
   '/custos':              ['dono', 'admin', 'financeiro'],
   '/custos/fixos':        ['dono', 'admin', 'financeiro'],

@@ -77,6 +77,14 @@ const ALL_MENU: MenuItem[] = [
     rota: '/producao',
   },
 
+  // ── Impressoras ──
+  {
+    path: '/monitoramento-impressoras',
+    label: 'Impressoras',
+    icon: Printer,
+    rota: '/monitoramento-impressoras',
+  },
+
   // ── Orçamentos ──
   {
     path: '/orcamentos',
