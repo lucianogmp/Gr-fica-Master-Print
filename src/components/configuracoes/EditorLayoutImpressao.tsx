@@ -6,6 +6,7 @@
 // O preview usa dados de exemplo (mockDocumento) — não busca uma venda ou
 // orçamento real, é só para visualizar o efeito das opções enquanto edita.
 
+import type { ReactNode } from 'react';
 import { LayoutImpressaoConfig } from '../../types/layoutImpressao';
 import type { Configuracoes } from '../../types/configuracoes';
 import { DocumentoImpressao, DocumentoImpressaoData } from '../impressao/DocumentoImpressao';
@@ -37,9 +38,11 @@ interface EditorLayoutImpressaoProps {
   value: LayoutImpressaoConfig;
   onChange: (v: LayoutImpressaoConfig) => void;
   empresa: Partial<Configuracoes>;
+  /** Linha extra no topo do formulário (ex.: numeração), alinhada ao topo da pré-visualização */
+  topo?: ReactNode;
 }
 
-export function EditorLayoutImpressao({ tipo, value, onChange, empresa }: EditorLayoutImpressaoProps) {
+export function EditorLayoutImpressao({ tipo, value, onChange, empresa, topo }: EditorLayoutImpressaoProps) {
   function set<K extends keyof LayoutImpressaoConfig>(field: K, v: LayoutImpressaoConfig[K]) {
     onChange({ ...value, [field]: v });
   }
@@ -51,6 +54,7 @@ export function EditorLayoutImpressao({ tipo, value, onChange, empresa }: Editor
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_520px] gap-4 items-start">
       {/* Formulário */}
       <div className="space-y-2.5">
+        {topo}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="text-xs font-bold text-gray-400 uppercase block mb-1">Título do documento</label>

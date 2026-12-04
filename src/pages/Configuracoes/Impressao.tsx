@@ -18,7 +18,7 @@ import { supabase } from '../../lib/supabase';
 import { useConfirm } from '../../components/ui/ConfirmModal';
 import toast from 'react-hot-toast';
 
-function NumeracaoCard({ tabela, label }: { tabela: 'vendas' | 'orcamentos'; label: string }) {
+function NumeracaoCard({ tabela, label, children }: { tabela: 'vendas' | 'orcamentos'; label: string; children?: React.ReactNode }) {
   const qc = useQueryClient();
   const [valor, setValor] = useState('');
   const [aplicando, setAplicando] = useState(false);
@@ -55,23 +55,17 @@ function NumeracaoCard({ tabela, label }: { tabela: 'vendas' | 'orcamentos'; lab
   }
 
   return (
-    <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 py-2 flex items-center gap-x-4 gap-y-2 flex-wrap">
+    <div className="bg-[#1f2937] border border-gray-700 rounded-xl px-3 py-1.5 flex items-center gap-x-3 gap-y-1.5 flex-wrap">
       <ConfirmModal />
-      <p className="text-xs font-bold text-gray-400 uppercase flex items-center gap-1.5">
-        <Hash className="w-3.5 h-3.5" /> Numeração de {label}
-      </p>
-      <p className="text-sm text-gray-300">
-        Em uso: <span className="font-black text-white">{proximo != null ? `#${proximo}` : '…'}</span>
-        <span className="text-gray-500 text-xs"> (próxima a sair{proximo != null && proximo > 1 ? `; última: #${proximo - 1}` : ''})</span>
-      </p>
-      <div className="flex gap-2 items-center ml-auto">
-        <span className="text-xs text-gray-500">Mudar para</span>
-        <QtdInput value={valor} onChange={setValor} className={IN_N + ' !w-24'} placeholder={proximo != null ? String(proximo) : 'Ex: 1'} />
-        <button onClick={aplicar} disabled={aplicando || !valor}
-          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-4 py-1.5 rounded-lg font-bold text-sm transition-all flex items-center gap-1.5 flex-shrink-0">
-          {aplicando ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Aplicar'}
-        </button>
-      </div>
+      <span className="text-xs font-bold text-gray-400 uppercase flex items-center gap-1"><Hash className="w-3.5 h-3.5" /> Nº de {label}</span>
+      <span className="text-sm text-gray-300" title="Número da próxima a ser criada">em uso: <span className="font-black text-white">{proximo != null ? `#${proximo}` : '…'}</span></span>
+      <span className="text-xs text-gray-500">mudar para</span>
+      <QtdInput value={valor} onChange={setValor} className={IN_N + ' !w-20 !py-1'} placeholder={proximo != null ? String(proximo) : '1'} />
+      <button onClick={aplicar} disabled={aplicando || !valor}
+        className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-3 py-1 rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 flex-shrink-0">
+        {aplicando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Aplicar'}
+      </button>
+      {children}
     </div>
   );
 }
@@ -192,30 +186,26 @@ export function Impressao() {
 
       {subAba === 'venda' && (
         <>
-          <NumeracaoCard tabela="vendas" label="Vendas" />
           <EditorLayoutImpressao tipo="venda"
             value={form.layout_impressao_venda ?? DEFAULT_LAYOUT_VENDA}
-            onChange={v => set('layout_impressao_venda', v)} empresa={form} />
+            onChange={v => set('layout_impressao_venda', v)} empresa={form}
+            topo={<NumeracaoCard tabela="vendas" label="Vendas" />} />
         </>
       )}
       {subAba === 'orcamento' && (
         <>
-          <NumeracaoCard tabela="orcamentos" label="Orçamentos" />
           <EditorLayoutImpressao tipo="orcamento"
             value={form.layout_impressao_orcamento ?? DEFAULT_LAYOUT_ORCAMENTO}
-            onChange={v => set('layout_impressao_orcamento', v)} empresa={form} />
-          <div className="flex flex-wrap gap-3">
-            <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 w-full max-w-[300px]">
-              <Lbl>Validade da proposta (dias)</Lbl>
-              <QtdInput
-                value={String((form.orc_validade_dias as number | null | undefined) ?? '')}
-                onChange={v => set('orc_validade_dias', v ? Math.round(parseFloat(v)) : null)}
-                className={IN_N} placeholder="7" />
-              <p className="text-[11px] text-gray-500 mt-1.5">
-                Aparece no orçamento impresso quando "Validade da proposta" estiver marcada abaixo.
-              </p>
-            </div>
-          </div>
+            onChange={v => set('layout_impressao_orcamento', v)} empresa={form}
+            topo={
+              <NumeracaoCard tabela="orcamentos" label="Orçamentos">
+                <span className="text-xs text-gray-500 sm:ml-2" title='Aparece no orçamento impresso quando "Validade da proposta" estiver marcada'>validade (dias)</span>
+                <QtdInput
+                  value={String((form.orc_validade_dias as number | null | undefined) ?? '')}
+                  onChange={v => set('orc_validade_dias', v ? Math.round(parseFloat(v)) : null)}
+                  className={IN_N + ' !w-16 !py-1'} placeholder="7" />
+              </NumeracaoCard>
+            } />
         </>
       )}
 
