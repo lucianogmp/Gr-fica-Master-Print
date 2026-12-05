@@ -56,7 +56,7 @@ function aplicarAjuste(l: LinhaFechamento, a?: Ajuste): LinhaFechamento {
 }
 
 /** Campo numérico pequeno: aceita vírgula, grava ao sair do campo. */
-function NumCell({ valor, onSalvar, largura = 'w-14', casas = 4 }: { valor: number | null | undefined; onSalvar: (n: number | null) => void; largura?: string; casas?: number }) {
+function NumCell({ valor, onSalvar, largura = 'w-20', casas = 4 }: { valor: number | null | undefined; onSalvar: (n: number | null) => void; largura?: string; casas?: number }) {
   const fmt = (v: number | null | undefined) => (v == null ? '' : String(Number(Number(v).toFixed(casas))).replace('.', ','));
   const [txt, setTxt] = useState(fmt(valor));
   useEffect(() => { setTxt(fmt(valor)); }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -70,7 +70,7 @@ function NumCell({ valor, onSalvar, largura = 'w-14', casas = 4 }: { valor: numb
         if (n !== valor) onSalvar(n);
       }}
       onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-      className={IN + ' text-right ' + largura} />
+      className={IN.replace('px-2', 'px-1.5') + ' text-right ' + largura} />
   );
 }
 
@@ -265,16 +265,16 @@ export function FechamentoFornecedor() {
                   <tr key={l.id} className={`border-b border-gray-800 last:border-0 ${sel.has(l.id) ? 'bg-blue-900/20' : 'hover:bg-gray-800/30'}`}>
                     <td className="px-3 py-1.5"><input type="checkbox" checked={sel.has(l.id)} onChange={() => alternar(l.id)} /></td>
                     <td className="px-2 py-1.5 text-gray-300 whitespace-nowrap">{fmtData(l.data)}</td>
-                    <td className="px-2 py-1.5 text-white">{l.tipo}</td>
-                    <td className="px-2 py-1.5 text-gray-300">{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
+                    <td className="px-2 py-1.5 text-white max-w-[7rem] truncate" title={l.tipo}>{l.tipo}</td>
+                    <td className="px-2 py-1.5 text-gray-300 max-w-[9rem] truncate" title={l.cliente}>{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
                     <td className="px-2 py-1.5">
-                      <input defaultValue={l.nome_arquivo} key={l.nome_arquivo} placeholder="—" className={IN + ' w-40'}
+                      <input defaultValue={l.nome_arquivo} key={l.nome_arquivo} placeholder="—" className={IN + ' w-64'}
                         onBlur={e => { if (e.target.value !== l.nome_arquivo) ajustar(l.id, { nome: e.target.value }); }} />
                     </td>
-                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.quantidade} largura="w-14" onSalvar={n => ajustar(l.id, { quantidade: n ?? 0 })} /></td>
+                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.quantidade} largura="w-20" onSalvar={n => ajustar(l.id, { quantidade: n ?? 0 })} /></td>
                     <td className="px-2 py-1.5 text-right"><NumCell valor={l.largura} onSalvar={n => ajustar(l.id, { largura: n })} /></td>
                     <td className="px-2 py-1.5 text-right"><NumCell valor={l.altura} onSalvar={n => ajustar(l.id, { altura: n })} /></td>
-                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.preco_m2 ?? l.custo_unit} largura="w-16" casas={2} onSalvar={n => ajustar(l.id, { vm: n ?? 0 })} /></td>
+                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.preco_m2 ?? l.custo_unit} largura="w-24" casas={2} onSalvar={n => ajustar(l.id, { vm: n ?? 0 })} /></td>
                     <td className="px-2 py-1.5 text-right font-semibold text-white whitespace-nowrap">{fmtBRL(l.total)}{ajustes[l.id] && <button title="Voltar ao valor original da venda" onClick={() => limparAjuste(l.id)} className="ml-1 text-[10px] text-yellow-500 hover:text-yellow-300">↺</button>}</td>
                   </tr>
                 ))}
