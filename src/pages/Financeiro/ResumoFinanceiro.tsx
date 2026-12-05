@@ -10,6 +10,7 @@ import { totaisDoMes, foraDoResultado } from '../../lib/financeiroMes';
 import { STATUS_VENDA } from '../../types/venda';
 import { KpiCard } from '../../components/ui/KpiCard';
 import { MonthInput } from '../../components/ui/MonthInput';
+import { MetricasSemanais } from '../../components/financeiro/MetricasSemanais';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
 } from 'recharts';
@@ -286,6 +287,8 @@ export function ResumoFinanceiro() {
           <li><b className="text-gray-300">Vendas do mês:</b> valor das vendas feitas no mês (não canceladas), mesmo que ainda não pagas.</li>
         </ul>
       </details>
+
+      <MetricasSemanais vendas={vendas as any} mes={mes} />
     </div>
   );
 }
