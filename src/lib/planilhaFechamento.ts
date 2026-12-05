@@ -56,9 +56,9 @@ export async function gerarPlanilhaFechamento(nomeArquivo: string, linhas: Linha
       // cálculo sempre visível na célula: QUANT × LARG × ALT × V. METRO (LARG./ALT. vazias contam como 1)
       total: { formula: `D${r}*IF(E${r}="",1,E${r})*IF(F${r}="",1,F${r})*G${r}`, result: l.total },
     });
-    row.eachCell({ includeEmpty: true }, (c, col) => {
+    row.eachCell({ includeEmpty: true }, c => {
       c.border = { top: BORDA, bottom: BORDA, left: BORDA, right: BORDA };
-      c.alignment = { horizontal: col === 3 ? 'left' : 'center', vertical: 'middle' };
+      c.alignment = { horizontal: 'center', vertical: 'middle' };
       if (i % 2 === 1) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AZUL_CLARO } };
     });
     row.getCell(1).numFmt = 'dd/mmm';
@@ -71,10 +71,10 @@ export async function gerarPlanilhaFechamento(nomeArquivo: string, linhas: Linha
   // Linha de total (soma o que estiver na coluna, inclusive após edições)
   const ultima = ordenadas.length + 1;
   const tot = ws.addRow({ nome: 'TOTAL', total: { formula: `SUM(H2:H${ultima})`, result: ordenadas.reduce((s, l) => s + l.total, 0) } });
-  tot.eachCell({ includeEmpty: true }, (c, col) => {
+  tot.eachCell({ includeEmpty: true }, c => {
     c.font = { bold: true };
     c.border = { top: { style: 'medium', color: { argb: AZUL } }, bottom: BORDA, left: BORDA, right: BORDA };
-    c.alignment = { horizontal: col === 3 ? 'right' : 'center', vertical: 'middle' };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
   });
   tot.getCell(8).numFmt = MOEDA;
 

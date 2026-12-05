@@ -265,10 +265,10 @@ export function FechamentoFornecedor() {
                   <tr key={l.id} className={`border-b border-gray-800 last:border-0 ${sel.has(l.id) ? 'bg-blue-900/20' : 'hover:bg-gray-800/30'}`}>
                     <td className="px-2 py-1.5"><input type="checkbox" checked={sel.has(l.id)} onChange={() => alternar(l.id)} /></td>
                     <td className="px-1.5 py-1.5 text-center text-gray-300 whitespace-nowrap">{fmtData(l.data)}</td>
-                    <td className="px-2 py-1.5 text-center text-white max-w-[7rem] truncate" title={l.tipo}>{l.tipo}</td>
-                    <td className="px-2 py-1.5 text-center text-gray-300 max-w-[9rem] truncate" title={l.cliente}>{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
+                    <td className="px-2 py-1.5 text-center text-white whitespace-nowrap" title={l.tipo}>{l.tipo}</td>
+                    <td className="px-2 py-1.5 text-center text-gray-300 whitespace-nowrap" title={l.cliente}>{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
                     <td className="px-2 py-1.5">
-                      <input defaultValue={l.nome_arquivo} key={l.nome_arquivo} placeholder="—" className={IN + ' w-full min-w-[16rem] text-center'}
+                      <input defaultValue={l.nome_arquivo} key={l.nome_arquivo} placeholder="—" className={IN + ' w-full min-w-[9rem] text-center'}
                         onBlur={e => { if (e.target.value !== l.nome_arquivo) ajustar(l.id, { nome: e.target.value }); }} />
                     </td>
                     <td className="px-1 py-1.5 text-center"><NumCell valor={l.quantidade} largura="w-20" onSalvar={n => ajustar(l.id, { quantidade: n ?? 0 })} /></td>
