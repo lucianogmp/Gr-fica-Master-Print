@@ -106,21 +106,8 @@ export function calcTotalComTaxa(totalBase: number, taxaPct: number): number {
   return totalBase * (1 + taxaPct / 100);
 }
 
-/**
- * Soma N dias ÚTEIS (pula sábado e domingo) a partir de uma data.
- * Ex: sexta-feira + 1 dia útil = segunda-feira, não sábado.
- * `dataBase` no formato 'YYYY-MM-DD'; retorna no mesmo formato.
- */
-export function somarDiasUteis(dataBase: string, diasUteis: number): string {
-  const d = new Date(dataBase + 'T00:00:00');
-  let restantes = Math.max(0, Math.floor(diasUteis));
-  while (restantes > 0) {
-    d.setDate(d.getDate() + 1);
-    const diaSemana = d.getDay(); // 0 = domingo, 6 = sábado
-    if (diaSemana !== 0 && diaSemana !== 6) restantes--;
-  }
-  return d.toISOString().slice(0, 10);
-}
+/** Soma N dias ÚTEIS (pula sábado, domingo e feriados nacionais). Regra em src/lib/diasUteis.ts. */
+export { somarDiasUteis } from '../lib/diasUteis';
 
 /**
  * Data real de liquidação de um pagamento — pega a data em que o pagamento
@@ -128,12 +115,13 @@ export function somarDiasUteis(dataBase: string, diasUteis: number): string {
  * (0 pra dinheiro/PIX, que caem na hora; N pra cartão/boleto, que demoram
  * pra compensar).
  */
+import { somarDiasUteis as _somarDiasUteis } from '../lib/diasUteis';
 export function calcularDataLiquidacao(
   dataPagamento: string,
   forma: FormasPagamentoConfig | undefined,
 ): string {
   const dias = forma?.dias_uteis_liquidacao ?? 0;
-  return dias > 0 ? somarDiasUteis(dataPagamento, dias) : dataPagamento;
+  return dias > 0 ? _somarDiasUteis(dataPagamento, dias) : dataPagamento;
 }
 
 /**

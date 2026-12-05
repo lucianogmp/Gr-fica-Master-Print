@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { PagamentoVenda } from '../types/venda';
 import toast from 'react-hot-toast';
+import { parseFormas, calcularDataLiquidacao } from '../types/configuracoes';
 
 const origemPagamento = (pagamentoId: string) => `pagamento_venda:${pagamentoId}`;
 
@@ -192,11 +193,27 @@ export function usePagamentosVenda(vendaId: string | null) {
         .single();
       if (error) throw error;
 
+      // 2b. Data em que o dinheiro realmente CAI: dinheiro/Pix na hora; cartão e afins só no próximo
+      // dia útil (pula sábado, domingo e feriado), conforme os "dias úteis" da forma de pagamento nas
+      // Configurações. O pagamento em si fica com a data em que o cliente pagou; só o saldo da conta espera.
+      let dataCompensacao: string = pag.data_pagamento;
+      try {
+        const { data: cfg } = await supabase.from('configuracoes').select('formas_pagamento').limit(1).maybeSingle();
+        const forma = parseFormas(cfg?.formas_pagamento).find(f => f.nome === pag.forma_pagamento);
+        dataCompensacao = calcularDataLiquidacao(pag.data_pagamento, forma);
+      } catch { /* sem acesso à config (ex.: vendedor): usa os padrões */
+        const forma = parseFormas(null).find(f => f.nome === pag.forma_pagamento);
+        dataCompensacao = calcularDataLiquidacao(pag.data_pagamento, forma);
+      }
+      const compensaDepois = dataCompensacao !== pag.data_pagamento;
+      const [cy, cm, cd] = dataCompensacao.split('-');
+
       const origem    = origemPagamento((data as PagamentoVenda).id);
       const descricao = `Pagamento ref. Venda #${venda?.numero || 'S/N'}`;
       const obsPartes = [
         pag.observacoes,
         taxaPct > 0 ? `taxa maquininha ${taxaPct}%` : null,
+        compensaDepois ? `compensa em ${cd}/${cm}/${cy}` : null,
       ].filter(Boolean).join(' · ');
 
       // 2. A taxa da maquininha NÃO mexe mais nos itens da venda. Antes cada
@@ -211,7 +228,7 @@ export function usePagamentosVenda(vendaId: string | null) {
       const { error: eCaixa } = await supabase.from('caixa_movimentos').insert({
         tipo:         'entrada',
         valor:        valorLiq,
-        data:         pag.data_pagamento,
+        data:         dataCompensacao,
         cliente_nome: venda?.cliente_nome || null,
         descricao,
         venda_id:     pag.venda_id,

@@ -114,13 +114,18 @@ export function useSaldoContas() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('caixa_movimentos')
-        .select('conta_id, tipo, valor');
+        .select('conta_id, tipo, valor, data');
       if (error) throw error;
       return data ?? [];
     },
   });
 
-  const movimentos = query.data ?? [];
+  // Movimento com data no futuro (cartão que só compensa no próximo dia útil) ainda NÃO está na conta:
+  // fica em "a compensar" e entra no saldo só no dia em que cai.
+  const hojeLocal = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  const todos = query.data ?? [];
+  const movimentos = todos.filter(m => !m.data || m.data <= hojeLocal);
+  const futuros = todos.filter(m => m.data && m.data > hojeLocal);
 
   // Movimentos antigos sem conta vinculada sempre contaram como dinheiro físico (Fluxo de Caixa e
   // Dashboard). Aqui entram no saldo da (primeira) conta tipo Caixa, pra todas as telas baterem.
@@ -133,7 +138,11 @@ export function useSaldoContas() {
       const entradas  = movsConta.filter(m => m.tipo === 'entrada').reduce((s, m) => s + Number(m.valor), 0);
       const saidas    = movsConta.filter(m => m.tipo === 'saida').reduce((s, m) => s + Number(m.valor), 0);
       const saldo     = Number(c.saldo_inicial) + entradas - saidas;
-      return { ...c, entradas, saidas, saldo };
+      const aCompensar = futuros
+        .filter(m => m.conta_id === c.id || (!m.conta_id && c.id === contaCaixaPadraoId))
+        .reduce((s, m) => s + (m.tipo === 'entrada' ? 1 : -1) * Number(m.valor), 0);
+      const proximaData = futuros.filter(m => m.conta_id === c.id).map(m => m.data as string).sort()[0] ?? null;
+      return { ...c, entradas, saidas, saldo, aCompensar, proximaData };
     });
 
   const totalGeral = saldos.reduce((s, c) => s + c.saldo, 0);

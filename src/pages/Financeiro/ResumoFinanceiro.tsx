@@ -131,6 +131,11 @@ export function ResumoFinanceiro() {
                   <span className="text-[11px] font-bold text-gray-300 truncate">{c.nome}</span>
                 </div>
                 <p className={`text-lg font-black leading-tight ${c.saldo >= 0 ? 'text-white' : 'text-red-400'}`}>{fmtBRL(c.saldo)}</p>
+                {Math.abs(c.aCompensar) >= 0.01 && (
+                  <p className="text-[10px] text-yellow-500 leading-tight" title="Pagamentos no cartão que ainda não compensaram: entram no saldo no próximo dia útil (não conta sábado, domingo nem feriado).">
+                    + {fmtBRL(c.aCompensar)} a compensar{c.proximaData ? ` em ${c.proximaData.slice(8, 10)}/${c.proximaData.slice(5, 7)}` : ''}
+                  </p>
+                )}
               </div>
             );
           })}
