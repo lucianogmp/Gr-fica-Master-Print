@@ -246,9 +246,9 @@ export function FechamentoFornecedor() {
           <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-x-auto">
             <table className="w-full text-xs table-fixed">
               <colgroup>
-                <col style={{ width: '2rem' }} /><col style={{ width: '5.5rem' }} /><col style={{ width: '11rem' }} /><col style={{ width: '11rem' }} />
+                <col style={{ width: '2rem' }} /><col style={{ width: '5rem' }} /><col style={{ width: '11rem' }} /><col style={{ width: '11rem' }} />
                 <col />
-                <col style={{ width: '4.75rem' }} /><col style={{ width: '4.75rem' }} /><col style={{ width: '4.75rem' }} /><col style={{ width: '5.5rem' }} /><col style={{ width: '6.5rem' }} />
+                <col style={{ width: '5rem' }} /><col style={{ width: '5rem' }} /><col style={{ width: '5rem' }} /><col style={{ width: '6rem' }} /><col style={{ width: '6.5rem' }} />
               </colgroup>
               <thead>
                 <tr className="text-gray-400 border-b border-gray-700 text-center">
@@ -270,8 +270,8 @@ export function FechamentoFornecedor() {
                   <tr key={l.id} className={`border-b border-gray-800 last:border-0 ${sel.has(l.id) ? 'bg-blue-900/20' : 'hover:bg-gray-800/30'}`}>
                     <td className="px-2 py-1.5"><input type="checkbox" checked={sel.has(l.id)} onChange={() => alternar(l.id)} /></td>
                     <td className="px-1.5 py-1.5 text-center text-gray-300 whitespace-nowrap">{fmtData(l.data)}</td>
-                    <td className="px-2 py-1.5 text-center text-white leading-tight break-words" title={l.tipo}>{l.tipo}</td>
-                    <td className="px-2 py-1.5 text-center text-gray-300 leading-tight break-words" title={l.cliente}>{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
+                    <td className="px-2 py-1.5 text-center text-white whitespace-nowrap truncate" title={l.tipo}>{l.tipo}</td>
+                    <td className="px-2 py-1.5 text-center text-gray-300 whitespace-nowrap truncate" title={l.cliente}>{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
                     <td className="px-2 py-1.5">
                       <input defaultValue={l.nome_arquivo} key={l.nome_arquivo} placeholder="—" className={IN + ' w-full text-center'}
                         onBlur={e => { if (e.target.value !== l.nome_arquivo) ajustar(l.id, { nome: e.target.value }); }} />
