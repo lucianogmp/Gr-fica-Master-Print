@@ -1418,29 +1418,8 @@ export function Orcamentos() {
 
             {showEditor && (() => {
               const editandoItem = editandoIdx !== null ? itens[editandoIdx] : null;
-              const tipoEditor = editandoItem ? (editandoItem.tipo_calculo === 'placa' ? 'placa' : 'padrao') : tipoItemNovo;
+              const tipoEditor = editandoItem ? (editandoItem.tipo_calculo === 'placa' ? 'placa' : 'padrao') : (tipoItemNovo ?? 'padrao');
               const cancelar = () => { setShowEditor(false); setEditandoIdx(null); setTipoItemNovo(null); };
-
-              if (tipoEditor === null) {
-                return (
-                  <div className="mt-3 bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5">
-                    <h3 className="text-xs font-bold text-gray-400 uppercase mb-4">Que tipo de item?</h3>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button onClick={() => setTipoItemNovo('padrao')}
-                        className="text-left p-4 rounded-xl border border-gray-700 bg-[#111827] hover:border-blue-500 transition-colors">
-                        <div className="text-sm font-bold text-white">Item padrão</div>
-                        <div className="text-xs text-gray-500 mt-1">m² / catálogo / folha / livre</div>
-                      </button>
-                      <button onClick={() => setTipoItemNovo('placa')}
-                        className="text-left p-4 rounded-xl border border-gray-700 bg-[#111827] hover:border-blue-500 transition-colors">
-                        <div className="text-sm font-bold text-white">Placa</div>
-                        <div className="text-xs text-gray-500 mt-1">Com ou sem armação, serralheria e instalação</div>
-                      </button>
-                    </div>
-                    <button onClick={cancelar} className="text-xs text-gray-500 hover:text-white mt-4">Cancelar</button>
-                  </div>
-                );
-              }
 
               if (tipoEditor === 'placa') {
                 return (

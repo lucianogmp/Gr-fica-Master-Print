@@ -503,7 +503,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
   // ── render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-3 md:p-5 space-y-3 md:space-y-4">
+    <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-3 md:p-4 space-y-2 md:space-y-3">
 
       {/* Cabeçalho */}
       <div className="flex items-center justify-between">
@@ -527,13 +527,13 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
             key={t.key}
             onClick={() => handleTabChange(t.key)}
             className={[
-              'py-2 md:py-2.5 min-w-0 rounded-xl text-[10px] font-bold border transition-all flex flex-col items-center gap-1',
+              'py-1.5 px-2 min-w-0 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-1.5',
               tab === t.key
                 ? 'bg-blue-600 border-blue-500 text-white'
                 : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white hover:border-gray-500',
             ].join(' ')}
           >
-            <t.icon className="w-4 h-4" />
+            <t.icon className="w-3.5 h-3.5 flex-shrink-0" />
             <span className="flex items-center gap-1">
               {t.label}
               <span onClick={e => e.stopPropagation()}>
