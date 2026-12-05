@@ -16,6 +16,8 @@ export interface LinhaFechamento {
   quantidade: number;
   tamanho: string;
   area_total: number | null;
+  largura: number | null;    // m, de uma unidade
+  altura: number | null;
   preco_m2: number | null;   // custo por m² (produtos por m²)
   custo_unit: number;        // custo do produto
   por_m2: boolean;
@@ -69,7 +71,7 @@ export function usePendentesFornecedor() {
           data: (r.vendas?.data_venda ?? r.created_at ?? '').slice(0, 10),
           tipo: r.produtos?.nome ?? r.descricao, cliente: r.vendas?.cliente_nome ?? '',
           numero: r.vendas?.numero ?? null, nome_arquivo: r.nome_arquivo ?? '',
-          quantidade: qtd, tamanho: tam.texto, area_total: tam.areaTotal,
+          quantidade: qtd, tamanho: tam.texto, area_total: tam.areaTotal, largura: tam.largura ?? null, altura: tam.altura ?? null,
           preco_m2: por_m2 ? custo : (tam.areaTotal ? custo * qtd / tam.areaTotal : null),
           custo_unit: custo, por_m2, total: Math.round(total * 100) / 100,
         } as LinhaFechamento;

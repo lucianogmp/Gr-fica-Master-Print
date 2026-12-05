@@ -14,6 +14,7 @@ import { OrdenarMenu, aplicarOrdenacao, Ordenacao } from '../../components/ui/Or
 import { CabecalhoFiltro } from '../../components/ui/CabecalhoFiltro';
 import { usePersistente } from '../../hooks/usePersistente';
 import { correspondeABuscaEmCampos } from '../../lib/buscaFlexivel';
+import { gerarPlanilhaFechamento } from '../../lib/planilhaFechamento';
 
 const fmtBRL = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d: string) => (d ? d.split('-').reverse().join('/') : '');
@@ -31,18 +32,7 @@ const grupoDe = (nome: string) => {
 
 const IN = 'bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs focus:outline-none focus:border-blue-500';
 
-async function exportar(nome: string, linhas: LinhaFechamento[]) {
-  const XLSX = await import('xlsx');
-  const dados = linhas.map(l => ({
-    Data: fmtData(l.data), Tipo: l.tipo, Nome: l.nome_arquivo || l.cliente, Quantidade: l.quantidade,
-    Tamanho: l.tamanho, 'Preço por m²': l.preco_m2 != null ? Number(l.preco_m2.toFixed(2)) : '', Total: l.total,
-  }));
-  dados.push({ Data: '', Tipo: '', Nome: 'TOTAL', Quantidade: '' as any, Tamanho: '', 'Preço por m²': '', Total: Number(linhas.reduce((s, l) => s + l.total, 0).toFixed(2)) });
-  const ws = XLSX.utils.json_to_sheet(dados);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Fechamento');
-  XLSX.writeFile(wb, `fechamento-${nome.replace(/\W+/g, '-').toLowerCase()}.xlsx`);
-}
+const exportar = gerarPlanilhaFechamento;
 
 export function FechamentoFornecedor() {
   const { data: pendentes = [], isLoading } = usePendentesFornecedor();
