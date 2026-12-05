@@ -28,9 +28,9 @@ export async function gerarPlanilhaFechamento(nomeArquivo: string, linhas: Linha
     { header: 'DATA', key: 'data', width: 9 },
     { header: 'MATERIAL', key: 'material', width: 13 },
     { header: 'NOME', key: 'nome', width: 34 },
-    { header: 'QUANT', key: 'qtd', width: 8 },
-    { header: 'LARG.', key: 'larg', width: 8 },
-    { header: 'ALT.', key: 'alt', width: 8 },
+    { header: 'QUANT', key: 'qtd', width: 7 },
+    { header: 'LARG.', key: 'larg', width: 7 },
+    { header: 'ALT.', key: 'alt', width: 7 },
     { header: 'V. METRO', key: 'vm', width: 12 },
     { header: 'VALOR TOTAL', key: 'total', width: 14 },
   ];
@@ -47,16 +47,14 @@ export async function gerarPlanilhaFechamento(nomeArquivo: string, linhas: Linha
   const ordenadas = [...linhas].sort((a, b) => a.data.localeCompare(b.data));
   ordenadas.forEach((l, i) => {
     const r = i + 2;
-    const temMedidas = !!(l.largura && l.altura);
     const data = l.data ? new Date(l.data + 'T12:00:00') : null;
+    const vm = l.preco_m2 ?? l.custo_unit;
     const row = ws.addRow({
       data, material: materialDe(l.tipo), nome: (l.nome_arquivo || l.cliente || '').toUpperCase(),
-      qtd: l.quantidade,
-      larg: temMedidas ? l.largura : null, alt: temMedidas ? l.altura : null,
-      vm: l.preco_m2 != null ? Number(l.preco_m2.toFixed(2)) : null,
-      total: temMedidas && l.preco_m2 != null
-        ? { formula: `D${r}*E${r}*F${r}*G${r}`, result: l.total }
-        : l.total,
+      qtd: l.quantidade, larg: l.largura || null, alt: l.altura || null,
+      vm: Number(vm),
+      // cálculo sempre visível na célula: QUANT × LARG × ALT × V. METRO (LARG./ALT. vazias contam como 1)
+      total: { formula: `D${r}*IF(E${r}="",1,E${r})*IF(F${r}="",1,F${r})*G${r}`, result: l.total },
     });
     row.eachCell({ includeEmpty: true }, (c, col) => {
       c.border = { top: BORDA, bottom: BORDA, left: BORDA, right: BORDA };

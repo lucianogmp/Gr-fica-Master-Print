@@ -1,11 +1,12 @@
 // src/pages/Financeiro/FechamentoFornecedor.tsx
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Truck, FileSpreadsheet, Check, Undo2, Wallet } from 'lucide-react';
 import { useFornecedores } from '../../hooks/useFornecedores';
 import { useContasBancarias } from '../../hooks/useContasBancarias';
 import { usePendentesFornecedor, useFechamentos, useFechamentoAcoes, LinhaFechamento, Fechamento } from '../../hooks/useFechamentoFornecedor';
 import { DarkSelect } from '../../components/ui/DarkSelect';
 import { DateInput } from '../../components/ui/DateInput';
+import { MoneyInput } from '../../components/ui/MoneyInput';
 import { Modal } from '../../components/ui/Modal';
 import { KpiCard } from '../../components/ui/KpiCard';
 import { useConfirm } from '../../components/ui/ConfirmModal';
@@ -32,14 +33,60 @@ const grupoDe = (nome: string) => {
 
 const IN = 'bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1 text-white text-base md:text-xs focus:outline-none focus:border-blue-500';
 
+
+/** Ajustes manuais da planilha de fechamento (nome, qtd, medidas, R$/m²). Ficam só neste navegador e NUNCA alteram a venda. */
+interface Ajuste { nome?: string; quantidade?: number; largura?: number | null; altura?: number | null; vm?: number }
+const CHAVE_AJUSTES = 'fechamento-fornecedor-ajustes';
+function lerAjustes(): Record<string, Ajuste> {
+  try { return JSON.parse(localStorage.getItem(CHAVE_AJUSTES) ?? '{}') || {}; } catch { return {}; }
+}
+function aplicarAjuste(l: LinhaFechamento, a?: Ajuste): LinhaFechamento {
+  if (!a) return l;
+  const quantidade = a.quantidade ?? l.quantidade;
+  const largura = a.largura !== undefined ? a.largura : l.largura;
+  const altura = a.altura !== undefined ? a.altura : l.altura;
+  const vm = a.vm ?? (l.preco_m2 ?? l.custo_unit);
+  const mudouConta = a.quantidade !== undefined || a.largura !== undefined || a.altura !== undefined || a.vm !== undefined;
+  const total = mudouConta ? Math.round(quantidade * (largura || 1) * (altura || 1) * vm * 100) / 100 : l.total;
+  return {
+    ...l, nome_arquivo: a.nome ?? l.nome_arquivo, quantidade, largura, altura, total,
+    preco_m2: mudouConta ? vm : l.preco_m2,
+    tamanho: largura && altura ? `${fmtNum(largura)} × ${fmtNum(altura)}` : l.tamanho,
+  };
+}
+
+/** Campo numérico pequeno: aceita vírgula, grava ao sair do campo. */
+function NumCell({ valor, onSalvar, largura = 'w-14', casas = 4 }: { valor: number | null | undefined; onSalvar: (n: number | null) => void; largura?: string; casas?: number }) {
+  const fmt = (v: number | null | undefined) => (v == null ? '' : String(Number(Number(v).toFixed(casas))).replace('.', ','));
+  const [txt, setTxt] = useState(fmt(valor));
+  useEffect(() => { setTxt(fmt(valor)); }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <input value={txt} inputMode="decimal" onChange={e => setTxt(e.target.value)}
+      onBlur={() => {
+        const t = txt.trim();
+        if (t === '') { onSalvar(null); return; }
+        const n = parseFloat(t.replace(/\./g, '').replace(',', '.'));
+        if (isNaN(n)) { setTxt(fmt(valor)); return; }
+        if (n !== valor) onSalvar(n);
+      }}
+      onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+      className={IN + ' text-right ' + largura} />
+  );
+}
+
 const exportar = gerarPlanilhaFechamento;
 
 export function FechamentoFornecedor() {
-  const { data: pendentes = [], isLoading } = usePendentesFornecedor();
+  const { data: pendentesBrutos = [], isLoading } = usePendentesFornecedor();
+  const [ajustes, setAjustes] = useState<Record<string, Ajuste>>(lerAjustes);
+  useEffect(() => { try { localStorage.setItem(CHAVE_AJUSTES, JSON.stringify(ajustes)); } catch { /* sem storage */ } }, [ajustes]);
+  const pendentes = useMemo(() => pendentesBrutos.map(l => aplicarAjuste(l, ajustes[l.id])), [pendentesBrutos, ajustes]);
+  function ajustar(id: string, parte: Ajuste) { setAjustes(p => ({ ...p, [id]: { ...p[id], ...parte } })); }
+  function limparAjuste(id: string) { setAjustes(p => { const n = { ...p }; delete n[id]; return n; }); }
   const { data: fechamentos = [] } = useFechamentos();
   const { data: fornecedores = [] } = useFornecedores();
   const { data: contas = [] } = useContasBancarias();
-  const { salvarNomeArquivo, criar, pagar, desfazer } = useFechamentoAcoes();
+  const { criar, pagar, desfazer } = useFechamentoAcoes();
   const { confirmar, ConfirmModal } = useConfirm();
 
   const [aba, setAba] = useState<'pendentes' | 'fechamentos'>('pendentes');
@@ -54,6 +101,8 @@ export function FechamentoFornecedor() {
   const [pagando, setPagando] = useState<Fechamento | null>(null);
   const [contaId, setContaId] = useState('');
   const [dataPgto, setDataPgto] = useState(hoje());
+  const [descPgto, setDescPgto] = useState('');
+  const [valorPgto, setValorPgto] = useState(0);
 
   const produtos = useMemo(() => {
     const m = new Map<string, string>();
@@ -96,7 +145,7 @@ export function FechamentoFornecedor() {
       .filter(l => passaFaixa(f.total, l.total))
       .filter(l => passaFaixa(f.qtd, l.quantidade))
       .filter(l => passaSimNao(f.arquivo, !!l.nome_arquivo))
-      .filter(l => passaSimNao(f.semTamanho, l.area_total == null))
+      .filter(l => passaSimNao(f.semTamanho, l.area_total == null && !l.largura))
       .filter(l => passaSimNao(f.porM2, l.por_m2));
     if (!ordenacao) return [...filtradas].sort((a, b) => b.data.localeCompare(a.data));
     return aplicarOrdenacao(filtradas, ordenacao, {
@@ -119,12 +168,13 @@ export function FechamentoFornecedor() {
     const f = fornecedores.find(x => x.id === fornId);
     if (!f || marcadas.length === 0) return;
     await criar.mutateAsync({ fornecedor_id: f.id, fornecedor_nome: f.nome, linhas: marcadas });
+    marcadas.forEach(m => limparAjuste(m.id));
     setSel(new Set()); setModalForn(false); setFornId(''); setAba('fechamentos');
   }
 
   async function confirmarPagamento() {
     if (!pagando || !contaId) return;
-    await pagar.mutateAsync({ f: pagando, conta_id: contaId, data_pagamento: dataPgto });
+    await pagar.mutateAsync({ f: pagando, conta_id: contaId, data_pagamento: dataPgto, descricao: descPgto, valor: valorPgto });
     setPagando(null);
   }
 
@@ -200,14 +250,14 @@ export function FechamentoFornecedor() {
                   <th className="px-3 py-2 w-8"><input type="checkbox" checked={todasMarcadas} onChange={alternarTodas} /></th>
                   <th className="px-2 py-2">Data</th><th className="px-2 py-2"><CabecalhoFiltro label="Tipo" valor={filtroProduto} onChange={setFiltroProduto} opcoes={produtos} /></th>
                   <th className="px-2 py-2">Cliente</th><th className="px-2 py-2">Nome do arquivo</th>
-                  <th className="px-2 py-2 text-right">Qtd</th><th className="px-2 py-2">Tamanho</th>
+                  <th className="px-2 py-2 text-right">Qtd</th><th className="px-2 py-2 text-right">Larg.</th><th className="px-2 py-2 text-right">Alt.</th>
                   <th className="px-2 py-2 text-right">R$/m²</th><th className="px-2 py-2 text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
-                {isLoading && <tr><td colSpan={9} className="px-3 py-6 text-center text-gray-500">Carregando…</td></tr>}
+                {isLoading && <tr><td colSpan={10} className="px-3 py-6 text-center text-gray-500">Carregando…</td></tr>}
                 {!isLoading && linhas.length === 0 && (
-                  <tr><td colSpan={9} className="px-3 py-8 text-center text-gray-500">
+                  <tr><td colSpan={10} className="px-3 py-8 text-center text-gray-500">
                     Nenhum item pendente{busca || filtroTipo || filtroProduto || Object.keys(filtrosAv).length ? ' com esses filtros' : ''}. Só aparecem produtos marcados como terceirizados.
                   </td></tr>
                 )}
@@ -218,13 +268,14 @@ export function FechamentoFornecedor() {
                     <td className="px-2 py-1.5 text-white">{l.tipo}</td>
                     <td className="px-2 py-1.5 text-gray-300">{l.cliente}{l.numero ? <span className="text-gray-600"> #{l.numero}</span> : null}</td>
                     <td className="px-2 py-1.5">
-                      <input defaultValue={l.nome_arquivo} placeholder="—" className={IN + ' w-40'}
-                        onBlur={e => { if (e.target.value !== l.nome_arquivo) salvarNomeArquivo.mutate({ id: l.id, nome: e.target.value }); }} />
+                      <input defaultValue={l.nome_arquivo} key={l.nome_arquivo} placeholder="—" className={IN + ' w-40'}
+                        onBlur={e => { if (e.target.value !== l.nome_arquivo) ajustar(l.id, { nome: e.target.value }); }} />
                     </td>
-                    <td className="px-2 py-1.5 text-right text-gray-300">{fmtNum(l.quantidade)}</td>
-                    <td className="px-2 py-1.5 text-gray-300 whitespace-nowrap">{l.tamanho}</td>
-                    <td className="px-2 py-1.5 text-right text-gray-300">{l.preco_m2 != null ? fmtBRL(l.preco_m2) : '—'}</td>
-                    <td className="px-2 py-1.5 text-right font-semibold text-white">{fmtBRL(l.total)}</td>
+                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.quantidade} largura="w-14" onSalvar={n => ajustar(l.id, { quantidade: n ?? 0 })} /></td>
+                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.largura} onSalvar={n => ajustar(l.id, { largura: n })} /></td>
+                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.altura} onSalvar={n => ajustar(l.id, { altura: n })} /></td>
+                    <td className="px-2 py-1.5 text-right"><NumCell valor={l.preco_m2 ?? l.custo_unit} largura="w-16" casas={2} onSalvar={n => ajustar(l.id, { vm: n ?? 0 })} /></td>
+                    <td className="px-2 py-1.5 text-right font-semibold text-white whitespace-nowrap">{fmtBRL(l.total)}{ajustes[l.id] && <button title="Voltar ao valor original da venda" onClick={() => limparAjuste(l.id)} className="ml-1 text-[10px] text-yellow-500 hover:text-yellow-300">↺</button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -278,7 +329,7 @@ export function FechamentoFornecedor() {
                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold">
                         <Undo2 className="w-3.5 h-3.5" /> Desfazer
                       </button>
-                      <button onClick={() => { setPagando(f); setContaId(''); setDataPgto(hoje()); }}
+                      <button onClick={() => { setPagando(f); setContaId(''); setDataPgto(hoje()); setDescPgto(`Fornecedor ${f.fornecedor_nome} — fechamento de ${f.itens.length} item(ns)`); setValorPgto(Number(f.total)); }}
                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-bold">
                         <Check className="w-3.5 h-3.5" /> Marcar como pago
                       </button>
@@ -308,16 +359,24 @@ export function FechamentoFornecedor() {
         actions={
           <>
             <button onClick={() => setPagando(null)} className="px-3 py-1.5 rounded-lg bg-gray-800 text-gray-300 text-sm">Cancelar</button>
-            <button disabled={!contaId || pagar.isPending} onClick={confirmarPagamento}
+            <button disabled={!contaId || !(valorPgto > 0) || pagar.isPending} onClick={confirmarPagamento}
               className="px-3 py-1.5 rounded-lg bg-green-600 disabled:opacity-40 text-white text-sm font-bold">Confirmar pagamento</button>
           </>
         }>
-        {pagando && <p className="text-xs text-gray-400 mb-3">{pagando.fornecedor_nome} — <b className="text-white">{fmtBRL(Number(pagando.total))}</b>. Vai gerar uma despesa (categoria Fornecedor) no financeiro.</p>}
+        {pagando && <p className="text-xs text-gray-400 mb-2">{pagando.fornecedor_nome} · {pagando.itens.length} item(ns). Gera uma única despesa (categoria Fornecedor) no financeiro.</p>}
+        <div className="mb-2">
+          <label className="text-[11px] text-gray-500">Descrição do lançamento</label>
+          <input value={descPgto} onChange={e => setDescPgto(e.target.value)} className={IN + ' w-full'} />
+        </div>
         <div className="flex gap-2 items-end flex-wrap">
           <div className="flex-1 min-w-[180px]">
             <label className="text-[11px] text-gray-500">Conta que pagou</label>
             <DarkSelect value={contaId} onChange={setContaId} placeholder="Selecione"
               options={contas.filter(c => c.ativo).map(c => ({ value: c.id, label: c.nome }))} />
+          </div>
+          <div>
+            <label className="text-[11px] text-gray-500 block">Valor</label>
+            <MoneyInput value={valorPgto} onChange={setValorPgto} className={IN + ' w-28 text-right'} />
           </div>
           <div>
             <label className="text-[11px] text-gray-500 block">Data</label>

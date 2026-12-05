@@ -71,7 +71,9 @@ export function usePendentesFornecedor() {
           data: (r.vendas?.data_venda ?? r.created_at ?? '').slice(0, 10),
           tipo: r.produtos?.nome ?? r.descricao, cliente: r.vendas?.cliente_nome ?? '',
           numero: r.vendas?.numero ?? null, nome_arquivo: r.nome_arquivo ?? '',
-          quantidade: qtd, tamanho: tam.texto, area_total: tam.areaTotal, largura: tam.largura ?? null, altura: tam.altura ?? null,
+          quantidade: qtd, tamanho: tam.texto, area_total: tam.areaTotal, // sem medidas mas com área conhecida: usa a área de 1 unidade (m²) como largura e altura 1, pra conta fechar
+          largura: tam.largura ?? (tam.areaTotal != null && qtd > 0 ? Number((tam.areaTotal / qtd).toFixed(4)) : null),
+          altura: tam.altura ?? (tam.areaTotal != null && qtd > 0 ? 1 : null),
           preco_m2: por_m2 ? custo : (tam.areaTotal ? custo * qtd / tam.areaTotal : null),
           custo_unit: custo, por_m2, total: Math.round(total * 100) / 100,
         } as LinhaFechamento;
@@ -130,15 +132,17 @@ export function useFechamentoAcoes() {
   });
 
   const pagar = useMutation({
-    mutationFn: async ({ f, conta_id, data_pagamento }: { f: Fechamento; conta_id: string; data_pagamento: string }) => {
+    mutationFn: async ({ f, conta_id, data_pagamento, descricao, valor }: { f: Fechamento; conta_id: string; data_pagamento: string; descricao?: string; valor?: number }) => {
+      const valorFinal = Math.round((valor ?? Number(f.total)) * 100) / 100;
+      const desc = (descricao ?? '').trim() || `Fornecedor ${f.fornecedor_nome} — fechamento de ${f.itens.length} item(ns)`;
       const { data: l, error } = await supabase.from('lancamentos').insert({
-        tipo: 'despesa', descricao: `Fornecedor ${f.fornecedor_nome} — fechamento de ${f.itens.length} item(ns)`,
-        valor: f.total, status: 'pago', categoria: 'Fornecedor',
+        tipo: 'despesa', descricao: desc,
+        valor: valorFinal, status: 'pago', categoria: 'Fornecedor',
         data_vencimento: data_pagamento, data_pagamento, conta_id, origem: 'fechamento_fornecedor',
       }).select().single();
       if (error) throw error;
       await supabase.from('caixa_movimentos').insert({
-        data: data_pagamento, tipo: 'saida', descricao: l.descricao, valor: f.total,
+        data: data_pagamento, tipo: 'saida', descricao: l.descricao, valor: valorFinal,
         conta_id, lancamento_id: l.id, origem: 'lancamento',
       });
       const { error: e2 } = await supabase.from('fechamentos_fornecedor').update({ status: 'pago', lancamento_id: l.id }).eq('id', f.id);
