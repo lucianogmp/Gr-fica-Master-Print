@@ -2,7 +2,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Printer, Download, KeyRound, Copy, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useImpressoras, recente, Impressora, Suprimento } from '../hooks/useImpressoras';
+import { Link } from 'react-router-dom';
+import { useImpressoras, recente, Impressora, Suprimento, DIAS_HISTORICO } from '../hooks/useImpressoras';
+import { useCustosEquipamentos } from '../hooks/useEquipamentos';
+import { calcCustoPorUnidade, CustoPorUnidade } from '../lib/tecnologias';
 import { useRole } from '../hooks/useRole';
 import { MonthInput } from '../components/ui/MonthInput';
 import { useConfirm } from '../components/ui/ConfirmModal';
@@ -13,7 +16,7 @@ type Aba = 'monitor' | 'fila' | 'historico' | 'stats' | 'config';
 const campo = 'bg-[#111827] border border-gray-700 rounded-lg px-2 py-1.5 text-white text-sm';
 const cartao = 'bg-[#1f2937] border border-gray-700 rounded-xl';
 const num = (n: number) => n.toLocaleString('pt-BR');
-const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (n: number, casas = 2) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: casas, maximumFractionDigits: casas });
 const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 function situacao(i: Impressora) {
@@ -65,7 +68,14 @@ export function Impressoras() {
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('');
   const [limite, setLimite] = useState(200);
-  const { impressoras, computadores, historico, leituras, custos, salvar, gerarCodigo } = useImpressoras(mes, isDono);
+  const { impressoras, computadores, historico, leituras, salvar, gerarCodigo } = useImpressoras(mes);
+  // custo por página calculado a partir do cadastro em Gestão de Custos > Equipamentos
+  const { equipamentos, custos } = useCustosEquipamentos();
+  const custoDe = (i: Impressora): CustoPorUnidade | null => {
+    const eq = equipamentos.find(e => e.id === i.equipamento_id);
+    const c = eq ? custos[eq.id] : undefined;
+    return eq && c ? calcCustoPorUnidade(eq, c.mensal.total, c.consumiveis) : null;
+  };
   // força a tela a reavaliar "leitura recente" mesmo sem dado novo
   const [, setTique] = useState(0);
   useEffect(() => { const t = setInterval(() => setTique(n => n + 1), 30_000); return () => clearInterval(t); }, []);
@@ -94,7 +104,7 @@ export function Impressoras() {
     <div className="p-4 sm:p-6 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><Printer className="w-6 h-6 text-purple-400" /> Impressoras</h1>
-        {(aba === 'historico' || aba === 'stats') && <MonthInput value={mes} onChange={setMes} className={campo} />}
+        {aba === 'stats' && <MonthInput value={mes} onChange={setMes} className={campo} />}
       </div>
       <div className="flex flex-wrap gap-1">
         {abas.map(([k, t]) => (
@@ -135,6 +145,7 @@ export function Impressoras() {
 
       {aba === 'historico' && (
         <>
+          <p className="text-xs text-gray-500">Últimos {DIAS_HISTORICO} dias. O que for mais antigo é apagado automaticamente.</p>
           <div className="flex flex-wrap gap-2">
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar arquivo, usuário, computador" className={`${campo} w-72 max-w-full`} />
             <select value={filtro} onChange={e => setFiltro(e.target.value)} className={campo}>
@@ -142,7 +153,7 @@ export function Impressoras() {
               {lista.map(i => <option key={i.id} value={i.id}>{i.nome}</option>)}
             </select>
           </div>
-          <Tabela vazio={historico.isLoading ? 'Carregando…' : 'Nenhuma impressão registrada neste mês.'} colunas={['Quando', 'Arquivo', 'Impressora', 'Computador / usuário', 'Páginas']}
+          <Tabela vazio={historico.isLoading ? 'Carregando…' : `Nenhuma impressão registrada nos últimos ${DIAS_HISTORICO} dias.`} colunas={['Quando', 'Arquivo', 'Impressora', 'Computador / usuário', 'Páginas']}
             linhas={hist.slice(0, limite).map(h => [quando(h.impresso_em), h.documento ?? '—', nomeDe(h.impressora_id, h.impressora_nome), `${h.computador}${h.usuario ? ` / ${h.usuario}` : ''}`, h.paginas ?? '—'])} />
           {hist.length > limite && <button onClick={() => setLimite(n => n + 200)} className="text-purple-400 text-xs font-bold">Mostrar mais ({hist.length - limite})</button>}
         </>
@@ -150,26 +161,39 @@ export function Impressoras() {
 
       {aba === 'stats' && (
         <>
-          <Tabela vazio="Nenhuma impressora ativa." colunas={['Impressora', 'Trabalhos', 'Páginas registradas', 'Pelo contador', ...(isDono ? ['Custo estimado'] : [])]}
+          <Tabela vazio="Nenhuma impressora ativa." colunas={['Impressora', `Trabalhos (${DIAS_HISTORICO} dias)`, `Páginas (${DIAS_HISTORICO} dias)`, 'Páginas no mês (contador)', ...(isDono ? ['Custo/página', 'Custo estimado no mês'] : [])]}
             linhas={stats.map(s => {
-              const c = custos.data?.[s.i.id] ?? 0;
+              const c = isDono ? custoDe(s.i) : null;
+              const valor = (v: number) => c?.totalPB != null ? `${reais(c.totalPB * v)} a ${reais(c.total * v)}` : reais((c?.total ?? 0) * v);
               return [s.i.nome, num(s.trabalhos), num(s.paginas), s.contador === null ? '—' : num(s.contador),
-                ...(isDono ? [c > 0 ? reais(c * (s.contador ?? s.paginas)) : 'Informe o custo'] : [])];
+                ...(isDono ? [
+                  !c ? <span className="text-gray-500">{s.i.equipamento_id ? 'Defina a tecnologia no equipamento' : 'Vincule um equipamento'}</span> : (
+                    <div>
+                      <p>{c.totalPB != null ? `P&B ${reais(c.totalPB, 4)} · Cor ${reais(c.total, 4)}` : reais(c.total, 4)}</p>
+                      {(c.incompletos.length > 0 || c.consumiveis.length === 0) && <p className="text-[11px] text-yellow-400">Incompleto: falta preço/rendimento{c.incompletos.length ? ` de ${c.incompletos.join(', ')}` : ' dos consumíveis'}</p>}
+                      {c.estimada && <p className="text-[11px] text-yellow-400">Produção mensal estimada: {num(c.producaoMes)}</p>}
+                    </div>
+                  ),
+                  c && s.contador !== null ? valor(s.contador) : '—',
+                ] : [])];
             })} />
-          <p className="text-xs text-gray-500">"Registradas" vem dos computadores com o programa. "Pelo contador" vem da própria impressora, desde a primeira leitura do mês, e inclui cópias feitas no painel.{isDono ? ' O custo usa o contador (ou as registradas, se não houver) × custo por página.' : ''}</p>
+          <p className="text-xs text-gray-500">O contador vem da própria impressora, desde a primeira leitura do mês, e inclui cópias feitas no painel.{isDono && <> O custo vem de <Link to="/custos/depreciacao" className="text-purple-400 font-bold">Gestão de Custos → Equipamentos</Link>.</>}</p>
         </>
       )}
 
       {aba === 'config' && isDono && (
-        <Configurar lista={lista} custos={custos.data} salvar={salvar.mutate} gerarCodigo={gerarCodigo} />
+        <Configurar lista={lista} equipamentos={equipamentos} salvar={salvar.mutate} gerarCodigo={gerarCodigo} />
       )}
     </div>
   );
 }
 
-function Configurar({ lista, custos, salvar, gerarCodigo }: {
-  lista: Impressora[]; custos?: Record<string, number>;
-  salvar: (v: { id: string | null; dados: Partial<Impressora>; custo: number }) => void;
+type Equip = { id: string; nome: string };
+type Salvar = (v: { id: string | null; dados: Partial<Impressora> }) => void;
+
+function Configurar({ lista, equipamentos, salvar, gerarCodigo }: {
+  lista: Impressora[]; equipamentos: Equip[];
+  salvar: Salvar;
   gerarCodigo: () => Promise<string | null>;
 }) {
   const [codigo, setCodigo] = useState('');
@@ -200,29 +224,25 @@ function Configurar({ lista, custos, salvar, gerarCodigo }: {
           </div>
         )}
       </div>
-      {lista.map(i => <Linha key={`${i.id}-${custos ? 'c' : ''}`} i={i} custo={custos?.[i.id] ?? 0} salvar={salvar} />)}
+      {lista.map(i => <Linha key={i.id} i={i} equipamentos={equipamentos} salvar={salvar} />)}
       {nova
-        ? <Linha i={null} custo={0} salvar={v => { salvar(v); setNova(false); }} />
+        ? <Linha i={null} equipamentos={equipamentos} salvar={v => { salvar(v); setNova(false); }} />
         : <button onClick={() => setNova(true)} className="text-purple-400 text-xs font-bold flex items-center gap-1"><Plus className="w-4 h-4" /> Nova impressora</button>}
     </div>
   );
 }
 
-function Linha({ i, custo, salvar }: {
-  i: Impressora | null; custo: number;
-  salvar: (v: { id: string | null; dados: Partial<Impressora>; custo: number }) => void;
-}) {
+function Linha({ i, equipamentos, salvar }: { i: Impressora | null; equipamentos: Equip[]; salvar: Salvar }) {
   const [f, setF] = useState({
     nome: i?.nome ?? '', ip: i?.ip ?? '', tipo: i?.tipo ?? 'jato', ativo: i?.ativo ?? true,
-    nomes: (i?.nomes_windows ?? []).join(', '), custo: custo ? String(custo).replace('.', ',') : '',
+    nomes: (i?.nomes_windows ?? []).join(', '), equipamento: i?.equipamento_id ?? '',
   });
   const muda = (k: string, v: unknown) => setF(a => ({ ...a, [k]: v }));
   function enviar() {
-    const valor = Number((f.custo || '0').replace(',', '.'));
     if (!f.nome.trim()) return toast.error('Informe o nome da impressora.');
     if (f.ip.trim() && !/^(\d{1,3}\.){3}\d{1,3}$/.test(f.ip.trim())) return toast.error('IP no formato 192.168.1.50.');
-    if (!Number.isFinite(valor) || valor < 0) return toast.error('Custo por página: use um número, como 0,12.');
-    salvar({ id: i?.id ?? null, custo: valor, dados: {
+    salvar({ id: i?.id ?? null, dados: {
+      equipamento_id: f.equipamento || null,
       nome: f.nome.trim(), ip: f.ip.trim() || null, tipo: f.tipo as Impressora['tipo'], ativo: f.ativo,
       nomes_windows: f.nomes.split(',').map(s => s.trim()).filter(Boolean),
     } });
@@ -237,7 +257,12 @@ function Linha({ i, custo, salvar }: {
           <option value="jato">Jato de tinta</option><option value="laser">Laser</option><option value="plotter">Plotter</option>
         </select>
       </label>
-      <label className={rotulo}>Custo/página (R$)<input className={`${campo} w-24`} inputMode="decimal" value={f.custo} onChange={e => muda('custo', e.target.value)} placeholder="0,00" /></label>
+      <label className={rotulo}>Equipamento (Gestão de Custos)
+        <select className={`${campo} w-56`} value={f.equipamento} onChange={e => muda('equipamento', e.target.value)}>
+          <option value="">Não vinculado</option>
+          {equipamentos.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+        </select>
+      </label>
       <label className={`${rotulo} flex-1 min-w-[12rem]`}>Nomes no Windows (separe por vírgula)<input className={campo} value={f.nomes} onChange={e => muda('nomes', e.target.value)} /></label>
       <label className="flex items-center gap-1 text-xs text-gray-400 py-2"><input type="checkbox" className="accent-purple-500" checked={f.ativo} onChange={e => muda('ativo', e.target.checked)} /> Ativa</label>
       <button onClick={enviar} className="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Salvar impressora</button>

@@ -14,9 +14,6 @@ export const PERMISSOES_MENU: GrupoPermissao[] = [
   { grupo: 'Produção', itens: [
     { rota: '/producao', label: 'Produção (Kanban)' },
   ]},
-  { grupo: 'Impressoras', itens: [
-    { rota: '/monitoramento-impressoras', label: 'Monitoramento de impressoras' },
-  ]},
   { grupo: 'Orçamentos', itens: [
     { rota: '/orcamentos',        label: 'Orçamentos' },
     { rota: '/orcamentos/custos', label: 'Ver custos e gerar PDF de custos' },
@@ -64,6 +61,9 @@ export const PERMISSOES_MENU: GrupoPermissao[] = [
     { rota: '/estoque/historico', label: 'Histórico' },
     { rota: '/estoque/lista-compras', label: 'Lista de Compras' },
     { rota: '/fornecedores',      label: 'Fornecedores' },
+  ]},
+  { grupo: 'Impressoras', itens: [
+    { rota: '/monitoramento-impressoras', label: 'Monitoramento de impressoras' },
   ]},
   { grupo: 'Gestão de Custos', itens: [
     { rota: '/custos',             label: 'Custos (geral)' },

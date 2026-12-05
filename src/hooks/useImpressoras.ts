@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 export interface Suprimento { nome: string; nivel: number | null; maximo: number | null; }
 export interface Impressora {
   id: string; nome: string; ip: string | null; tipo: 'jato' | 'laser' | 'plotter'; nomes_windows: string[];
-  ativo: boolean; online: boolean | null; status_codigo: number | null; mensagem: string | null;
+  equipamento_id: string | null; ativo: boolean; online: boolean | null; status_codigo: number | null; mensagem: string | null;
   contador_total: number | null; suprimentos: Suprimento[]; ultima_leitura: string | null;
 }
 export interface ItemFila { impressora: string; impressora_id: string | null; documento: string | null; usuario: string | null; paginas: number | null; status: string | null; }
@@ -26,13 +26,16 @@ function limitesDoMes(mes: string) {
   const [a, m] = mes.split('-').map(Number);
   const ini = new Date(a, m - 1, 1), fim = new Date(a, m, 1);
   const dia = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-  return { ini: ini.toISOString(), fim: fim.toISOString(), diaIni: dia(ini), diaFim: dia(fim) };
+  return { diaIni: dia(ini), diaFim: dia(fim) };
 }
 
-export function useImpressoras(mes: string, isDono: boolean) {
+/** O histórico de arquivos é apagado do banco depois deste prazo (rotina diária). */
+export const DIAS_HISTORICO = 7;
+
+export function useImpressoras(mes: string) {
   const qc = useQueryClient();
   const refazer = () => qc.invalidateQueries({ queryKey: ['impressoras'] });
-  const { ini, fim, diaIni, diaFim } = limitesDoMes(mes);
+  const { diaIni, diaFim } = limitesDoMes(mes);
 
   const impressoras = useQuery({
     queryKey: ['impressoras', 'lista'], refetchInterval: ATUALIZA,
@@ -51,12 +54,13 @@ export function useImpressoras(mes: string, isDono: boolean) {
     },
   });
   const historico = useQuery({
-    queryKey: ['impressoras', 'historico', mes], refetchInterval: 60_000,
+    queryKey: ['impressoras', 'historico'], refetchInterval: 60_000,
     queryFn: async () => {
+      const desde = new Date(Date.now() - DIAS_HISTORICO * 86_400_000).toISOString();
       const todos: Impressao[] = [];
       for (let de = 0; ; de += 1000) {
         const { data, error } = await supabase.from('impressoes').select('*')
-          .gte('impresso_em', ini).lt('impresso_em', fim)
+          .gte('impresso_em', desde)
           .order('impresso_em', { ascending: false }).range(de, de + 999);
         if (error) throw error;
         todos.push(...((data ?? []) as Impressao[]));
@@ -72,24 +76,12 @@ export function useImpressoras(mes: string, isDono: boolean) {
       return (data ?? []) as Leitura[];
     },
   });
-  const custos = useQuery({
-    queryKey: ['impressoras', 'custos'], enabled: isDono,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('impressora_custos').select('*');
-      if (error) throw error;
-      return Object.fromEntries((data ?? []).map((c: any) => [c.impressora_id, Number(c.custo_pagina)])) as Record<string, number>;
-    },
-  });
-
   const salvar = useMutation({
-    mutationFn: async ({ id, dados, custo }: { id: string | null; dados: Partial<Impressora>; custo: number }) => {
-      const q = id
-        ? supabase.from('impressoras').update(dados).eq('id', id)
-        : supabase.from('impressoras').insert(dados);
-      const { data, error } = await q.select('id').single();
+    mutationFn: async ({ id, dados }: { id: string | null; dados: Partial<Impressora> }) => {
+      const { error } = id
+        ? await supabase.from('impressoras').update(dados).eq('id', id)
+        : await supabase.from('impressoras').insert(dados);
       if (error) throw error;
-      const r = await supabase.from('impressora_custos').upsert({ impressora_id: data.id, custo_pagina: custo });
-      if (r.error) throw r.error;
     },
     onSuccess: () => { refazer(); toast.success('Impressora salva!'); },
     onError: (e: any) => toast.error(e.message),
@@ -101,5 +93,5 @@ export function useImpressoras(mes: string, isDono: boolean) {
     return data as string;
   }
 
-  return { impressoras, computadores, historico, leituras, custos, salvar, gerarCodigo };
+  return { impressoras, computadores, historico, leituras, salvar, gerarCodigo };
 }
