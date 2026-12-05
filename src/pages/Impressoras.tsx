@@ -1,4 +1,5 @@
 // src/pages/Impressoras.tsx
+import { useProducaoReal } from '../hooks/useProducaoReal';
 import { useEffect, useMemo, useState } from 'react';
 import { Printer, Download, KeyRound, Copy, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -71,10 +72,11 @@ export function Impressoras() {
   const { impressoras, computadores, historico, leituras, salvar, gerarCodigo } = useImpressoras(mes);
   // custo por página calculado a partir do cadastro em Gestão de Custos > Equipamentos
   const { equipamentos, custos } = useCustosEquipamentos();
+  const comProducaoReal = useProducaoReal();
   const custoDe = (i: Impressora): CustoPorUnidade | null => {
     const eq = equipamentos.find(e => e.id === i.equipamento_id);
     const c = eq ? custos[eq.id] : undefined;
-    return eq && c ? calcCustoPorUnidade(eq, c.mensal.total, c.consumiveis) : null;
+    return eq && c ? calcCustoPorUnidade(comProducaoReal(eq), c.mensal.total, c.consumiveis) : null;
   };
   // força a tela a reavaliar "leitura recente" mesmo sem dado novo
   const [, setTique] = useState(0);
@@ -171,7 +173,7 @@ export function Impressoras() {
                     <div>
                       <p>{c.totalPB != null ? `P&B ${reais(c.totalPB, 4)} · Cor ${reais(c.total, 4)}` : reais(c.total, 4)}</p>
                       {(c.incompletos.length > 0 || c.consumiveis.length === 0) && <p className="text-[11px] text-yellow-400">Incompleto: falta preço/rendimento{c.incompletos.length ? ` de ${c.incompletos.join(', ')}` : ' dos consumíveis'}</p>}
-                      {c.estimada && <p className="text-[11px] text-yellow-400">Produção mensal estimada: {num(c.producaoMes)}</p>}
+                      {c.estimada && <p className="text-[11px] text-yellow-400">Produção estimada: {num(c.producaoMes)} (medida pelo contador após 7 dias)</p>}
                     </div>
                   ),
                   c && s.contador !== null ? valor(s.contador) : '—',

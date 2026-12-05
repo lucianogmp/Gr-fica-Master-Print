@@ -1,6 +1,7 @@
 // src/pages/GestaoCustos/Depreciacao.tsx
 // Equipamentos: cadastro, consumíveis, manutenções e custo real por hora de cada máquina.
 // (O arquivo mantém o nome antigo porque a rota /custos/depreciacao continua a mesma.)
+import { useProducaoReal } from '../../hooks/useProducaoReal';
 import { useState } from 'react';
 import { TrendingDown, Plus, X, Pencil, Timer, Cog, Wallet } from 'lucide-react';
 import { useDepreciacao } from '../../hooks/useGestaoBase';
@@ -31,6 +32,7 @@ export function Depreciacao() {
   const { deletar } = useDepreciacao();
   const { data: gc } = useGestaoCustos();
   const { equipamentos, custos, isLoading } = useCustosEquipamentos();
+  const comProducaoReal = useProducaoReal();
   const { confirmar, ConfirmModal } = useConfirm();
 
   const [novo, setNovo] = useState(false);
@@ -180,7 +182,7 @@ export function Depreciacao() {
                       <td className="px-4 py-2.5 text-right text-gray-300">{fmtBRL(c?.mensal.total ?? 0)}</td>
                       <td className="px-4 py-2.5 text-right">
                         {(() => {
-                          const cu = c ? calcCustoPorUnidade(eq, c.mensal.total, c.consumiveis) : null;
+                          const cu = c ? calcCustoPorUnidade(comProducaoReal(eq), c.mensal.total, c.consumiveis) : null;
                           if (!cu) return <span className="text-gray-600">—</span>;
                           return <span className="font-bold text-blue-300" title={cu.estimada ? 'Produção mensal estimada' : undefined}>
                             {cu.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 })}

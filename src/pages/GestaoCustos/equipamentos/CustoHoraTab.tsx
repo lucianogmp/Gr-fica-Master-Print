@@ -1,5 +1,6 @@
 // src/pages/GestaoCustos/equipamentos/CustoHoraTab.tsx
 // Composição do custo por hora de UMA máquina — cada componente separado e com a regra à vista.
+import { useProducaoReal } from '../../../hooks/useProducaoReal';
 import { Info } from 'lucide-react';
 import { CustoEquipamento } from '../../../lib/custoEquipamento';
 import type { Equipamento } from '../../../types/equipamento';
@@ -7,6 +8,7 @@ import { calcCustoPorUnidade } from '../../../lib/tecnologias';
 import { fmtBRL, fmtHora } from './ui';
 
 export function CustoHoraTab({ equipamento, custo }: { equipamento: Equipamento; custo: CustoEquipamento }) {
+  const comProducaoReal = useProducaoReal();
   const c = custo;
   const valorBase = Math.max(0, Number(equipamento.valor) - Number(equipamento.valor_residual ?? 0));
 
@@ -40,7 +42,7 @@ export function CustoHoraTab({ equipamento, custo }: { equipamento: Equipamento;
   ];
 
   const foraDoCusto = c.consumiveis.filter(x => x.foraDoCustoHora);
-  const cu = calcCustoPorUnidade(equipamento, c.mensal.total, c.consumiveis);
+  const cu = calcCustoPorUnidade(comProducaoReal(equipamento), c.mensal.total, c.consumiveis);
   const fmtU = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
 
   return (
@@ -93,7 +95,7 @@ export function CustoHoraTab({ equipamento, custo }: { equipamento: Equipamento;
           </table>
           <div className="px-3 py-2 space-y-1 text-[10px] text-gray-500">
             {cu.estimada && (
-              <p className="text-yellow-400">Produção mensal estimada ({cu.producaoMes.toLocaleString('pt-BR')}). Informe a sua em "Dados gerais" pra o custo da máquina por {cu.unidade} ficar real.</p>
+              <p className="text-yellow-400">Produção mensal estimada ({cu.producaoMes.toLocaleString('pt-BR')}). Com 7 dias de leitura do contador ela passa a ser medida sozinha; sem impressora vinculada, informe em "Dados gerais".</p>
             )}
             {cu.incompletos.length > 0 && <p>Faltam preço/rendimento de: <strong className="text-gray-300">{cu.incompletos.join(', ')}</strong> — ainda não entram na conta.</p>}
             {cu.outraUnidade.length > 0 && <p>Em outra unidade (não somados): {cu.outraUnidade.join(', ')}. Use "{cu.unidade}" como unidade pra entrarem.</p>}
