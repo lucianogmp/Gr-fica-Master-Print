@@ -248,7 +248,7 @@ export function FechamentoFornecedor() {
               <colgroup>
                 <col style={{ width: '2rem' }} /><col style={{ width: '5rem' }} /><col style={{ width: '11rem' }} /><col style={{ width: '11rem' }} />
                 <col />
-                <col style={{ width: '5rem' }} /><col style={{ width: '5rem' }} /><col style={{ width: '5rem' }} /><col style={{ width: '6rem' }} /><col style={{ width: '6.5rem' }} />
+                <col style={{ width: '6rem' }} /><col style={{ width: '6rem' }} /><col style={{ width: '6rem' }} /><col style={{ width: '7rem' }} /><col style={{ width: '7.5rem' }} />
               </colgroup>
               <thead>
                 <tr className="text-gray-400 border-b border-gray-700 text-center">
