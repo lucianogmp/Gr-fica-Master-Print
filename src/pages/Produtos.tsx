@@ -13,6 +13,7 @@ import { useMateriasPrimas } from '../hooks/useEstoque';
 import { useGestaoCustos } from '../hooks/useGestaoCustos';
 import { useCustosEquipamentos } from '../hooks/useEquipamentos';
 import { useAcabamentos } from '../hooks/useAcabamentos';
+import { useFornecedores } from '../hooks/useFornecedores';
 import { loadBom, saveBom, calcCustoBOM } from '../hooks/useBom';
 import { Produto, BomItem, CustosProduto } from '../types/produto';
 import type { MaquinaTempo } from '../types/equipamento';
@@ -267,6 +268,10 @@ export function Produtos() {
   const [acabCusto, setAcabCusto] = useState(0);
   const [acabTipoCalculo, setAcabTipoCalculo] = useState<'perimetro' | 'm2' | 'metro_linear' | 'manual'>('manual');
   const [acabFator, setAcabFator] = useState(0);
+  const [acabTerc, setAcabTerc] = useState(false);
+  const [acabForn, setAcabForn] = useState('');
+  const fornecedoresQ = useFornecedores();
+  const fornecedoresLista = ((fornecedoresQ as any).data ?? (fornecedoresQ as any).fornecedores ?? []) as { id: string; nome: string; ativo?: boolean }[];
   const [salvandoAcab, setSalvandoAcab] = useState(false);
 
   const ACAB_TIPO_CALCULO_LABEL: Record<string, string> = {
@@ -282,6 +287,7 @@ export function Produtos() {
   const tempoHoras  = parseFloat((form as any).tempo_producao ?? '') || 0;
   const porM2       = (form as any).unidade_medida === 'm2';
   const terceirizado = !!(form as any).terceirizado;
+  const misto = !terceirizado && !!(form as any).terc_parcial;
 
   // Custo das máquinas = tempo de uso de cada uma × custo por hora dela (Gestão de Custos → Equipamentos:
   // depreciação + manutenção + energia + consumíveis por hora + outros). Consumíveis "cobrados por
@@ -312,6 +318,7 @@ export function Produtos() {
       Number((form as any).custo_mao_obra    ?? 0) +
       Number((form as any).custo_acabamento  ?? 0) +
       Number((form as any).custo_operacional ?? 0) +
+      (misto ? Number((form as any).terc_custo ?? 0) : 0) +
       overhead,
   };
 
@@ -475,7 +482,10 @@ export function Produtos() {
         ativo: true,
         tipo_calculo: acabTipoCalculo,
         fator_calculo: acabTipoCalculo === 'manual' ? null : (acabFator || 0),
+        terceirizado: acabTerc,
+        fornecedor_id: acabTerc && acabForn ? acabForn : null,
       } as any);
+      setAcabTerc(false); setAcabForn('');
       setAcabNome(''); setAcabCusto(0); setAcabTipoCalculo('manual'); setAcabFator(0);
     } finally { setSalvandoAcab(false); }
   }
@@ -587,6 +597,17 @@ export function Produtos() {
               )}
             </div>
           )}
+          <div className="flex items-end gap-2 flex-wrap">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-yellow-400 cursor-pointer py-2.5">
+              <input type="checkbox" checked={acabTerc} onChange={e => setAcabTerc(e.target.checked)} /> Terceirizado
+            </label>
+            {acabTerc && (
+              <div className="w-44">
+                <DarkSelect value={acabForn} onChange={v => setAcabForn(v || '')} searchable placeholder="Fornecedor padrão"
+                  options={fornecedoresLista.filter(f => f.ativo !== false).map(f => ({ value: f.id, label: f.nome }))} />
+              </div>
+            )}
+          </div>
           <button onClick={handleSalvarAcab} disabled={salvandoAcab || !acabNome.trim()}
             className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex-shrink-0 w-full sm:w-auto">
             {salvandoAcab ? 'Salvando...' : 'Adicionar'}
@@ -601,13 +622,14 @@ export function Produtos() {
               <th className="px-3 md:px-5 py-3 text-left">Nome</th>
               <th className="px-3 md:px-5 py-3 text-right">Custo/un</th>
               <th className="px-3 md:px-5 py-3 text-left">Cálculo (Placa)</th>
+              <th className="px-3 md:px-5 py-3 text-left">Terceirizado</th>
               <th className="px-3 md:px-5 py-3 text-center">Ativo</th>
               <th className="px-3 md:px-5 py-3 text-center">Ações</th>
             </tr>
           </thead>
           <tbody>
             {acabamentos.length === 0 && (
-              <tr><td colSpan={5} className="px-5 py-12 text-center text-gray-600">Nenhum acabamento cadastrado.</td></tr>
+              <tr><td colSpan={6} className="px-5 py-12 text-center text-gray-600">Nenhum acabamento cadastrado.</td></tr>
             )}
             {acabamentos.map(a => (
               <tr key={a.id} className="border-b border-gray-800 hover:bg-gray-800/30">
@@ -617,6 +639,18 @@ export function Produtos() {
                   {ACAB_TIPO_CALCULO_LABEL[a.tipo_calculo ?? 'manual']}
                   {a.tipo_calculo && a.tipo_calculo !== 'manual' && a.fator_calculo != null && (
                     <span className="text-gray-600"> · fator {a.fator_calculo}</span>
+                  )}
+                </td>
+                <td className="px-3 md:px-5 py-3 text-xs">
+                  <button onClick={() => atualizarAcab({ id: a.id, dados: { terceirizado: !(a as any).terceirizado } as any })}
+                    className={`px-2 py-1 rounded-full text-[10px] font-bold border ${(a as any).terceirizado ? 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30' : 'bg-gray-500/15 text-gray-400 border-gray-500/30'}`}>
+                    {(a as any).terceirizado ? 'Sim' : 'Não'}
+                  </button>
+                  {(a as any).terceirizado && (
+                    <div className="mt-1 w-40">
+                      <DarkSelect value={(a as any).fornecedor_id ?? ''} onChange={v => atualizarAcab({ id: a.id, dados: { fornecedor_id: v || null } as any })} searchable placeholder="Fornecedor padrão"
+                        options={fornecedoresLista.filter(f => f.ativo !== false).map(f => ({ value: f.id, label: f.nome }))} />
+                    </div>
                   )}
                 </td>
                 <td className="px-3 md:px-5 py-3 text-center">
@@ -751,6 +785,8 @@ export function Produtos() {
                   <td className="hidden md:table-cell px-3 md:px-5 py-3 text-center">
                     {(p as any).terceirizado ? (
                       <span className="text-[9px] font-bold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 px-2 py-0.5 rounded-full">Terceirizado</span>
+                    ) : (p as any).terc_parcial ? (
+                      <span className="text-[9px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded-full">Misto</span>
                     ) : (
                       <span className="text-[9px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full">
                         {maqArr.length > 0 ? `${maqArr.length} máq.` : 'Próprio'}
@@ -934,21 +970,29 @@ export function Produtos() {
                     <HelpTooltip texto="Próprio: você mesmo produz, o custo vem da receita (BOM) + mão de obra + overhead. Terceirizado: você compra pronto de outro fornecedor — aparece na tela de Serviços e o custo é só o valor que você paga a esse fornecedor." />
                   </label>
                   <div className="flex gap-2">
-                    <button onClick={() => setF('terceirizado', false)}
+                    <button onClick={() => { setF('terceirizado', false); setF('terc_parcial', false); }}
                       className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-bold border transition-all ${
-                        !terceirizado
+                        !terceirizado && !misto
                           ? 'bg-green-600 border-green-500 text-white'
                           : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'
                       }`}>
                       <Factory className="w-3.5 h-3.5 flex-shrink-0" /> Próprio
                     </button>
-                    <button onClick={() => setF('terceirizado', true)}
+                    <button onClick={() => { setF('terceirizado', true); setF('terc_parcial', false); }}
                       className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-bold border transition-all ${
                         terceirizado
                           ? 'bg-yellow-600 border-yellow-500 text-white'
                           : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'
                       }`}>
                       <Handshake className="w-3.5 h-3.5 flex-shrink-0" /> Terceirizado
+                    </button>
+                    <button onClick={() => { setF('terceirizado', false); setF('terc_parcial', true); }}
+                      className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-bold border transition-all ${
+                        misto
+                          ? 'bg-purple-600 border-purple-500 text-white'
+                          : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'
+                      }`}>
+                      <Handshake className="w-3.5 h-3.5 flex-shrink-0" /> Misto
                     </button>
                   </div>
                 </div>
@@ -1014,6 +1058,34 @@ export function Produtos() {
                 </button>
               </div>
             </div>
+
+            {/* ── Parte terceirizada (produto misto) ── */}
+            {misto && (
+              <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-3 md:p-5">
+                <h3 className="text-xs font-bold text-purple-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <Handshake className="w-3.5 h-3.5" /> Parte terceirizada (produto misto)
+                </h3>
+                <p className="text-xs text-purple-200/80 mb-3">
+                  A parte própria usa os custos/BOM abaixo. A parte terceirizada soma ao custo e é a única que aparece no Fechamento de fornecedor.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">O que é terceirizado</label>
+                    <input value={(form as any).terc_nome ?? ''} onChange={e => setF('terc_nome', e.target.value)}
+                      className={IN} placeholder="Ex: Impressão adesivo vinil" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Custo do fornecedor {porM2 ? '(R$/m²)' : '(R$/un)'}</label>
+                    <MoneyInput value={(form as any).terc_custo ?? 0} onChange={v => setF('terc_custo', v)} className={IN} />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Fornecedor padrão</label>
+                    <DarkSelect value={(form as any).terc_fornecedor_id ?? ''} onChange={v => setF('terc_fornecedor_id', v || null)} searchable placeholder="Escolha (pode trocar no fechamento)"
+                      options={fornecedoresLista.filter(f => f.ativo !== false).map(f => ({ value: f.id, label: f.nome }))} />
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* ── Máquinas (produto próprio) ── */}
             {!terceirizado && (

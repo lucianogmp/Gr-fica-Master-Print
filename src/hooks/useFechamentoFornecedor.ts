@@ -22,6 +22,7 @@ export interface LinhaFechamento {
   custo_unit: number;        // custo do produto
   por_m2: boolean;
   total: number;
+  fornecedor_id?: string | null; // fornecedor padrão da parte terceirizada (pode trocar no fechamento)
 }
 
 export interface Fechamento {
@@ -41,19 +42,41 @@ export function usePendentesFornecedor() {
   return useQuery({
     queryKey: ['fechamento-pendentes'],
     queryFn: async (): Promise<LinhaFechamento[]> => {
-      const { data, error } = await supabase
-        .from('venda_itens')
-        .select('id, venda_id, produto_id, descricao, quantidade, unidade, obs, area_m2, custo_unitario, detalhe_placa, nome_arquivo, created_at, produtos!inner(id, nome, unidade_medida, terceirizado), vendas!inner(numero, cliente_nome, data_venda, status)')
-        .eq('produtos.terceirizado', true)
-        .is('fechamento_id', null)
-        .neq('vendas.status', 'cancelada')
-        .order('created_at', { ascending: false })
-        .limit(2000);
-      if (error) throw error;
-      const rows = (data ?? []) as any[];
+      const SEL = 'id, venda_id, produto_id, descricao, quantidade, unidade, obs, area_m2, custo_unitario, detalhe_placa, nome_arquivo, created_at';
+      const PROD = 'id, nome, unidade_medida, terceirizado, terc_parcial, terc_nome, terc_custo, terc_fornecedor_id';
+      const VEND = 'numero, cliente_nome, data_venda, status';
 
-      // Custo atual do produto (o mesmo que o cadastro mostra)
-      const ids = Array.from(new Set(rows.map(r => r.produto_id)));
+      // A) produtos terceirizados (total) ou mistos (só a parte terceirizada)
+      const qa = await supabase.from('venda_itens')
+        .select(`${SEL}, produtos!inner(${PROD}), vendas!inner(${VEND})`)
+        .or('terceirizado.eq.true,terc_parcial.eq.true', { referencedTable: 'produtos' })
+        .is('fechamento_id', null).neq('vendas.status', 'cancelada')
+        .order('created_at', { ascending: false }).limit(2000);
+      if (qa.error) throw qa.error;
+
+      // B) itens de placa com adicionais terceirizados (ex.: vinil)
+      const { data: acabs } = await supabase.from('acabamentos').select('id, nome, fornecedor_id').eq('terceirizado', true);
+      const acabTerc = new Map<string, { nome: string; fornecedor_id: string | null }>();
+      (acabs ?? []).forEach((x: any) => acabTerc.set(x.id, { nome: x.nome, fornecedor_id: x.fornecedor_id ?? null }));
+      let rowsB: any[] = [];
+      if (acabTerc.size > 0) {
+        const qb = await supabase.from('venda_itens')
+          .select(`${SEL}, produtos(${PROD}), vendas!inner(${VEND})`)
+          .not('detalhe_placa', 'is', null)
+          .is('fechamento_id', null).neq('vendas.status', 'cancelada')
+          .order('created_at', { ascending: false }).limit(2000);
+        if (qb.error) throw qb.error;
+        rowsB = ((qb.data ?? []) as any[]).filter(r =>
+          ((r.detalhe_placa?.acabamentos ?? []) as any[]).some(a => acabTerc.has(a.acabamento_id)));
+      }
+
+      const mapa = new Map<string, any>();
+      ((qa.data ?? []) as any[]).forEach(r => mapa.set(r.id, r));
+      rowsB.forEach(r => { if (!mapa.has(r.id)) mapa.set(r.id, r); });
+      const rows = Array.from(mapa.values());
+
+      // Custo atual do produto (o mesmo que o cadastro mostra) — só dos terceirizados totais
+      const ids = Array.from(new Set(rows.filter(r => r.produtos?.terceirizado).map(r => r.produto_id)));
       const custos = new Map<string, number>();
       await Promise.all(ids.map(async id => {
         const { data: c } = await supabase.rpc('custo_total_produto', { p_produto_id: id });
@@ -61,21 +84,51 @@ export function usePendentesFornecedor() {
       }));
 
       return rows.map(r => {
-        const por_m2 = r.produtos?.unidade_medida === 'm2';
+        const pr = r.produtos;
+        const por_m2 = pr?.unidade_medida === 'm2';
         const tam = tamanhoDoItem(r);
-        const custo = custos.get(r.produto_id) ?? Number(r.custo_unitario ?? 0);
         const qtd = Number(r.quantidade) || 0;
-        const total = por_m2 ? custo * (tam.areaTotal ?? qtd) : custo * qtd;
+        const base = por_m2 ? (tam.areaTotal ?? qtd) : qtd;
+
+        let total = 0;
+        let tipo: string = pr?.nome ?? r.descricao;
+        let fornecedor_id: string | null = null;
+        const partes: string[] = [];
+
+        if (pr?.terceirizado) {
+          const custo = custos.get(r.produto_id) ?? Number(r.custo_unitario ?? 0);
+          total += custo * base;
+          fornecedor_id = pr.terc_fornecedor_id ?? null;
+        } else if (pr?.terc_parcial) {
+          total += Number(pr.terc_custo ?? 0) * base;
+          partes.push(pr.terc_nome?.trim() || '');
+          fornecedor_id = pr.terc_fornecedor_id ?? null;
+        }
+        const acabsItem = ((r.detalhe_placa?.acabamentos ?? []) as any[]).filter(a => acabTerc.has(a.acabamento_id));
+        acabsItem.forEach(a => {
+          total += Number(a.custo_total) || 0;
+          partes.push(a.nome ?? acabTerc.get(a.acabamento_id)!.nome);
+          fornecedor_id = fornecedor_id ?? acabTerc.get(a.acabamento_id)!.fornecedor_id;
+        });
+        if (!pr?.terceirizado) {
+          const nomes = partes.filter(Boolean);
+          tipo = nomes.length ? nomes.join(' + ') : tipo;
+        }
+        total = Math.round(total * 100) / 100;
+        const parcial = !pr?.terceirizado;
+        const custo_unit = parcial ? (qtd > 0 ? total / qtd : total) : (custos.get(r.produto_id) ?? Number(r.custo_unitario ?? 0));
+        const preco_m2 = parcial ? (tam.areaTotal ? total / tam.areaTotal : null)
+          : (por_m2 ? custo_unit : (tam.areaTotal ? custo_unit * qtd / tam.areaTotal : null));
         return {
           id: r.id, venda_id: r.venda_id, produto_id: r.produto_id,
           data: (r.vendas?.data_venda ?? r.created_at ?? '').slice(0, 10),
-          tipo: r.produtos?.nome ?? r.descricao, cliente: r.vendas?.cliente_nome ?? '',
+          tipo, cliente: r.vendas?.cliente_nome ?? '',
           numero: r.vendas?.numero ?? null, nome_arquivo: r.nome_arquivo ?? '',
           quantidade: qtd, tamanho: tam.texto, area_total: tam.areaTotal, // sem medidas mas com área conhecida: usa a área de 1 unidade (m²) como largura e altura 1, pra conta fechar
           largura: tam.largura ?? (tam.areaTotal != null && qtd > 0 ? Number((tam.areaTotal / qtd).toFixed(4)) : null),
           altura: tam.altura ?? (tam.areaTotal != null && qtd > 0 ? 1 : null),
-          preco_m2: por_m2 ? custo : (tam.areaTotal ? custo * qtd / tam.areaTotal : null),
-          custo_unit: custo, por_m2, total: Math.round(total * 100) / 100,
+          preco_m2, custo_unit, por_m2: parcial ? false : por_m2, total,
+          fornecedor_id,
         } as LinhaFechamento;
       });
     },

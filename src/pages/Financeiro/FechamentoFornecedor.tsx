@@ -236,7 +236,7 @@ export function FechamentoFornecedor() {
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold">
                 <FileSpreadsheet className="w-3.5 h-3.5" /> Planilha
               </button>
-              <button disabled={marcadas.length === 0} onClick={() => setModalForn(true)}
+              <button disabled={marcadas.length === 0} onClick={() => { const fs = Array.from(new Set(marcadas.map(m => m.fornecedor_id).filter(Boolean))); setFornId(fs.length === 1 ? (fs[0] as string) : ''); setModalForn(true); }}
                 className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs font-bold">
                 Separar para fornecedor
               </button>
@@ -355,7 +355,7 @@ export function FechamentoFornecedor() {
               className="px-3 py-1.5 rounded-lg bg-blue-600 disabled:opacity-40 text-white text-sm font-bold">Separar</button>
           </>
         }>
-        <p className="text-xs text-gray-400 mb-2">{marcadas.length} item(ns) · {fmtBRL(totalMarcado)}</p>
+        <p className="text-xs text-gray-400 mb-2">{marcadas.length} item(ns) · {fmtBRL(totalMarcado)} · fornecedor padrão pré-selecionado, você pode trocar</p>
         <DarkSelect value={fornId} onChange={setFornId} searchable placeholder="Escolha o fornecedor"
           options={fornecedores.filter(f => f.ativo !== false).map(f => ({ value: f.id, label: f.nome }))} />
       </Modal>
