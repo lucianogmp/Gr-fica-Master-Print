@@ -53,3 +53,41 @@ export async function buscarComposicoes(ids: (string | null | undefined)[]): Pro
   } catch (e) { console.error('composição de custo', e); }
   return out;
 }
+
+/** Custo de uma base (m² ou peças) segundo a receita/cadastro ATUAL. */
+export function custoAtualDaBase(c: ComposicaoProduto | undefined, base: number): number {
+  if (!c) return 0;
+  return c.itens.reduce((s, x) => s + x.qtd * base * x.custoUnit, 0);
+}
+
+/**
+ * Atualiza os custos dos itens pelo cadastro atual (preços/vendas não mudam).
+ * Itens sem produto no cadastro, ou cujo produto está sem custo, mantêm o custo gravado.
+ */
+export function atualizarCustosPeloCadastro<T extends { produto_id?: string | null; quantidade: number; custo_unitario?: number | null; area_m2?: number | null; detalhe_placa?: any }>(
+  itens: T[], comps: Composicoes,
+): T[] {
+  return itens.map(it => {
+    const d = it.detalhe_placa;
+    if (d) {
+      const c = d.material?.id ? comps[d.material.id] : undefined;
+      const area = Number(d.area_total_m2) || 0;
+      const novoMat = custoAtualDaBase(c, area);
+      if (!c || novoMat <= 0 || area <= 0) return it;
+      const delta = novoMat - Number(d.material.custo_total ?? 0);
+      return { ...it, detalhe_placa: { ...d,
+        material: { ...d.material, custo_m2: novoMat / area, custo_total: novoMat },
+        custo_total: Number(d.custo_total ?? 0) + delta } };
+    }
+    const c = it.produto_id ? comps[it.produto_id] : undefined;
+    if (!c) return it;
+    const qtd = Number(it.quantidade) || 0;
+    const areaItem = Number((it as any).area_total_m2) || (it.area_m2 != null ? Number(it.area_m2) * qtd : 0);
+    const base = c.por_m2 ? (areaItem > 0 ? areaItem : qtd) : qtd;
+    const total = custoAtualDaBase(c, base);
+    if (total <= 0 || qtd <= 0) return it;
+    // linhasDoItem multiplica custo_unitario por (area × qtd) se area_m2 existir, senão por qtd
+    const den = it.area_m2 != null ? Number(it.area_m2) * qtd : qtd;
+    return { ...it, custo_unitario: den > 0 ? total / den : it.custo_unitario };
+  });
+}

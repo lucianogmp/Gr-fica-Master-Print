@@ -394,6 +394,7 @@ export function DocumentoCustos({ empresa, documento: doc, style }: Props) {
         padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 700, marginBottom: 14,
       }}>
         🔒 USO INTERNO — contém custos e margens. Não enviar ao cliente.
+        <div style={{ fontWeight: 400, fontSize: 10, marginTop: 2 }}>Custos calculados pelo cadastro atual de produtos e matérias-primas; preços de venda são os lançados.</div>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 18 }}>
