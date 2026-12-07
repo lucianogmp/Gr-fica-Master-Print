@@ -222,11 +222,12 @@ function secoesDoItem(it: OrcamentoItem, comps?: Composicoes): SecaoCusto[] | nu
     // Item comum de produto: mostra o custo de cada matéria-prima da receita.
     const c = it.produto_id ? comps?.[it.produto_id] : undefined;
     if (!c || c.itens.length === 0) return null;
-    const custoBase = Number(it.custo_unitario ?? 0);
     const qtd = Number(it.quantidade ?? 0);
     const area = it.area_m2;
-    const custo = custoBase > 0 ? custoBase * (area != null ? Number(area) * qtd : qtd) : 0;
-    const base = c.por_m2 ? (area != null ? Number(area) * qtd : qtd) : qtd;
+    const custo = linhasDoItem(it).custo;
+    // Produto por m²: a base é a ÁREA TOTAL DO ITEM (ex.: 40×50 cm × qtd), não 1 m².
+    const areaItem = Number((it as any).area_total_m2) || (area != null ? Number(area) * qtd : 0);
+    const base = c.por_m2 ? (areaItem > 0 ? areaItem : qtd) : qtd;
     return [{ titulo: 'Composição do custo', cabecalho: CAB4, linhas: linhasComposicao(c, base, c.por_m2 ? 'm²' : 'un.', custo) }];
   }
   const secoes: SecaoCusto[] = [];
