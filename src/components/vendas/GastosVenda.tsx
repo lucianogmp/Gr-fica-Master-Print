@@ -6,7 +6,7 @@
 // no Financeiro normalmente, mas fica rastreável de qual venda veio.
 
 import { useState, useRef, useEffect } from 'react';
-import { Plus, Trash2, Truck, Receipt, X, Pencil, Lock, Unlock } from 'lucide-react';
+import { Plus, Trash2, Truck, Receipt, X, Pencil, Lock, Unlock, CheckCircle2 } from 'lucide-react';
 import { useLancamentos } from '../../hooks/useLancamentos';
 import { useFornecedores } from '../../hooks/useFornecedores';
 import { useContasBancarias } from '../../hooks/useContasBancarias';
@@ -134,6 +134,14 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
     setMostrarForm(true);
   }
 
+  // Botão "Pagar" direto na linha do gasto pendente: abre a edição já com "Pago" ligado
+  // (forma de pagamento, conta e data), igual ao formulário de lançamento.
+  function iniciarPagamento(g: Lancamento) {
+    iniciarEdicao(g);
+    setJaPago(true);
+    setDataPagamento(new Date().toISOString().split('T')[0]);
+  }
+
   async function handleAdicionar() {
     if (!fornecedorNome.trim() || valor <= 0) return;
     if (jaPago && (!formaPagamento || !contaId)) return; // precisa saber a forma pra calcular a data certa
@@ -215,6 +223,12 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
               </span>
               <div className="flex items-center gap-2.5 flex-shrink-0">
                 <span className="text-xs font-bold text-red-400">{fmtBRL(Number(g.valor))}</span>
+                {g.status !== 'pago' && (
+                  <button onClick={() => iniciarPagamento(g)} title="Marcar como pago"
+                    className="flex items-center gap-1 text-[10px] font-bold text-green-400 hover:text-green-300 bg-green-500/10 border border-green-500/30 rounded-full px-2 py-0.5">
+                    <CheckCircle2 className="w-3 h-3" /> Pagar
+                  </button>
+                )}
                 <button onClick={() => iniciarEdicao(g)} className="text-gray-500 hover:text-blue-400" title="Editar gasto">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -228,7 +242,7 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
       )}
 
       {mostrarForm && (
-        <div className="bg-[#111827] border border-gray-700 rounded-lg p-3 space-y-2">
+        <div className="bg-[#111827] border border-gray-700 rounded-lg p-2.5 space-y-1.5">
           <div className="flex justify-between items-center">
             <span className="text-[10px] font-bold text-blue-400 uppercase">{editandoId ? 'Editando gasto' : 'Novo gasto'}</span>
             <button onClick={limparForm} className="text-gray-500 hover:text-white" title="Cancelar">
@@ -236,7 +250,7 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
             </button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_8.5rem_9.5rem] gap-2.5">
+          <div className="grid grid-cols-2 md:grid-cols-[13rem_8rem_8.5rem_minmax(0,1fr)] gap-2">
             <div className="col-span-2 md:col-span-1 min-w-0">
               <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Fornecedor / Pago a *</label>
               <DarkSelect searchable value={fornecedorNome}
@@ -252,9 +266,14 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
               <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Data</label>
               <DateInput value={dataVencimento} onChange={setDataVencimento} className={IN} />
             </div>
+            <div className="col-span-2 md:col-span-1 min-w-0">
+              <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Descrição</label>
+              <input value={descricao} onChange={e => setDescricao(e.target.value)} className={IN}
+                placeholder="Ex: Cartão de Visita — João Silva" />
+            </div>
           </div>
 
-          <div className="flex items-end gap-2.5">
+          <div className="flex items-end gap-2">
             {itens.length > 0 && (
               <div className="flex-1 min-w-0">
                 <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Relacionado a qual item? (opcional)</label>
@@ -275,12 +294,6 @@ export function GastosVenda({ vendaId, clienteNome, itens, gastosRascunho = [], 
               {jaPago ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
               {jaPago ? 'Pago' : 'A pagar'}
             </button>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Descrição</label>
-            <input value={descricao} onChange={e => setDescricao(e.target.value)} className={IN}
-              placeholder="Ex: Cartão de Visita — João Silva" />
           </div>
 
           {jaPago && (
