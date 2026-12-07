@@ -342,7 +342,7 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
     document.body
   ) : null;
 
-  const podeEditarProduto = (it: VendaItem) => !!it.produto_id && !it.detalhe_placa && !!onEditarProduto;
+  const podeEditarProduto = (it: VendaItem) => !!it.produto_id && !it.detalhe_placa && !!onEditarProduto && produtos.some(p => p.id === it.produto_id);
 
   return (
     <div className="space-y-2">
@@ -391,7 +391,7 @@ export function ItensEditor({ itens, onChange, onEditarProduto, onCriarProduto }
                         onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); setEditandoNome(null); } }} />
                     ) : (
                       <>
-                        <p className="text-sm text-white font-semibold truncate" title={it.descricao}>{it.descricao}</p>
+                        <p className="text-sm text-white font-semibold truncate" title={it.descricao}>{it.descricao}{it.produto_id && !it.detalhe_placa && produtos.length > 0 && !produtos.some(p => p.id === it.produto_id) && <span className="inline-block ml-1.5 text-[10px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 rounded px-1.5 py-0 align-middle" title="Esse produto foi excluído do catálogo. O item continua na venda com o nome e o valor de quando foi lançado.">⚠ produto excluído do catálogo</span>}</p>
                         {/* Detalhe vindo do orçamento: configuração da placa ou medidas do item (ex.: 5 × 5 cm) */}
                         {(() => {
                           const detalhe = it.detalhe_placa ? resumoPlacaLinha(it.detalhe_placa) : (it.obs ?? '');

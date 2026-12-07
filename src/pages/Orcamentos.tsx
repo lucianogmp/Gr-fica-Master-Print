@@ -1336,7 +1336,7 @@ export function Orcamentos() {
                           }
                         }}>
                         <td className="px-3 py-2.5">
-                          <div className="font-medium text-white">{it.descricao}</div>
+                          <div className="font-medium text-white">{it.descricao}{it.produto_id && !it.detalhe_placa && produtos.length > 0 && !produto && <span className="inline-block ml-1.5 text-[10px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 rounded px-1.5 py-0 align-middle" title="Esse produto foi excluído do catálogo. O item continua na venda com o nome e o valor de quando foi lançado.">⚠ produto excluído do catálogo</span>}</div>
                           {it.acabamento_nome && it.acabamento_nome !== 'Sem acabamento' && (
                             <div className="text-[9px] text-gray-500 flex items-center gap-1">
                               <CornerDownRight className="w-3 h-3 flex-shrink-0" />
@@ -1385,7 +1385,7 @@ export function Orcamentos() {
                         <td className="px-3 py-2.5 text-right font-black text-white">{fmtBRL(it.total)}</td>
                         <td className="px-3 py-2.5">
                           <div className="flex gap-1.5 justify-center items-center">
-                            {it.produto_id && !it.detalhe_placa && pode('/produtos/catalogo') && (
+                            {it.produto_id && !!produto && !it.detalhe_placa && pode('/produtos/catalogo') && (
                               <button title="Ver / editar o cadastro deste produto (ao fechar, volta pra este orçamento sem perder nada)"
                                 onClick={() => abrirProdutoDoItem(it)}
                                 className="text-blue-400/80 hover:text-blue-300 transition-colors"><PackageSearch className="w-4 h-4" /></button>

@@ -771,7 +771,16 @@ export function Produtos() {
                         className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-purple-500/15 text-purple-400 hover:bg-purple-500/25 border border-purple-500/30 disabled:opacity-40 flex items-center gap-1">
                         <Copy className="w-3 h-3" /> {clonando === p.id ? 'Clonando...' : 'Clonar'}
                       </button>
-                      <button onClick={async () => { if (await confirmar(`Remover "${p.nome}"?`)) deletar(p.id); }}
+                      <button onClick={async () => {
+                        const [{ count: nv }, { count: no }] = await Promise.all([
+                          supabase.from('venda_itens').select('id', { count: 'exact', head: true }).eq('produto_id', p.id),
+                          supabase.from('orcamento_itens').select('id', { count: 'exact', head: true }).eq('produto_id', p.id),
+                        ]);
+                        const usos = (nv ?? 0) + (no ?? 0) > 0
+                          ? `\n\nEle aparece em ${nv ?? 0} item(ns) de venda e ${no ?? 0} de orçamento. Esses registros NÃO são apagados nem mudam de valor: continuam com o nome e o preço de quando foram lançados, só com um aviso de que o produto não existe mais.`
+                          : '';
+                        if (await confirmar(`Remover "${p.nome}"?${usos}`)) deletar(p.id);
+                      }}
                         className="text-[10px] font-bold px-2.5 py-2 md:py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30">Excluir</button>
                     </div>
                   </td>

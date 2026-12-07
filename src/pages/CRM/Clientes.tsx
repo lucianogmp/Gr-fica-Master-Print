@@ -1,5 +1,6 @@
 // src/pages/CRM/Clientes.tsx
 import { usePersistente } from '../../hooks/usePersistente';
+import { supabase } from '../../lib/supabase';
 import { useState, useMemo } from 'react';
 import { useClientes } from '../../hooks/useClientes';
 import { Cliente, COMO_CONHECEU_OPCOES } from '../../types/cliente';
@@ -429,8 +430,17 @@ export function Clientes() {
                       </button>
                       <button
                         onClick={async () => {
-                          if (await confirmar(`Excluir o cliente "${c.nome}"?`, 'Remover Cliente'))
+                          {
+                          const [{ count: nv }, { count: no }] = await Promise.all([
+                            supabase.from('vendas').select('id', { count: 'exact', head: true }).eq('cliente_id', c.id),
+                            supabase.from('orcamentos').select('id', { count: 'exact', head: true }).eq('cliente_id', c.id),
+                          ]);
+                          const usos = (nv ?? 0) + (no ?? 0) > 0
+                            ? `\n\nEle tem ${nv ?? 0} venda(s) e ${no ?? 0} orçamento(s). Eles NÃO são apagados: continuam com o nome do cliente e todos os valores, só sem vínculo com o cadastro. Os contatos e o histórico de atendimento dele serão apagados.`
+                            : '';
+                          if (await confirmar(`Excluir o cliente "${c.nome}"?${usos}`, 'Remover Cliente'))
                             deleteCliente(c.id);
+                        }
                         }}
                         className="text-red-500 hover:text-red-400 text-xs font-bold hover:bg-red-500/10 px-2 py-1 rounded transition-all">
                         Excluir
