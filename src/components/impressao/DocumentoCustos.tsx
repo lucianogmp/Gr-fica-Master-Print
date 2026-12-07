@@ -15,6 +15,7 @@ import type { OrcamentoItem } from '../../types/orcamento';
 import { agregarCustoDetalhadoOrcamento } from '../../types/orcamento';
 import { calcMetalonQuantidade } from '../../lib/placaCalc';
 import type { TipoInstalacaoPlaca } from '../../lib/placaCalc';
+import type { Composicoes, ComposicaoProduto } from '../../lib/composicaoCusto';
 
 export interface DocumentoCustosData {
   numero?: number | null;
@@ -27,6 +28,8 @@ export interface DocumentoCustosData {
   /** desconto global do orçamento, em % (0-100) */
   descontoPct: number;
   observacoes?: string | null;
+  /** composição (receita) dos produtos, por id — mostra o custo de cada matéria-prima */
+  composicoes?: Composicoes;
 }
 
 const fmtBRL = (v: number) =>
@@ -190,13 +193,50 @@ interface SecaoCusto { titulo: string; cabecalho: [string, string, string, strin
 
 const fmtM = (v: number) => `${Number(v ?? 0).toFixed(2).replace('.', ',')} m`;
 
-/** Mesmo conteúdo do "Cálculo detalhado" do editor de placa, em tabelas por seção. */
-function secoesDoItem(it: OrcamentoItem): SecaoCusto[] | null {
-  const d = it.detalhe_placa;
-  if (!d) return null;
-  const secoes: SecaoCusto[] = [];
+/** Linhas de composição (cada matéria-prima + custos adicionais) para uma base (m² ou peças). */
+function linhasComposicao(c: ComposicaoProduto, base: number, unidadeBase: string, custoGravado: number): LinhaSecao[] {
+  const linhas: LinhaSecao[] = [];
+  let soma = 0;
+  for (const x of c.itens) {
+    const qtd = x.qtd * base;
+    const v = qtd * x.custoUnit;
+    soma += v;
+    linhas.push(x.tipo === 'mp'
+      ? { l: x.terceirizado ? `${x.nome} (terceirizado)` : x.nome, qtd: `${fmtNum(qtd, 3)} ${x.unidade}`, unit: `${fmtBRL(x.custoUnit)}/${x.unidade}`, v: fmtBRL(v) }
+      : { l: x.terceirizado ? `${x.nome} (terceirizado)` : x.nome, qtd: `${fmtNum(base, 3)} ${unidadeBase}`, unit: `${fmtBRL(x.custoUnit)}/${unidadeBase}`, v: fmtBRL(v) });
+  }
+  const dif = custoGravado - soma;
+  if (Math.abs(dif) > 0.01) {
+    linhas.push({ l: 'Ajuste (custo gravado na venda difere do cadastro atual)', v: fmtBRL(dif) });
+  }
+  linhas.push({ l: 'Total', v: fmtBRL(custoGravado), destaque: true });
+  return linhas;
+}
 
-  secoes.push({
+const CAB4: [string, string, string, string] = ['Descrição', 'Quantidade', 'Custo unitário', 'Custo'];
+
+/** Mesmo conteúdo do "Cálculo detalhado" do editor de placa, em tabelas por seção. */
+function secoesDoItem(it: OrcamentoItem, comps?: Composicoes): SecaoCusto[] | null {
+  const d = it.detalhe_placa;
+  if (!d) {
+    // Item comum de produto: mostra o custo de cada matéria-prima da receita.
+    const c = it.produto_id ? comps?.[it.produto_id] : undefined;
+    if (!c || c.itens.length === 0) return null;
+    const custoBase = Number(it.custo_unitario ?? 0);
+    const qtd = Number(it.quantidade ?? 0);
+    const area = it.area_m2;
+    const custo = custoBase > 0 ? custoBase * (area != null ? Number(area) * qtd : qtd) : 0;
+    const base = c.por_m2 ? (area != null ? Number(area) * qtd : qtd) : qtd;
+    return [{ titulo: 'Composição do custo', cabecalho: CAB4, linhas: linhasComposicao(c, base, c.por_m2 ? 'm²' : 'un.', custo) }];
+  }
+  const secoes: SecaoCusto[] = [];
+  const cm = d.material.id ? comps?.[d.material.id] : undefined;
+
+  secoes.push(cm && cm.itens.length > 0 ? {
+    titulo: `Material — ${d.material.nome || '—'} (${fmtNum(d.area_total_m2)} m²)`,
+    cabecalho: CAB4,
+    linhas: linhasComposicao(cm, Number(d.area_total_m2), 'm²', Number(d.material.custo_total)),
+  } : {
     titulo: 'Material',
     cabecalho: ['Descrição', 'Quantidade', 'Custo unitário', 'Custo'],
     linhas: [
@@ -369,7 +409,7 @@ export function DocumentoCustos({ empresa, documento: doc, style }: Props) {
       )}
       {doc.itens.map((it, idx) => {
         const { linhas, custo } = linhasDoItem(it);
-        const secoes = secoesDoItem(it);
+        const secoes = secoesDoItem(it, doc.composicoes);
         const precoItem = Number(it.total);
         const lucroItem = precoItem - custo;
         const margemItem = precoItem > 0 ? (lucroItem / precoItem) * 100 : 0;
@@ -383,7 +423,7 @@ export function DocumentoCustos({ empresa, documento: doc, style }: Props) {
               <p style={{ margin: '2px 0 0', fontSize: 10, color: '#6b7280' }}>
                 {d
                   ? `Placa ${fmtNum(d.largura)} × ${fmtNum(d.altura)} m · qtd ${fmtNum(d.quantidade)} · área ${fmtNum(d.area_total_m2)} m² · perímetro ${fmtNum(d.perimetro_m)} m`
-                  : `Quantidade ${fmtNum(Number(it.quantidade))}`}
+                  : `${(it as any).tamanho_texto && (it as any).tamanho_texto !== '—' ? `Tamanho ${(it as any).tamanho_texto} · ` : ''}Quantidade ${fmtNum(Number(it.quantidade))}${(it as any).area_total_m2 ? ` · área total ${fmtNum((it as any).area_total_m2)} m²` : ''}${it.produto_id && doc.composicoes?.[it.produto_id]?.por_m2 ? ' · por m²' : ''}`}
               </p>
             </div>
             {!secoes && it.tipo_calculo === 'placa' && (

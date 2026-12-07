@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { DocumentoImpressao, DocumentoImpressaoData } from './DocumentoImpressao';
 import { DocumentoCustos, DocumentoCustosData } from './DocumentoCustos';
+import { buscarComposicoes } from '../../lib/composicaoCusto';
 import { LayoutImpressaoConfig } from '../../types/layoutImpressao';
 import type { Configuracoes } from '../../types/configuracoes';
 import { coletarItens, blocosDeTexto, desenharPagina } from './domParaPdf';
@@ -149,5 +150,6 @@ export async function baixarPdfOrcamento(
 /** PDF interno com custos detalhados — uso restrito (permissão de custos). */
 export async function baixarPdfCustos(empresa: Partial<Configuracoes>, documento: DocumentoCustosData) {
   const nome = `Custos_Orcamento${documento.numero ? `_${documento.numero}` : ''}${documento.clienteNome ? `_${nomeSeguro(documento.clienteNome)}` : ''}.pdf`;
-  await gerarEBaixar(<DocumentoCustos empresa={empresa} documento={documento} />, nome);
+  const composicoes = await buscarComposicoes(documento.itens.flatMap(i => [i.produto_id, i.detalhe_placa?.material?.id]));
+  await gerarEBaixar(<DocumentoCustos empresa={empresa} documento={{ ...documento, composicoes }} />, nome);
 }

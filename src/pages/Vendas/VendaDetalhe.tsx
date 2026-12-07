@@ -664,6 +664,7 @@ export function VendaDetalhe({ vendaId: vendaIdProp, rotaVoltar }: VendaDetalheP
         desconto: Number(i.desconto ?? 0), descontoValor: (i as any).desconto_valor != null ? Number((i as any).desconto_valor) : null, desconto_valor: i.desconto_valor ?? null,
         area_m2: i.area_m2 ?? null, // custo_unitario do item da venda já é por peça
         detalhe_placa: i.detalhe_placa ?? null,
+        tamanho_texto: tamanhoDoItem(i).texto, area_total_m2: i.detalhe_placa ? null : tamanhoDoItem(i).areaTotal,
       };
     });
     const id = toast.loading('Gerando PDF...');
