@@ -555,49 +555,47 @@ export function Layout() {
         </nav>
 
         {/* Rodapé: usuário */}
-        <div className={`${collapsed ? 'md:p-2' : 'md:p-4'} p-3 border-t border-gray-700 bg-[#1a222f] flex-shrink-0`}>
+        <div className={`${collapsed ? 'md:p-2' : 'md:p-2.5'} p-2.5 border-t border-gray-700 bg-[#1a222f] flex-shrink-0`}>
           {/* Recolher/expandir — só desktop; fica junto do usuário, mais discreto que lá em cima na logo */}
           <button
             onClick={toggleCollapsed}
             title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-            className={`hidden md:flex items-center gap-2 w-full text-[11px] font-medium text-gray-500 hover:text-white hover:bg-gray-700/60 px-2 py-1.5 rounded-lg transition-all mb-2 ${collapsed ? 'md:justify-center' : ''}`}
+            className={`hidden md:flex items-center gap-2 w-full text-[11px] font-medium text-gray-500 hover:text-white hover:bg-gray-700/60 px-2 py-1 rounded-lg transition-all mb-1 ${collapsed ? 'md:justify-center' : ''}`}
           >
             {collapsed ? <PanelLeftOpen className="w-4 h-4 flex-shrink-0" /> : <PanelLeftClose className="w-4 h-4 flex-shrink-0" />}
             <span className={collapsed ? 'md:hidden' : ''}>Recolher menu</span>
           </button>
 
-          <div className={`flex items-center gap-3 px-2 mb-2 ${collapsed ? 'md:justify-center md:px-0' : ''}`}>
-            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0" title={collapsed ? (user?.name ?? 'Usuário') : undefined}>
+          <div className={`flex items-center gap-2 px-1.5 mb-1.5 ${collapsed ? 'md:justify-center md:px-0' : ''}`}>
+            <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0" title={collapsed ? (user?.name ?? 'Usuário') : undefined}>
               {initials}
             </div>
             <div className={`overflow-hidden flex-1 min-w-0 ${collapsed ? 'md:hidden' : ''}`}>
-              <p className="text-xs font-bold truncate text-white">{user?.name ?? 'Usuário'}</p>
-              <p className="text-[10px] text-gray-400 truncate">{user?.email}</p>
+              <p className="text-xs font-bold text-white flex items-center gap-1.5 leading-tight">
+                <span className="truncate">{user?.name ?? 'Usuário'}</span>
+                {roleInfo && <span className={`text-[10px] font-bold flex-shrink-0 ${roleInfo.cor}`}>● {roleInfo.label}</span>}
+              </p>
+              <p className="text-[10px] text-gray-400 truncate leading-tight">{user?.email}</p>
             </div>
           </div>
-          {roleInfo && (
-            <div className={`px-2 mb-2 ${collapsed ? 'md:hidden' : ''}`}>
-              <span className={`text-[10px] font-bold ${roleInfo.cor}`}>
-                ● {roleInfo.label}
-              </span>
-            </div>
-          )}
-          <button
-            onClick={() => setTrocarSenhaAberto(true)}
-            title={collapsed ? 'Trocar minha senha' : undefined}
-            className="w-full text-xs text-gray-400 hover:text-white hover:bg-gray-700/60 py-2.5 md:py-2 rounded-lg transition-all font-medium mb-1"
-          >
-            <span className={collapsed ? 'md:hidden' : ''}>Trocar minha senha</span>
-            <span className={collapsed ? 'md:inline hidden' : 'hidden'}>🔑</span>
-          </button>
-          <button
-            onClick={handleLogout}
-            title={collapsed ? 'Sair da conta' : undefined}
-            className="w-full text-xs text-gray-400 hover:text-red-400 hover:bg-red-500/10 py-2.5 md:py-2 rounded-lg transition-all font-medium"
-          >
-            <span className={collapsed ? 'md:hidden' : ''}>Sair da conta</span>
-            <span className={collapsed ? 'md:inline hidden' : 'hidden'}>⏻</span>
-          </button>
+          <div className={`flex gap-1 ${collapsed ? 'md:flex-col' : ''}`}>
+            <button
+              onClick={() => setTrocarSenhaAberto(true)}
+              title={collapsed ? 'Trocar minha senha' : undefined}
+              className="flex-1 text-[11px] text-gray-400 hover:text-white hover:bg-gray-700/60 py-1.5 rounded-lg transition-all font-medium"
+            >
+              <span className={collapsed ? 'md:hidden' : ''}>Trocar senha</span>
+              <span className={collapsed ? 'md:inline hidden' : 'hidden'}>🔑</span>
+            </button>
+            <button
+              onClick={handleLogout}
+              title={collapsed ? 'Sair da conta' : undefined}
+              className="flex-1 text-[11px] text-gray-400 hover:text-red-400 hover:bg-red-500/10 py-1.5 rounded-lg transition-all font-medium"
+            >
+              <span className={collapsed ? 'md:hidden' : ''}>Sair da conta</span>
+              <span className={collapsed ? 'md:inline hidden' : 'hidden'}>⏻</span>
+            </button>
+          </div>
         </div>
       </aside>
 
