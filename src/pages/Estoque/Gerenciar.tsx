@@ -130,7 +130,12 @@ export function Gerenciar() {
                 <tr key={mp.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
                   <td className="px-3 md:px-5 py-3 font-medium text-white">
                     {mp.nome}
-                    {mp.controla_estoque === false && (
+                    {mp.terceirizado && (
+                      <span className="ml-2 text-[9px] font-bold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 px-1.5 py-0.5 rounded-full align-middle">
+                        terceirizado
+                      </span>
+                    )}
+                    {mp.controla_estoque === false && !mp.terceirizado && (
                       <span className="ml-2 text-[9px] font-bold bg-gray-700 text-gray-400 px-1.5 py-0.5 rounded-full align-middle">
                         sob medida
                       </span>

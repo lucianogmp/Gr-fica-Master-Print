@@ -70,9 +70,36 @@ export function usePendentesFornecedor() {
           ((r.detalhe_placa?.acabamentos ?? []) as any[]).some(a => acabTerc.has(a.acabamento_id)));
       }
 
+      // C) produtos cuja receita (BOM) tem matéria-prima terceirizada
+      const { data: mps } = await supabase.from('materias_primas').select('id, nome, custo_unitario, fornecedor_id').eq('terceirizado', true);
+      const mpTerc = new Map<string, any>();
+      (mps ?? []).forEach((m: any) => mpTerc.set(m.id, m));
+      const bomTerc = new Map<string, { nome: string; qtd: number; custo: number; fornecedor_id: string | null }[]>();
+      let rowsC: any[] = [];
+      if (mpTerc.size > 0) {
+        const { data: pms } = await supabase.from('produto_materias').select('produto_id, materia_prima_id, quantidade').in('materia_prima_id', Array.from(mpTerc.keys()));
+        (pms ?? []).forEach((x: any) => {
+          const m = mpTerc.get(x.materia_prima_id);
+          const arr = bomTerc.get(x.produto_id) ?? [];
+          arr.push({ nome: m.nome, qtd: Number(x.quantidade) || 0, custo: Number(m.custo_unitario) || 0, fornecedor_id: m.fornecedor_id ?? null });
+          bomTerc.set(x.produto_id, arr);
+        });
+        const pids = Array.from(bomTerc.keys());
+        if (pids.length > 0) {
+          const qc = await supabase.from('venda_itens')
+            .select(`${SEL}, produtos(${PROD}), vendas!inner(${VEND})`)
+            .in('produto_id', pids)
+            .is('fechamento_id', null).neq('vendas.status', 'cancelada')
+            .order('created_at', { ascending: false }).limit(2000);
+          if (qc.error) throw qc.error;
+          rowsC = (qc.data ?? []) as any[];
+        }
+      }
+
       const mapa = new Map<string, any>();
       ((qa.data ?? []) as any[]).forEach(r => mapa.set(r.id, r));
       rowsB.forEach(r => { if (!mapa.has(r.id)) mapa.set(r.id, r); });
+      rowsC.forEach(r => { if (!mapa.has(r.id)) mapa.set(r.id, r); });
       const rows = Array.from(mapa.values());
 
       // Custo atual do produto (o mesmo que o cadastro mostra) — só dos terceirizados totais
@@ -103,6 +130,13 @@ export function usePendentesFornecedor() {
           total += Number(pr.terc_custo ?? 0) * base;
           partes.push(pr.terc_nome?.trim() || '');
           fornecedor_id = pr.terc_fornecedor_id ?? null;
+        }
+        if (!pr?.terceirizado) {
+          (bomTerc.get(r.produto_id) ?? []).forEach(b => {
+            total += b.qtd * b.custo * base;
+            partes.push(b.nome);
+            fornecedor_id = fornecedor_id ?? b.fornecedor_id;
+          });
         }
         const acabsItem = ((r.detalhe_placa?.acabamentos ?? []) as any[]).filter(a => acabTerc.has(a.acabamento_id));
         acabsItem.forEach(a => {

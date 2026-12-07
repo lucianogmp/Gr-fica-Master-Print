@@ -7,6 +7,7 @@ import { MoneyInput } from '../ui/MoneyInput';
 import { QtdInput } from '../ui/QtdInput';
 import { CategoriaSelector } from '../ui/CategoriaSelector';
 import { useMovimentos } from '../../hooks/useEstoque';
+import { useFornecedores } from '../../hooks/useFornecedores';
 import toast from 'react-hot-toast';
 
 const UNIDADES = ['un', 'kg', 'g', 'l', 'ml', 'm', 'm2', 'cm', 'folha', 'caixa', 'resma', 'par'];
@@ -23,10 +24,12 @@ type FormData = {
   saldo_inicial: string;
   saldo_atual: string;
   controla_estoque: boolean;
+  terceirizado: boolean;
+  fornecedor_id: string;
   largura_padrao_cm: string;
 };
 
-const EMPTY: FormData = { nome: '', categoria: '', unidade: 'un', custo_unitario: 0, preco_venda: 0, estoque_minimo: '', saldo_inicial: '', saldo_atual: '', controla_estoque: true, largura_padrao_cm: '' };
+const EMPTY: FormData = { nome: '', categoria: '', unidade: 'un', custo_unitario: 0, preco_venda: 0, estoque_minimo: '', saldo_inicial: '', saldo_atual: '', controla_estoque: true, terceirizado: false, fornecedor_id: '', largura_padrao_cm: '' };
 
 interface ModalMPProps {
   open: boolean;
@@ -39,6 +42,8 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
   const [form, setForm] = useState<FormData>(EMPTY);
   const [salvando, setSalvando] = useState(false);
   const { registrar: registrarMovimento } = useMovimentos();
+  const fornQ = useFornecedores() as any;
+  const fornecedores: { id: string; nome: string; ativo?: boolean }[] = fornQ.data ?? fornQ.fornecedores ?? [];
 
   useEffect(() => {
     if (editando) {
@@ -52,6 +57,8 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
         saldo_inicial:  '',
         saldo_atual:    String(editando.saldo ?? 0),
         controla_estoque: editando.controla_estoque !== false, // itens antigos sem esse campo continuam controlando
+        terceirizado: !!editando.terceirizado,
+        fornecedor_id: editando.fornecedor_id ?? '',
         largura_padrao_cm: editando.largura_padrao_cm != null ? String(editando.largura_padrao_cm) : '',
       });
     } else {
@@ -59,7 +66,7 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
     }
   }, [editando, open]);
 
-  function set(field: Exclude<keyof FormData, 'custo_unitario' | 'preco_venda' | 'controla_estoque'>, val: string) {
+  function set(field: Exclude<keyof FormData, 'custo_unitario' | 'preco_venda' | 'controla_estoque' | 'terceirizado'>, val: string) {
     setForm(f => ({ ...f, [field]: val }));
   }
   function setCustoUnitario(val: number) {
@@ -83,6 +90,8 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
         custo_unitario: form.custo_unitario || 0,
         preco_venda: form.preco_venda || null,
         controla_estoque: form.controla_estoque,
+        terceirizado: form.terceirizado,
+        fornecedor_id: form.terceirizado && form.fornecedor_id ? form.fornecedor_id : null,
         largura_padrao_cm: form.unidade === 'm2' && form.largura_padrao_cm
           ? parseFloat(form.largura_padrao_cm) || null
           : null,
@@ -155,6 +164,27 @@ export function ModalMP({ open, editando, onClose, onSalvar }: ModalMPProps) {
             <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${form.controla_estoque ? 'left-5.5' : 'left-0.5'}`}
               style={{ left: form.controla_estoque ? 22 : 2 }} />
           </button>
+        </div>
+
+        {/* Terceirizado: material comprado pronto de fornecedor (ex.: vinil impresso). */}
+        <div className="bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-white">Terceirizado?</p>
+              <p className="text-[10px] text-gray-500">Comprado pronto de fornecedor. Não controla estoque e entra no Fechamento de fornecedor.</p>
+            </div>
+            <button type="button"
+              onClick={() => setForm(f => ({ ...f, terceirizado: !f.terceirizado, controla_estoque: f.terceirizado ? f.controla_estoque : false }))}
+              className={`w-11 h-6 rounded-full relative transition-all flex-shrink-0 ${form.terceirizado ? 'bg-yellow-600' : 'bg-gray-700'}`}>
+              <div className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ left: form.terceirizado ? 22 : 2 }} />
+            </button>
+          </div>
+          {form.terceirizado && (
+            <Field label="Fornecedor padrão (opcional — dá pra trocar no fechamento)">
+              <DarkSelect value={form.fornecedor_id} onChange={v => setForm(f => ({ ...f, fornecedor_id: v || '' }))} searchable placeholder="Sem fornecedor fixo"
+                options={fornecedores.filter(f => f.ativo !== false).map(f => ({ value: f.id, label: f.nome }))} />
+            </Field>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-2 md:gap-4">

@@ -15,6 +15,10 @@ export interface MateriaPrima {
    * entra em alertas de estoque baixo/zerado nem exige quantidade. Padrão
    * true pra manter o comportamento de sempre em itens já cadastrados. */
   controla_estoque: boolean;
+  /** Matéria-prima comprada pronta de fornecedor (ex.: vinil impresso). Não controla estoque; entra no Fechamento de fornecedor. */
+  terceirizado?: boolean;
+  /** Fornecedor padrão (opcional) — pode ser trocado no fechamento. */
+  fornecedor_id?: string | null;
   /** Largura fixa do rolo/bobina em cm (ex: 61, 70, 100, 127) — só relevante
    * pra unidade 'rolo' ou 'm2'. Evita redigitar a largura toda vez que
    * registra um movimento; a calculadora de m² já vem preenchida com isso. */
