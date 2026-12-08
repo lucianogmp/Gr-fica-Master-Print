@@ -14,7 +14,7 @@ import { ehDiaUtil } from '../../lib/diasUteis';
 const fmtBRL = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtN = (v: number, d = 1) => v.toLocaleString('pt-BR', { maximumFractionDigits: d });
 const IN = 'bg-[#1f2937] border border-gray-700 rounded-lg px-2 py-1.5 text-white text-base md:text-xs focus:outline-none focus:border-blue-500';
-const CARD = 'bg-[#1a2332] border border-gray-800 rounded-xl p-3 md:p-4';
+const CARD = 'bg-[#1a2332] border border-gray-800 rounded-xl p-3';
 const DIAS_SEM_RESPOSTA = 30; // orçamento enviado há mais que isso sem resposta conta como perdido
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -36,9 +36,9 @@ function Barra({ pct, cor = 'bg-green-500' }: { pct: number; cor?: string }) {
 }
 function Kpi({ label, valor, sub, cor = 'text-white' }: { label: string; valor: string; sub?: string; cor?: string }) {
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-lg px-3 py-2">
+    <div className="bg-[#111827] border border-gray-800 rounded-lg px-2.5 py-1.5">
       <div className="text-[10px] font-bold text-gray-500 uppercase">{label}</div>
-      <div className={`text-lg font-black ${cor}`}>{valor}</div>
+      <div className={`text-base font-black ${cor}`}>{valor}</div>
       {sub && <div className="text-[10px] text-gray-500">{sub}</div>}
     </div>
   );
@@ -49,7 +49,8 @@ export function MetasFunil() {
   const [mes, setMes] = useState(() => new Date().toISOString().slice(0, 7));
   const { data: dash } = useDashboardData(mes);
   const { totalGeral } = useSaldoContas();
-  const { meta: metaLucro, salvar: salvarMeta } = useMetaLucro();
+  const { meta: metaLucro, pct: minhaPct, salvar: salvarMeta } = useMetaLucro();
+  const p = minhaPct / 100; // minha participação nos lucros (a meta de lucro é a MINHA parte)
   const { data: orcs = [] } = useOrcamentosFunil();
 
   const fixos = dash?.custoFixoTotal ?? 0;
@@ -62,13 +63,15 @@ export function MetasFunil() {
   const [lucroIn, setLucroIn] = useState(0);
   const [fatIn, setFatIn] = useState(0);
   useEffect(() => { setLucroIn(metaLucro); }, [metaLucro]);
-  const fatDe = (l: number) => (margem > 0 ? (l + fixos) / margem : 0);
-  const lucroDe = (f: number) => f * margem - fixos;
+  // lucro da empresa necessário = minha meta ÷ minha participação; faturamento = (lucro da empresa + fixos) ÷ margem
+  const fatDe = (l: number) => (margem > 0 ? (l / p + fixos) / margem : 0);
+  const lucroDe = (f: number) => (f * margem - fixos) * p;
   useEffect(() => { setFatIn(Math.round(fatDe(lucroIn) * 100) / 100); /* eslint-disable-next-line */ }, [lucroIn, margem, fixos]);
   const sujo = Math.abs(lucroIn - metaLucro) > 0.004;
 
   const metaFat = fatDe(lucroIn);
-  const lucroReal = dash?.lucroMes ?? 0;
+  const lucroEmpresaReal = dash?.lucroMes ?? 0;
+  const lucroReal = lucroEmpresaReal * p; // minha parte do lucro do mês
 
   // ── ritmo: dias úteis que faltam no mês ──
   const hoje = iso(new Date());
@@ -116,7 +119,7 @@ export function MetasFunil() {
   const porDia = (x: number) => (diasRest > 0 ? x / diasRest : 0);
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
+    <div className="p-4 md:p-6 space-y-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><Target className="w-5 h-5 md:w-6 md:h-6 text-green-400" /> Metas e Funil</h1>
         <MonthInput value={mes} onChange={setMes} />
@@ -127,7 +130,7 @@ export function MetasFunil() {
         <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Meta do mês</h2>
         <div className="flex items-end gap-3 flex-wrap mb-3">
           <label className="block">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Meta de lucro</span>
+            <span className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Meta de lucro (minha parte{minhaPct < 100 ? ` · ${fmtN(minhaPct, 0)}%` : ''})</span>
             <MoneyInput value={lucroIn} onChange={setLucroIn} className={IN} style={{ width: 130 }} />
           </label>
           <label className="block">
@@ -141,17 +144,17 @@ export function MetasFunil() {
           )}
         </div>
         <p className="text-[10px] text-gray-500 mb-3">
-          Os dois campos andam juntos: faturamento = (lucro + custos fixos {fmtBRL(fixos)}) ÷ margem de contribuição {fmtN(margem * 100)}%. Mude um e o outro acompanha.
+          Os dois campos andam juntos: faturamento = (lucro da empresa + custos fixos {fmtBRL(fixos)}) ÷ margem de contribuição {fmtN(margem * 100)}%.{minhaPct < 100 ? ` A meta de lucro é a sua parte (${fmtN(minhaPct, 0)}%): a empresa precisa lucrar ${fmtBRL(lucroIn / p)} no total.` : ''}
         </p>
         {margem <= 0 && (
           <div className="flex items-center gap-2 text-xs text-yellow-400 mb-3"><AlertTriangle className="w-3.5 h-3.5" /> Sem margem de contribuição calculada ainda — a meta de faturamento não pode ser derivada.</div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
           <Kpi label="Ponto de equilíbrio" valor={fmtBRL(pontoEq)} sub="faturamento p/ cobrir os custos" />
           <Kpi label="Meta de faturamento" valor={fmtBRL(metaFat)} sub={`lucro de ${fmtBRL(lucroIn)}`} cor="text-green-400" />
           <Kpi label="Faturado no mês" valor={fmtBRL(receita)} sub={metaFat > 0 ? `${fmtN((receita / metaFat) * 100, 0)}% da meta` : undefined} />
-          <Kpi label="Lucro do mês" valor={fmtBRL(lucroReal)} sub={lucroIn > 0 ? `${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : undefined} cor={lucroReal >= 0 ? 'text-green-400' : 'text-red-400'} />
+          <Kpi label={minhaPct < 100 ? `Meu lucro do mês (${fmtN(minhaPct, 0)}%)` : 'Lucro do mês'} valor={fmtBRL(lucroReal)} sub={minhaPct < 100 ? `empresa: ${fmtBRL(lucroEmpresaReal)}${lucroIn > 0 ? ` · ${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : ''}` : (lucroIn > 0 ? `${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : undefined)} cor={lucroReal >= 0 ? 'text-green-400' : 'text-red-400'} />
         </div>
         <div className="space-y-2">
           <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span>Faturamento</span><span>{fmtBRL(receita)} / {fmtBRL(metaFat)}</span></div><Barra pct={metaFat > 0 ? (receita / metaFat) * 100 : 0} /></div>
@@ -243,63 +246,60 @@ function SociosCard({ lucroMes, caixaTotal }: { lucroMes: number; caixaTotal: nu
   const setSocio = (i: number, p: Partial<Socio>) => setSocios(l => l.map((s, j) => (j === i ? { ...s, ...p } : s)));
 
   if (isLoading) return null;
+  const setEu = (i: number) => setSocios(l => l.map((s, j) => ({ ...s, eu: j === i })));
   return (
     <div className={CARD}>
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+      <div className="flex items-center gap-3 flex-wrap mb-2">
         <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> Sócios e divisão de lucro <span className="text-[9px] normal-case text-gray-600">(só o dono vê)</span></h2>
-        <label className="flex items-center gap-2 text-xs font-bold text-gray-300 cursor-pointer">
-          <input type="checkbox" checked={tem} onChange={e => { setTem(e.target.checked); if (e.target.checked && socios.length === 0) setSocios([{ nome: 'Eu', pct: 100 }]); }} />
-          A empresa tem sócios
+        <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 cursor-pointer">
+          <input type="checkbox" checked={tem} onChange={e => { setTem(e.target.checked); if (e.target.checked && socios.length === 0) setSocios([{ nome: 'Eu', pct: 100, eu: true }]); }} />
+          Tem sócios
         </label>
+        {tem && (
+          <>
+            <button onClick={() => setSocios(l => [...l, { nome: '', pct: 0 }])} className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg"><Plus className="w-3 h-3" /> Sócio</button>
+            <span className={`text-[10px] font-bold ${somaOk ? 'text-green-400' : 'text-red-400'}`}>Soma {fmtN(soma, 2)}% {somaOk ? '✓' : '— precisa fechar 100%'}</span>
+            <label className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 uppercase ml-auto">
+              Reserva do caixa
+              <MoneyInput value={reserva} onChange={setReserva} className={IN} style={{ width: 100 }} />
+            </label>
+          </>
+        )}
       </div>
 
       {!tem ? (
-        <p className="text-xs text-gray-500">Marque acima se existe divisão de lucro com sócios. Dá para cadastrar quantos sócios e que percentual cada um tem.</p>
+        <p className="text-xs text-gray-500">Marque "Tem sócios" se existe divisão de lucro. Você define quantos sócios e o percentual de cada um.</p>
       ) : (
         <>
-          <div className="space-y-1.5 mb-2">
-            {socios.map((s, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <input value={s.nome} onChange={e => setSocio(i, { nome: e.target.value })} placeholder="Nome do sócio" className={`${IN} w-48`} />
-                <PctInput value={s.pct} onChange={v => setSocio(i, { pct: v })} className={IN} style={{ width: 80 }} />
-                <button onClick={() => setSocios(l => l.filter((_, j) => j !== i))} className="text-gray-500 hover:text-red-400" title="Remover sócio"><Trash2 className="w-3.5 h-3.5" /></button>
-              </div>
-            ))}
+          <div className="flex flex-wrap gap-2 mb-2">
+            {socios.map((s, i) => {
+              const parte = somaOk ? Math.round(disponivel * Number(s.pct)) / 100 : null;
+              return (
+                <div key={i} className="flex items-center gap-1.5 bg-[#111827] border border-gray-800 rounded-lg px-2 py-1.5">
+                  <input value={s.nome} onChange={e => setSocio(i, { nome: e.target.value })} placeholder="Nome" className={`${IN} w-28`} />
+                  <PctInput value={s.pct} onChange={v => setSocio(i, { pct: v })} className={IN} style={{ width: 64 }} />
+                  <label className="flex items-center gap-1 text-[10px] text-gray-400 cursor-pointer" title="Marque quem é você: a meta de lucro é a sua parte">
+                    <input type="radio" name="socio-eu" checked={!!s.eu} onChange={() => setEu(i)} /> eu
+                  </label>
+                  {parte != null && <span className="text-sm font-black text-white pl-1">{fmtBRL(parte)}</span>}
+                  <button onClick={() => setSocios(l => l.filter((_, j) => j !== i))} className="text-gray-500 hover:text-red-400" title="Remover sócio"><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+              );
+            })}
           </div>
-          <div className="flex items-center gap-3 flex-wrap mb-3">
-            <button onClick={() => setSocios(l => [...l, { nome: '', pct: 0 }])} className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg"><Plus className="w-3 h-3" /> Adicionar sócio</button>
-            <span className={`text-[10px] font-bold ${somaOk ? 'text-green-400' : 'text-red-400'}`}>Soma: {fmtN(soma, 2)}% {somaOk ? '✓' : '— precisa fechar 100%'}</span>
-            <label className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 uppercase ml-auto">
-              Reserva que fica no caixa da empresa
-              <MoneyInput value={reserva} onChange={setReserva} className={IN} style={{ width: 110 }} />
-            </label>
-          </div>
-
-          <div className="bg-[#111827] border border-gray-800 rounded-lg p-3">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
-              <Kpi label="Lucro do mês" valor={fmtBRL(lucroMes)} cor={lucroMes >= 0 ? 'text-green-400' : 'text-red-400'} />
-              <Kpi label="Saldo total das contas" valor={fmtBRL(caixaTotal)} />
-              <Kpi label="Reserva da empresa" valor={fmtBRL(reserva)} />
-              <Kpi label="Disponível para dividir" valor={fmtBRL(disponivel)} sub="saldo − reserva" cor="text-blue-400" />
-            </div>
-            {somaOk && socios.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {socios.map((s, i) => (
-                  <div key={i} className="flex-1 min-w-[140px] bg-[#1a2332] border border-gray-800 rounded-lg px-3 py-2">
-                    <div className="text-[10px] font-bold text-gray-500 uppercase">{s.nome || 'Sócio'} · {fmtN(s.pct, 2)}%</div>
-                    <div className="text-base font-black text-white">{fmtBRL(Math.round(disponivel * s.pct) / 100)}</div>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <Kpi label="Lucro do mês (empresa)" valor={fmtBRL(lucroMes)} cor={lucroMes >= 0 ? 'text-green-400' : 'text-red-400'} />
+            <Kpi label="Saldo total das contas" valor={fmtBRL(caixaTotal)} />
+            <Kpi label="Reserva da empresa" valor={fmtBRL(reserva)} />
+            <Kpi label="Disponível para dividir" valor={fmtBRL(disponivel)} sub="saldo − reserva" cor="text-blue-400" />
           </div>
         </>
       )}
 
       {sujo && (
-        <button disabled={tem && !somaOk} onClick={() => salvar({ tem_socios: tem, socios: tem ? socios.filter(s => s.nome.trim()) : socios, reserva_caixa: reserva })}
-          className="mt-3 flex items-center gap-1 text-xs font-bold px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg">
-          <Save className="w-3.5 h-3.5" /> Salvar sócios
+        <button disabled={tem && (!somaOk || !socios.some(s => s.eu))} onClick={() => salvar({ tem_socios: tem, socios: tem ? socios.filter(s => s.nome.trim()) : socios, reserva_caixa: reserva })}
+          className="mt-2 flex items-center gap-1 text-xs font-bold px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg">
+          <Save className="w-3.5 h-3.5" /> Salvar sócios{tem && !socios.some(s => s.eu) ? ' (marque qual sócio é você)' : ''}
         </button>
       )}
     </div>

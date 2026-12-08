@@ -2,16 +2,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 
-export interface Socio { nome: string; pct: number }
+export interface Socio { nome: string; pct: number; /** é o próprio dono (a meta de lucro é a parte dele) */ eu?: boolean }
 export interface SociosConfig { tem_socios: boolean; socios: Socio[]; reserva_caixa: number }
 
 export function useMetaLucro() {
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ['metas-config'],
-    queryFn: async (): Promise<number> => {
-      const { data } = await supabase.from('metas_config').select('meta_lucro_mensal').eq('id', 'default').maybeSingle();
-      return Number(data?.meta_lucro_mensal ?? 0);
+    queryFn: async (): Promise<{ meta: number; pct: number }> => {
+      const { data } = await supabase.from('metas_config').select('meta_lucro_mensal, minha_participacao_pct').eq('id', 'default').maybeSingle();
+      return { meta: Number(data?.meta_lucro_mensal ?? 0), pct: Number(data?.minha_participacao_pct ?? 100) || 100 };
     },
   });
   const salvar = useMutation({
@@ -22,7 +22,7 @@ export function useMetaLucro() {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['metas-config'] }); toast.success('Meta salva'); },
     onError: (e: any) => toast.error(e.message),
   });
-  return { meta: q.data ?? 0, isLoading: q.isLoading, salvar: salvar.mutateAsync };
+  return { meta: q.data?.meta ?? 0, pct: q.data?.pct ?? 100, isLoading: q.isLoading, salvar: salvar.mutateAsync };
 }
 
 export function useSocios(habilitado: boolean) {
@@ -43,8 +43,12 @@ export function useSocios(habilitado: boolean) {
     mutationFn: async (c: SociosConfig) => {
       const { error } = await supabase.from('socios_config').upsert({ id: 'default', ...c, updated_at: new Date().toISOString() });
       if (error) throw error;
+      // a participação do dono vale pra meta de lucro (a meta é a parte dele, não a da empresa toda)
+      const eu = c.tem_socios ? c.socios.find(x => x.eu) : undefined;
+      const { error: e2 } = await supabase.from('metas_config').upsert({ id: 'default', minha_participacao_pct: eu && eu.pct > 0 ? eu.pct : 100 });
+      if (e2) throw e2;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['socios-config'] }); toast.success('Sócios salvos'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['socios-config'] }); qc.invalidateQueries({ queryKey: ['metas-config'] }); toast.success('Sócios salvos'); },
     onError: (e: any) => toast.error(e.message),
   });
   return { config: q.data, isLoading: q.isLoading, salvar: salvar.mutateAsync };
