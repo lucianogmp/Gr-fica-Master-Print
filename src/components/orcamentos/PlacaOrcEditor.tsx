@@ -195,7 +195,13 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
   const custoAdaptacao = Math.max(0, adaptacaoCusto);
 
   const custoTotal = custoMaterial + (possuiArmacao ? custoSerralheria : 0) + custoAdaptacao + custoAcabamentos + custoInstalacao;
-  const precoSugerido = custoTotal * (1 + margem / 100);
+  // Material pelo PREÇO DE VENDA cadastrado no produto (R$/m² × área), igual ao orçamento normal;
+  // a margem incide só nos demais custos (serralheria, acabamentos, instalação, extras).
+  // Sem preço de venda no produto, cai no custo + margem.
+  const precoM2Material = Number((material as any)?.preco_venda ?? 0);
+  const outrosCustos = custoTotal - custoMaterial;
+  const precoMaterial = precoM2Material > 0 ? precoM2Material * area : custoMaterial * (1 + margem / 100);
+  const precoSugerido = precoMaterial + outrosCustos * (1 + margem / 100);
   const precoFinal = precoFinalManual ?? precoSugerido;
   const lucro = precoFinal - custoTotal;
   const margemReal = precoFinal > 0 ? (lucro / precoFinal) * 100 : 0;
@@ -605,9 +611,15 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                 </div>
                 <div className="border-t border-gray-800 my-3.5" />
                 <div className="flex justify-between text-sm mb-1.5">
-                  <span className="text-gray-400">Margem</span>
-                  <span className="text-gray-300">{margem}%</span>
+                  <span className="text-gray-400">{precoM2Material > 0 ? 'Material (preço de venda)' : 'Margem'}</span>
+                  <span className="text-gray-300">{precoM2Material > 0 ? `${fmtBRL(precoMaterial)} (${fmtBRL(precoM2Material)}/m²)` : `${margem}%`}</span>
                 </div>
+                {precoM2Material > 0 && (
+                  <div className="flex justify-between text-sm mb-1.5">
+                    <span className="text-gray-400">Margem sobre os demais custos</span>
+                    <span className="text-gray-300">{margem}%</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm mb-3">
                   <span className="text-gray-400">Preço sugerido</span>
                   <span className="text-gray-300">{fmtBRL(precoSugerido)}</span>
