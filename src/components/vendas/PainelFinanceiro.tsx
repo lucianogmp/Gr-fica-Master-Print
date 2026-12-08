@@ -314,8 +314,8 @@ export function PainelFinanceiro({
         <div className="w-px h-4 bg-gray-700 flex-shrink-0 max-md:hidden" />
 
         <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap md:flex-nowrap md:flex-shrink-0">
-          <span className="text-[10px] text-gray-500 uppercase">{vendedorPainel ? 'Recebido' : 'Recebido líquido'}</span>
-          <span className="text-xs font-black text-green-400">{fmtBRL(vendedorPainel ? pagamentos.reduce((a, p) => a + Number(p.valor), 0) : valorLiquidoPago)}</span>
+          <span className="text-[10px] text-gray-500 uppercase">Recebido líquido</span>
+          <span className="text-xs font-black text-green-400">{fmtBRL(valorLiquidoPago)}</span>
           {quitado ? (
             <span className="text-xs font-black text-green-400">QUITADO ✓</span>
           ) : (
@@ -326,8 +326,8 @@ export function PainelFinanceiro({
         <div className="flex-1 hidden md:block" />
 
         <span className="text-xl font-black text-green-400 flex-shrink-0 max-md:ml-auto" title={!vendedorPainel && taxaPrevista > 0 ? 'Total já descontando a taxa da maquininha das parcelas' : undefined}>
-          {fmtBRL(vendedorPainel ? totalBase : totalComTaxas)}
-          {!vendedorPainel && (taxaTotalAbsorvida + taxaPrevista) > 0.004 && (
+          {fmtBRL(totalComTaxas)}
+          {(taxaTotalAbsorvida + taxaPrevista) > 0.004 && (
             <span className="ml-1 text-[10px] font-normal text-gray-500 line-through">{fmtBRL(totalBase)}</span>
           )}
         </span>
