@@ -132,6 +132,7 @@ export function PainelFinanceiro({
   onDescontoChange, onFreteChange, onTaxaChange,
   onRascunhosChange, onReabrirPagamento, carregandoPagamentos, isSalvando, vencimentoPadrao,
 }: Props) {
+  const { isVendedor: vendedorPainel } = useRole(); // vendedor não vê a taxa da maquininha (o sistema calcula e lança sozinho)
   const [modoDesconto, setModoDesconto] = useState<'valor' | 'pct'>('valor');
   const [descontoValorLocal, setDescontoValorLocal] = useState(() => subtotal > 0 ? subtotal * (desconto / 100) : 0);
 
@@ -313,8 +314,8 @@ export function PainelFinanceiro({
         <div className="w-px h-4 bg-gray-700 flex-shrink-0 max-md:hidden" />
 
         <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap md:flex-nowrap md:flex-shrink-0">
-          <span className="text-[10px] text-gray-500 uppercase">Recebido líquido</span>
-          <span className="text-xs font-black text-green-400">{fmtBRL(valorLiquidoPago)}</span>
+          <span className="text-[10px] text-gray-500 uppercase">{vendedorPainel ? 'Recebido' : 'Recebido líquido'}</span>
+          <span className="text-xs font-black text-green-400">{fmtBRL(vendedorPainel ? pagamentos.reduce((a, p) => a + Number(p.valor), 0) : valorLiquidoPago)}</span>
           {quitado ? (
             <span className="text-xs font-black text-green-400">QUITADO ✓</span>
           ) : (
@@ -324,9 +325,9 @@ export function PainelFinanceiro({
 
         <div className="flex-1 hidden md:block" />
 
-        <span className="text-xl font-black text-green-400 flex-shrink-0 max-md:ml-auto" title={taxaPrevista > 0 ? 'Total já descontando a taxa da maquininha das parcelas' : undefined}>
-          {fmtBRL(totalComTaxas)}
-          {(taxaTotalAbsorvida + taxaPrevista) > 0.004 && (
+        <span className="text-xl font-black text-green-400 flex-shrink-0 max-md:ml-auto" title={!vendedorPainel && taxaPrevista > 0 ? 'Total já descontando a taxa da maquininha das parcelas' : undefined}>
+          {fmtBRL(vendedorPainel ? totalBase : totalComTaxas)}
+          {!vendedorPainel && (taxaTotalAbsorvida + taxaPrevista) > 0.004 && (
             <span className="ml-1 text-[10px] font-normal text-gray-500 line-through">{fmtBRL(totalBase)}</span>
           )}
         </span>
@@ -503,10 +504,10 @@ function LinhaRascunho({ indice, total, linha, contas, formas, onChange, onRemov
             options={Array.from({ length: maxParcelas }, (_, idx) => {
               const n = idx + 1;
               const t = getTaxaParcela(formaSelecionada, n);
-              return { value: String(n), label: `${n}x${t > 0 ? ` · maquininha cobra ${fmtPct(t)}% de você` : ' · sem taxa pra você'}` };
+              return { value: String(n), label: isVendedor ? `${n}x` : `${n}x${t > 0 ? ` · maquininha cobra ${fmtPct(t)}% de você` : ' · sem taxa pra você'}` };
             })}
             className="w-full sm:w-44" />
-          {taxaPct > 0 && (
+          {!isVendedor && taxaPct > 0 && (
             <span className="text-[10px] text-red-400">
               maquininha cobra {fmtPct(taxaPct)}% de você: -{fmtBRL(taxaValor)} · você recebe {fmtBRL(Number(linha.valor || 0) - taxaValor)}
             </span>
@@ -514,7 +515,7 @@ function LinhaRascunho({ indice, total, linha, contas, formas, onChange, onRemov
         </div>
       )}
       {/* Formas que não parcelam (ex: débito) também têm taxa — aparece direto aqui */}
-      {!(permiteParc && maxParcelas > 1) && taxaPct > 0 && (
+      {!isVendedor && !(permiteParc && maxParcelas > 1) && taxaPct > 0 && (
         <div className="col-span-7 -mt-1 pl-[2.2rem]">
           <span className="text-[10px] text-red-400">
             maquininha cobra {fmtPct(taxaPct)}% de você: -{fmtBRL(taxaValor)} · você recebe {fmtBRL(Number(linha.valor || 0) - taxaValor)}
