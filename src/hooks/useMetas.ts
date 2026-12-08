@@ -50,7 +50,7 @@ export function useSocios(habilitado: boolean) {
   return { config: q.data, isLoading: q.isLoading, salvar: salvar.mutateAsync };
 }
 
-export interface OrcFunil { id: string; numero: number | null; cliente_nome: string; status: string; total: number; created_at: string }
+export interface OrcFunil { id: string; numero: number | null; cliente_nome: string; status: string; total: number; created_at: string; expirado?: boolean }
 
 /** Orçamentos dos últimos 12 meses (pra taxa de conversão e lista de parados). */
 export function useOrcamentosFunil() {
@@ -62,7 +62,11 @@ export function useOrcamentosFunil() {
         .select('id, numero, cliente_nome, status, total, created_at')
         .gte('created_at', desde.toISOString()).order('created_at', { ascending: false }).limit(5000);
       if (error) throw error;
-      return (data ?? []) as OrcFunil[];
+      // Orçamentos já apagados automaticamente (30+ dias sem resposta) continuam contando como "sem resposta"
+      const { data: exp } = await supabase.from('orcamentos_expirados')
+        .select('id, numero, cliente_nome, status, total, created_at').gte('created_at', desde.toISOString()).limit(5000);
+      const expirados = ((exp ?? []) as OrcFunil[]).map(o => ({ ...o, status: o.status === 'rascunho' ? 'rascunho' : o.status === 'recusado' ? 'recusado' : 'enviado', expirado: true }));
+      return [...((data ?? []) as OrcFunil[]), ...expirados];
     },
     staleTime: 1000 * 60,
   });

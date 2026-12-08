@@ -103,7 +103,7 @@ export function MetasFunil() {
     const corte = (meses: number) => { const d = new Date(`${mes}-01T12:00:00`); d.setMonth(d.getMonth() - (meses - 1)); return iso(d).slice(0, 7); };
     const ult = (meses: number) => orcs.filter(o => o.created_at.slice(0, 7) >= corte(meses) && o.created_at.slice(0, 7) <= mes);
     const parados = orcs
-      .filter(o => o.status === 'enviado')
+      .filter(o => o.status === 'enviado' && !o.expirado)
       .map(o => ({ ...o, dias: Math.floor((agora - new Date(o.created_at).getTime()) / 86400000) }))
       .filter(o => o.dias >= 3 && o.dias <= DIAS_SEM_RESPOSTA)
       .sort((a, b) => b.dias - a.dias);
@@ -116,9 +116,9 @@ export function MetasFunil() {
   const porDia = (x: number) => (diasRest > 0 ? x / diasRest : 0);
 
   return (
-    <div className="p-3 md:p-6 space-y-4 max-w-6xl mx-auto">
+    <div className="p-4 md:p-6 space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-lg font-black text-white flex items-center gap-2"><Target className="w-5 h-5 text-green-400" /> Metas e Funil</h1>
+        <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2"><Target className="w-5 h-5 md:w-6 md:h-6 text-green-400" /> Metas e Funil</h1>
         <MonthInput value={mes} onChange={setMes} />
       </div>
 
@@ -203,7 +203,7 @@ export function MetasFunil() {
           </table>
         </div>
         <p className="text-[10px] text-gray-500 mt-2">
-          Conversão = aprovados ÷ (aprovados + recusados + sem resposta). "Sem resposta" = enviado há mais de {DIAS_SEM_RESPOSTA} dias sem virar venda (conta como perdido). Rascunhos não entram.
+          Conversão = aprovados ÷ (aprovados + recusados + sem resposta). "Sem resposta" = enviado há mais de {DIAS_SEM_RESPOSTA} dias sem virar venda (conta como perdido). Rascunhos não entram. Orçamentos não aprovados são apagados do sistema depois de {DIAS_SEM_RESPOSTA} dias sem alteração, mas continuam contando aqui.
         </p>
 
         {funil.parados.length > 0 && (
