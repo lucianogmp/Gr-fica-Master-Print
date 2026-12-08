@@ -45,6 +45,7 @@ export const PERMISSOES_MENU: GrupoPermissao[] = [
     { rota: '/financeiro/simulador-impostos', label: 'Simulador de Impostos (teste)' },
     { rota: '/financeiro/fornecedores-fechamento', label: 'Fechar Fornecedor' },
     { rota: '/financeiro/resumo',       label: 'Resumo Financeiro' },
+    { rota: '/financeiro/metas',        label: 'Metas e Funil' },
   ]},
   { grupo: 'Produtos', itens: [
     { rota: '/produtos',            label: 'Produtos (geral)' },

@@ -38,7 +38,7 @@ import {
   Boxes, GitCompare, TrendingUp, FileBarChart2,
   DollarSign as DollarSignIcon,
   FileUp, PanelLeftClose, PanelLeftOpen, CalendarHeart,
-  Globe, Calculator,
+  Globe, Calculator, Target,
 } from 'lucide-react';
 
 const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
@@ -133,6 +133,7 @@ const ALL_MENU: MenuItem[] = [
       { path: '/financeiro/fornecedores-fechamento', label: 'Fechar Fornecedor', icon: Truck },
       { path: '/financeiro/fluxo-caixa',  label: 'Fluxo de Caixa',    icon: TrendingUp },
       { path: '/financeiro/resumo',       label: 'Resumo Financeiro',  icon: PieChart },
+      { path: '/financeiro/metas',        label: 'Metas e Funil',      icon: Target },
     ],
   },
 

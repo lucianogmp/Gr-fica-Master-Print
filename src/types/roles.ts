@@ -45,6 +45,7 @@ export const ROUTE_PERMISSIONS: Record<string, Role[]> = {
   '/financeiro/fluxo-caixa':   ['dono', 'admin', 'financeiro', 'vendedor'],
   '/financeiro/conciliacao':   ['dono', 'admin', 'financeiro'],
   '/financeiro/resumo':        ['dono', 'admin', 'financeiro'],
+  '/financeiro/metas':         ['dono', 'admin'],
 
   // ── Produtos ──
   // vendedor só consulta Catálogo e Kits (sem editar) — sem acesso a

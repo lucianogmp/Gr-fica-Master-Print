@@ -41,6 +41,7 @@ const FinanceiroReceber     = lazy(() => import('../pages/Financeiro/ContasReceb
 const FinanceiroPagar       = lazy(() => import('../pages/Financeiro/ContasPagar').then(m => ({ default: m.ContasPagar })));
 const FinanceiroFluxo       = lazy(() => import('../pages/Financeiro/FluxoCaixa').then(m => ({ default: m.FluxoCaixa })));
 const FinanceiroConciliacao = lazy(() => import('../pages/Financeiro/ConciliacaoBancaria').then(m => ({ default: m.ConciliacaoBancaria })));
+const FinanceiroMetas       = lazy(() => import('../pages/Financeiro/MetasFunil').then(m => ({ default: m.MetasFunil })));
 const FinanceiroResumo      = lazy(() => import('../pages/Financeiro/ResumoFinanceiro').then(m => ({ default: m.ResumoFinanceiro })));
 
 // ─── Produtos (sub-rotas) ────────────────────────────────────────────────────
@@ -189,6 +190,7 @@ export function AppRoutes() {
           <Route path="financeiro/conciliacao" element={<PR rota="/financeiro/conciliacao"><FinanceiroConciliacao /></PR>} />
           <Route path="financeiro/simulador-impostos" element={<PR rota="/financeiro/simulador-impostos"><SimuladorImpostos /></PR>} />
           <Route path="financeiro/fornecedores-fechamento" element={<PR rota="/financeiro/fornecedores-fechamento"><FechamentoFornecedor /></PR>} />
+          <Route path="financeiro/metas"       element={<PR rota="/financeiro/metas"><FinanceiroMetas /></PR>} />
           <Route path="financeiro/resumo"      element={<PR rota="/financeiro/resumo"><FinanceiroResumo /></PR>} />
 
           {/* ── Produtos ── */}
