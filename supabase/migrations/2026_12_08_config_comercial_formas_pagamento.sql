@@ -1,0 +1,3 @@
+-- Vendedor não lê `configuracoes` (RLS dono/admin) e a RPC obter_config_comercial não devolvia
+-- `formas_pagamento`: a venda dele saía sem taxa de maquininha. Passa a devolver as formas (taxas e prazos).
+-- (função completa aplicada no banco; só a chave 'formas_pagamento' foi acrescentada à lista)
