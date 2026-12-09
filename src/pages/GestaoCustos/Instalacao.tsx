@@ -70,7 +70,7 @@ export function Instalacao() {
       </div>
 
       <div className={card}>
-        <div className="text-xs font-bold text-gray-300 uppercase">Deslocamento de bike (valor fixo por faixa)</div>
+        <div className="text-xs font-bold text-gray-300 uppercase">Deslocamento de bicicleta (valor fixo por faixa)</div>
         <div className="flex flex-wrap items-end gap-3">
           <div><label className={LABEL}>Até 2 km</label><MoneyInput value={f.b2} onChange={set('b2')} className={`${IN} w-24`} /></div>
           <div><label className={LABEL}>Até 4 km</label><MoneyInput value={f.b4} onChange={set('b4')} className={`${IN} w-24`} /></div>

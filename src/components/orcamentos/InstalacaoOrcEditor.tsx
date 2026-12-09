@@ -1,4 +1,4 @@
-// Item "Instalação externa": mão de obra por hora + deslocamento (bike por faixa de km, ou carro por km/consumo).
+// Item "Instalação externa": mão de obra por hora + deslocamento (bicicleta por faixa de km, ou carro por km/consumo).
 // Os valores vêm de Gestão de Custos → Instalação; aqui só se informa horas, meio e km.
 import { useState } from 'react';
 import { Truck, Check, X } from 'lucide-react';
@@ -11,18 +11,20 @@ import {
 } from '../../lib/instalacaoCalc';
 
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500';
+const IN = 'bg-[#111827] border border-gray-700 rounded-lg px-1.5 py-1.5 text-white text-base md:text-sm text-center focus:outline-none focus:border-blue-500';
 const LABEL = 'text-[10px] font-bold text-gray-400 uppercase block mb-0.5';
 const num = (s: string) => { const v = parseFloat(String(s).replace(',', '.')); return isNaN(v) ? 0 : v; };
 
 interface Props {
+  /** Dentro da aba do editor de itens: sem cartão nem título próprios */
+  embutido?: boolean;
   editando: OrcamentoItem | null;
   onAdicionar: (item: OrcamentoItem) => void;
   onCancelar: () => void;
   mostrarCusto?: boolean;
 }
 
-export function InstalacaoOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto = false }: Props) {
+export function InstalacaoOrcEditor({ embutido = false, editando, onAdicionar, onCancelar, mostrarCusto = false }: Props) {
   const { data: config } = useConfiguracoes();
   const { podeVerCustos } = useRole();
   const p = paramsDaConfig(config);
@@ -67,10 +69,10 @@ export function InstalacaoOrcEditor({ editando, onAdicionar, onCancelar, mostrar
   );
 
   return (
-    <div className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 space-y-3">
-      <div className="flex items-center gap-2 text-white font-bold text-sm"><Truck className="w-4 h-4 text-blue-400" /> Instalação externa</div>
+    <div className={embutido ? "space-y-2" : "bg-[#1f2937] border border-gray-700 rounded-xl p-3 space-y-2"}>
+      {!embutido && <div className="flex items-center gap-2 text-white font-bold text-sm"><Truck className="w-4 h-4 text-blue-400" /> Instalação externa</div>}
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-2">
         <div>
           <label className={LABEL}>Local</label>
           <select value={local} onChange={e => setLocal(e.target.value)} className={IN}>
@@ -79,32 +81,32 @@ export function InstalacaoOrcEditor({ editando, onAdicionar, onCancelar, mostrar
         </div>
         <div>
           <label className={LABEL}>Horas</label>
-          <input inputMode="decimal" value={horas} onChange={e => setHoras(e.target.value)} className={`${IN} w-16 text-right`} />
+          <input inputMode="decimal" value={horas} onChange={e => setHoras(e.target.value)} className={`${IN} w-16 `} />
         </div>
         <div>
           <label className={LABEL}>Deslocamento</label>
-          <div className="flex gap-1.5">{btnMeio('nenhum', 'Sem')}{btnMeio('bike', 'Bike')}{btnMeio('carro', 'Carro')}</div>
+          <div className="flex gap-1.5">{btnMeio('nenhum', 'Sem')}{btnMeio('bike', 'Bicicleta')}{btnMeio('carro', 'Carro')}</div>
         </div>
         {meio !== 'nenhum' && (
           <div>
             <label className={LABEL}>{meio === 'carro' ? 'Km total (ida+volta)' : 'Km'}</label>
-            <input inputMode="decimal" value={km} onChange={e => setKm(e.target.value)} className={`${IN} w-20 text-right`} />
+            <input inputMode="decimal" value={km} onChange={e => setKm(e.target.value)} className={`${IN} w-20 `} />
           </div>
         )}
         {meio === 'carro' && (<>
           <div>
             <label className={LABEL}>Horas viagem</label>
-            <input inputMode="decimal" value={horasViagem} onChange={e => setHorasViagem(e.target.value)} className={`${IN} w-16 text-right`} />
+            <input inputMode="decimal" value={horasViagem} onChange={e => setHorasViagem(e.target.value)} className={`${IN} w-16 `} />
           </div>
           <div>
             <label className={LABEL}>Outros (pedágio...)</label>
-            <MoneyInput value={outros} onChange={setOutros} className={`${IN} w-24 text-right`} />
+            <MoneyInput value={outros} onChange={setOutros} className={`${IN} w-24 `} />
           </div>
         </>)}
         {meio === 'bike' && r.avaliar && (
           <div>
             <label className={LABEL}>Acima de 7 km — valor</label>
-            <MoneyInput value={valorManual} onChange={setValorManual} className={`${IN} w-24 text-right`} />
+            <MoneyInput value={valorManual} onChange={setValorManual} className={`${IN} w-24 `} />
           </div>
         )}
       </div>
@@ -117,7 +119,7 @@ export function InstalacaoOrcEditor({ editando, onAdicionar, onCancelar, mostrar
       </div>
 
       <div className="flex gap-2 justify-end">
-        <button onClick={onCancelar} className="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 bg-gray-700 hover:bg-gray-600 flex items-center gap-1"><X className="w-3.5 h-3.5" /> Cancelar</button>
+        {!embutido && <button onClick={onCancelar} className="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 bg-gray-700 hover:bg-gray-600 flex items-center gap-1"><X className="w-3.5 h-3.5" /> Cancelar</button>}
         <button onClick={adicionar} disabled={entrada.horas <= 0}
           className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-40 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> {editando ? 'Salvar item' : 'Adicionar item'}</button>
       </div>

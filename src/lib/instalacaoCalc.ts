@@ -72,6 +72,6 @@ export function calcInstalacao(e: EntradaInstalacao, p: ParamsInstalacao) {
 
 export function descricaoInstalacao(d: Pick<DetalheInstalacao, 'local' | 'horas' | 'meio' | 'km'>) {
   const h = String(d.horas).replace('.', ',');
-  const desloc = d.meio === 'nenhum' ? '' : ` + deslocamento (${d.meio === 'bike' ? 'bike' : 'carro'}, ${String(d.km).replace('.', ',')} km)`;
+  const desloc = d.meio === 'nenhum' ? '' : ` + deslocamento (${d.meio === 'bike' ? 'bicicleta' : 'carro'}, ${String(d.km).replace('.', ',')} km)`;
   return `Instalação externa${d.local ? ' — ' + d.local : ''} (${h} h${desloc})`;
 }

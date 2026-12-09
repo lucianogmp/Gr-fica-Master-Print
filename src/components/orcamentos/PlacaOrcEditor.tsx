@@ -561,7 +561,7 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                         {(['nenhum', 'bike', 'carro'] as MeioDeslocamento[]).map(m => (
                           <button key={m} type="button" onClick={() => setDeslMeio(m)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${deslMeio === m ? 'border-blue-500 bg-blue-500/10 text-blue-300' : 'border-gray-700 bg-[#111827] text-gray-400'}`}>
-                            {m === 'nenhum' ? 'Sem' : m === 'bike' ? 'Bike' : 'Carro'}
+                            {m === 'nenhum' ? 'Sem' : m === 'bike' ? 'Bicicleta' : 'Carro'}
                           </button>
                         ))}
                       </div>
@@ -571,7 +571,7 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                         <label className={LABEL}>{deslMeio === 'carro' ? 'Km total (ida+volta)' : 'Km'}</label>
                         <input inputMode="decimal" value={deslKm ? String(deslKm).replace('.', ',') : ''}
                           onChange={e => { const v = parseFloat(e.target.value.replace(',', '.')); setDeslKm(isNaN(v) ? 0 : v); }}
-                          className={`${IN.replace("w-full ", "")} w-20 text-right`} />
+                          className={`${IN.replace("w-full ", "")} w-20 text-center`} />
                       </div>
                     )}
                     {deslMeio === 'carro' && (<>
@@ -579,12 +579,12 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                         <label className={LABEL}>Horas viagem</label>
                         <input inputMode="decimal" value={deslHoras ? String(deslHoras).replace('.', ',') : ''}
                           onChange={e => { const v = parseFloat(e.target.value.replace(',', '.')); setDeslHoras(isNaN(v) ? 0 : v); }}
-                          className={`${IN.replace("w-full ", "")} w-20 text-right`} />
+                          className={`${IN.replace("w-full ", "")} w-20 text-center`} />
                       </div>
-                      <div><label className={LABEL}>Outros</label><MoneyInput className={`${IN.replace("w-full ", "")} w-24`} value={deslOutros} onChange={setDeslOutros} /></div>
+                      <div><label className={LABEL}>Outros</label><MoneyInput className={`${IN.replace("w-full ", "")} w-24 text-center`} value={deslOutros} onChange={setDeslOutros} /></div>
                     </>)}
                     {deslMeio === 'bike' && deslCalc.avaliar && (
-                      <div><label className={LABEL}>Acima de 7 km — valor</label><MoneyInput className={`${IN.replace("w-full ", "")} w-24`} value={deslManual} onChange={setDeslManual} /></div>
+                      <div><label className={LABEL}>Acima de 7 km — valor</label><MoneyInput className={`${IN.replace("w-full ", "")} w-24 text-center`} value={deslManual} onChange={setDeslManual} /></div>
                     )}
                     {deslMeio !== 'nenhum' && <div className="text-xs text-gray-400 pb-2">Deslocamento: <b className="text-white">{fmtBRL(custoDeslocamento)}</b> (entra direto no preço)</div>}
                   </div>

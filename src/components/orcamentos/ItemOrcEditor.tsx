@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
+import { InstalacaoOrcEditor } from './InstalacaoOrcEditor';
 import { createPortal } from 'react-dom';
 import { useRolarItemAtivo } from '../../hooks/useListaTeclado';
 import { useQuery } from '@tanstack/react-query';
 import {
   Ruler, Pencil, Plus, X, AlertTriangle,
-  Check, Package, type LucideIcon,
+  Check, Package, Truck, type LucideIcon,
 } from 'lucide-react';
 import { OrcamentoItem, TipoCalculo, calcTaxaArte } from '../../types/orcamento';
 import { useAcabamentos } from '../../hooks/useAcabamentos';
@@ -45,7 +46,7 @@ function sanitizarMedidaDigitada(v: string): string {
 const IN_BASE =
   'bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-2 text-white text-base md:text-xs focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0';
 
-type TabMode = TipoCalculo | 'catalogo';
+type TabMode = TipoCalculo | 'catalogo' | 'instalacao';
 
 const TIPOS: { key: TabMode; label: string; icon: LucideIcon; ajuda: string }[] = [
   { key: 'catalogo', label: 'Catálogo', icon: Package,
@@ -54,6 +55,8 @@ const TIPOS: { key: TabMode; label: string; icon: LucideIcon; ajuda: string }[] 
     ajuda: 'Pra materiais vendidos por área (adesivo, lona, etc). Você digita largura e altura, o sistema calcula o m² e multiplica pelo preço do material.' },
   { key: 'metro_manual', label: 'm² Manual', icon: Pencil,
     ajuda: 'Igual "m² Material", mas sem escolher um material da lista — você digita o preço por m² na mão. Use quando for algo avulso que não tem cadastro.' },
+  { key: 'instalacao', label: 'Instalação externa', icon: Truck,
+    ajuda: 'Mão de obra de instalação por hora + deslocamento (bicicleta ou carro). Os valores vêm de Gestão de Custos → Instalação.' },
 ];
 
 // ── Sub-componentes declarados ANTES do componente principal ─────────────────
@@ -122,7 +125,7 @@ interface Props {
   /** `continuar`: item adicionado com Enter na quantidade — a tela reabre o editor pra o próximo item. */
   onAdicionar: (item: OrcamentoItem, opcoes?: { continuar?: boolean }) => void;
   /** Aba que abre primeiro (padrão: m² Material). */
-  abaInicial?: 'catalogo' | 'metro' | 'metro_manual';
+  abaInicial?: 'catalogo' | 'metro' | 'metro_manual' | 'instalacao';
   /** Leva o cursor direto pra busca do catálogo ao abrir. */
   focarBuscaAoAbrir?: boolean;
   onCancelar: () => void;
@@ -288,7 +291,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
 
   function handleTabChange(t: TabMode) {
     setTab(t);
-    if (t !== 'catalogo') {
+    if (t !== 'catalogo' && t !== 'instalacao') {
       setTipo(t as TipoCalculo);
       setProdSel(null);
     }
@@ -502,9 +505,8 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
 
   // ── render ─────────────────────────────────────────────────────────────────
 
-  return (
-    <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-3 md:p-4 space-y-2 md:space-y-3">
-
+  const cabecalho = (
+    <>
       {/* Cabeçalho */}
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-bold text-blue-300 flex items-center gap-2">
@@ -521,7 +523,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
       </div>
 
       {/* Abas */}
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         {TIPOS.map(t => (
           <button
             key={t.key}
@@ -543,6 +545,23 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
           </button>
         ))}
       </div>
+
+    </>
+  );
+
+  if (tab === 'instalacao') {
+    return (
+      <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-3 md:p-4 space-y-2 md:space-y-3">
+        {cabecalho}
+        <InstalacaoOrcEditor embutido editando={editando ?? null} onAdicionar={onAdicionar} onCancelar={onCancelar} mostrarCusto={mostrarCusto} />
+      </div>
+    );
+  }
+
+  return (
+    <div ref={raizRef} className="bg-[#0d1117] border border-blue-500/40 rounded-2xl p-3 md:p-4 space-y-2 md:space-y-3">
+
+      {cabecalho}
 
       {/* ── CATÁLOGO (mesmo visual da Nova Venda: busca azul + tabela de item) ── */}
       {tab === 'catalogo' && (

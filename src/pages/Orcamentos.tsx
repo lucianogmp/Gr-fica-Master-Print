@@ -31,7 +31,6 @@ import { useClientes } from '../hooks/useClientes';
 import { useRole } from '../hooks/useRole';
 import { ItemOrcEditor } from '../components/orcamentos/ItemOrcEditor';
 import { PlacaOrcEditor } from '../components/orcamentos/PlacaOrcEditor';
-import { InstalacaoOrcEditor } from '../components/orcamentos/InstalacaoOrcEditor';
 import { VendedorSelector } from '../components/vendas/VendedorSelector';
 import { useAuth } from '../hooks/useAuth';
 import { ClienteSelectorVenda } from '../components/vendas/ClienteSelectorVenda';
@@ -137,7 +136,7 @@ export function Orcamentos() {
   const [editandoIdx, setEditandoIdx] = useState<number | null>(null);
   // Item novo ainda não escolheu o tipo (chooser "Item padrão" vs "Placa").
   // Editando um item existente, o tipo é decidido pelo próprio item.
-  const [tipoItemNovo, setTipoItemNovo] = useState<'padrao' | 'placa' | 'instalacao' | null>(null);
+  const [tipoItemNovo, setTipoItemNovo] = useState<'padrao' | 'placa' | null>(null);
   // Enter na quantidade do catálogo adiciona e reabre o editor já na busca (itens em sequência)
   const [editorSeq, setEditorSeq] = useState(0);
   const [editorContinuo, setEditorContinuo] = useState(false);
@@ -1419,7 +1418,7 @@ export function Orcamentos() {
 
             {showEditor && (() => {
               const editandoItem = editandoIdx !== null ? itens[editandoIdx] : null;
-              const tipoEditor = editandoItem ? (editandoItem.tipo_calculo === 'placa' ? 'placa' : editandoItem.tipo_calculo === 'instalacao' ? 'instalacao' : 'padrao') : (tipoItemNovo ?? 'padrao');
+              const tipoEditor = editandoItem ? (editandoItem.tipo_calculo === 'placa' ? 'placa' : 'padrao') : (tipoItemNovo ?? 'padrao');
               const cancelar = () => { setShowEditor(false); setEditandoIdx(null); setTipoItemNovo(null); };
 
               if (tipoEditor === 'placa') {
@@ -1436,36 +1435,7 @@ export function Orcamentos() {
                 );
               }
 
-              const seletorTipo = !editandoItem && (
-                <div className="mt-3 flex items-center gap-1.5 text-xs">
-                  <span className="text-gray-500 font-bold uppercase text-[10px]">Tipo de item:</span>
-                  {([['padrao', 'Produto / m²'], ['instalacao', 'Instalação externa']] as const).map(([k, nome]) => (
-                    <button key={k} onClick={() => setTipoItemNovo(k)}
-                      className={`px-2.5 py-1 rounded-lg font-bold border transition-all ${tipoEditor === k ? 'border-blue-500 bg-blue-500/10 text-blue-300' : 'border-gray-700 text-gray-400 hover:text-white'}`}>{nome}</button>
-                  ))}
-                </div>
-              );
-
-              if (tipoEditor === 'instalacao') {
-                return (
-                  <>
-                    {seletorTipo}
-                    <div className="mt-2">
-                      <InstalacaoOrcEditor
-                        key={`inst-${editandoIdx ?? 'novo'}`}
-                        editando={editandoItem}
-                        onAdicionar={handleAdicionarItem}
-                        onCancelar={cancelar}
-                        mostrarCusto={mostrarCusto}
-                      />
-                    </div>
-                  </>
-                );
-              }
-
               return (
-                <>
-                {seletorTipo}
                 <div className="mt-3">
                   <ItemOrcEditor
                     key={`${editorSeq}-${editandoIdx ?? 'novo'}`}
@@ -1477,7 +1447,6 @@ export function Orcamentos() {
                     mostrarCusto={mostrarCusto}
                   />
                 </div>
-                </>
               );
             })()}
 
