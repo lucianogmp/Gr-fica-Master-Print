@@ -5,6 +5,7 @@ import { useMetalonTipos } from '../../hooks/useMetalonTipos';
 import { useAcabamentos } from '../../hooks/useAcabamentos';
 import { useConfigSerralheria } from '../../hooks/useConfiguracoes';
 import { useRole } from '../../hooks/useRole';
+import { paramsDaConfig, calcDeslocamento, MeioDeslocamento } from '../../lib/instalacaoCalc';
 import { MoneyInput } from '../ui/MoneyInput';
 import { MedidaInput } from '../ui/MedidaInput';
 import { QtdInput } from '../ui/QtdInput';
@@ -187,6 +188,16 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
   }
   const custoAcabamentos = acabDetalhado.reduce((s, a) => s + a.custo_total, 0);
 
+  const [deslMeio, setDeslMeio] = useState<MeioDeslocamento>(snap?.instalacao?.deslocamento?.meio ?? 'nenhum');
+  const [deslKm, setDeslKm] = useState<number>(snap?.instalacao?.deslocamento?.km ?? 0);
+  const [deslHoras, setDeslHoras] = useState<number>(snap?.instalacao?.deslocamento?.horasViagem ?? 0);
+  const [deslOutros, setDeslOutros] = useState<number>(snap?.instalacao?.deslocamento?.outros ?? 0);
+  const [deslManual, setDeslManual] = useState<number>(snap?.instalacao?.deslocamento?.valor ?? 0);
+  const paramsInst = paramsDaConfig(config);
+  const deslCalc = tipoInstalacao === 'sem' ? { valor: 0, avaliar: false }
+    : calcDeslocamento({ horas: 0, meio: deslMeio, km: deslKm, horasViagem: deslHoras, outros: deslOutros, valorManual: deslManual }, paramsInst);
+  const custoDeslocamento = deslCalc.valor;
+
   const custoInstalacao = tipoInstalacao === 'sem' ? 0
     : tipoInstalacao === 'esticar' ? maoObraInstalacaoEsticar
     : maoObraInstalacaoCompleta;
@@ -194,14 +205,14 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
   // Gasto extra na estrutura (adaptar armação do cliente ou ajuste extra): entra no custo, e a margem incide.
   const custoAdaptacao = Math.max(0, adaptacaoCusto);
 
-  const custoTotal = custoMaterial + (possuiArmacao ? custoSerralheria : 0) + custoAdaptacao + custoAcabamentos + custoInstalacao;
+  const custoTotal = custoMaterial + (possuiArmacao ? custoSerralheria : 0) + custoAdaptacao + custoAcabamentos + custoInstalacao + custoDeslocamento;
   // Material pelo PREÇO DE VENDA cadastrado no produto (R$/m² × área), igual ao orçamento normal;
   // a margem incide só nos demais custos (serralheria, acabamentos, instalação, extras).
   // Sem preço de venda no produto, cai no custo + margem.
   const precoM2Material = Number((material as any)?.preco_venda ?? 0);
-  const outrosCustos = custoTotal - custoMaterial;
+  const outrosCustos = custoTotal - custoMaterial - custoDeslocamento; // deslocamento entra direto no preço, sem margem
   const precoMaterial = precoM2Material > 0 ? precoM2Material * area : custoMaterial * (1 + margem / 100);
-  const precoSugerido = precoMaterial + outrosCustos * (1 + margem / 100);
+  const precoSugerido = precoMaterial + outrosCustos * (1 + margem / 100) + custoDeslocamento;
   const precoFinal = precoFinalManual ?? precoSugerido;
   const lucro = precoFinal - custoTotal;
   const margemReal = precoFinal > 0 ? (lucro / precoFinal) * 100 : 0;
@@ -247,7 +258,8 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
         ? { descricao: adaptacaoDescricao.trim(), custo: custoAdaptacao }
         : null,
       acabamentos: acabDetalhado,
-      instalacao: { tipo: tipoInstalacao, custo: custoInstalacao },
+      instalacao: { tipo: tipoInstalacao, custo: custoInstalacao,
+        deslocamento: custoDeslocamento > 0 ? { meio: deslMeio, km: deslKm, horasViagem: deslHoras, outros: deslOutros, valor: custoDeslocamento } : null },
       custo_total: custoTotal,
       margem_pct: margem,
       preco_sugerido: precoSugerido,
@@ -541,6 +553,42 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                     </button>
                   ))}
                 </div>
+                {tipoInstalacao !== 'sem' && (
+                  <div className="mt-3 flex flex-wrap items-end gap-3">
+                    <div>
+                      <label className={LABEL}>Deslocamento</label>
+                      <div className="flex gap-1.5">
+                        {(['nenhum', 'bike', 'carro'] as MeioDeslocamento[]).map(m => (
+                          <button key={m} type="button" onClick={() => setDeslMeio(m)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${deslMeio === m ? 'border-blue-500 bg-blue-500/10 text-blue-300' : 'border-gray-700 bg-[#111827] text-gray-400'}`}>
+                            {m === 'nenhum' ? 'Sem' : m === 'bike' ? 'Bike' : 'Carro'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {deslMeio !== 'nenhum' && (
+                      <div>
+                        <label className={LABEL}>{deslMeio === 'carro' ? 'Km total (ida+volta)' : 'Km'}</label>
+                        <input inputMode="decimal" value={deslKm ? String(deslKm).replace('.', ',') : ''}
+                          onChange={e => { const v = parseFloat(e.target.value.replace(',', '.')); setDeslKm(isNaN(v) ? 0 : v); }}
+                          className={`${IN.replace("w-full ", "")} w-20 text-right`} />
+                      </div>
+                    )}
+                    {deslMeio === 'carro' && (<>
+                      <div>
+                        <label className={LABEL}>Horas viagem</label>
+                        <input inputMode="decimal" value={deslHoras ? String(deslHoras).replace('.', ',') : ''}
+                          onChange={e => { const v = parseFloat(e.target.value.replace(',', '.')); setDeslHoras(isNaN(v) ? 0 : v); }}
+                          className={`${IN.replace("w-full ", "")} w-20 text-right`} />
+                      </div>
+                      <div><label className={LABEL}>Outros</label><MoneyInput className={`${IN.replace("w-full ", "")} w-24`} value={deslOutros} onChange={setDeslOutros} /></div>
+                    </>)}
+                    {deslMeio === 'bike' && deslCalc.avaliar && (
+                      <div><label className={LABEL}>Acima de 7 km — valor</label><MoneyInput className={`${IN.replace("w-full ", "")} w-24`} value={deslManual} onChange={setDeslManual} /></div>
+                    )}
+                    {deslMeio !== 'nenhum' && <div className="text-xs text-gray-400 pb-2">Deslocamento: <b className="text-white">{fmtBRL(custoDeslocamento)}</b> (entra direto no preço)</div>}
+                  </div>
+                )}
               </div>
             )}
 
@@ -603,6 +651,7 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                   {custoAdaptacao > 0 && <Linha label="Gasto extra (estrutura)" valor={custoAdaptacao} />}
                   {custoAcabamentos > 0 && <Linha label="Acabamentos" valor={custoAcabamentos} />}
                   <Linha label="Instalação" valor={custoInstalacao} />
+                  {custoDeslocamento > 0 && <Linha label="Deslocamento" valor={custoDeslocamento} />}
                 </div>
                 <div className="border-t border-gray-800 my-3.5" />
                 <div className="flex justify-between items-baseline">

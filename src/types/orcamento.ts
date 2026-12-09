@@ -1,6 +1,6 @@
 import { DetalhePlaca, TipoInstalacaoPlaca } from '../lib/placaCalc';
 
-export type TipoCalculo = 'metro' | 'metro_manual' | 'folha' | 'livre' | 'placa';
+export type TipoCalculo = 'metro' | 'metro_manual' | 'folha' | 'livre' | 'placa' | 'instalacao';
 export type StatusOrcamento = 'rascunho' | 'enviado' | 'aprovado' | 'recusado' | 'convertido';
 
 export interface OrcamentoItem {
@@ -44,6 +44,8 @@ export interface OrcamentoItem {
   tipo_instalacao?: TipoInstalacaoPlaca | null;
   /** Snapshot congelado com todo o detalhamento — ver src/lib/placaCalc.ts */
   detalhe_placa?: DetalhePlaca | null;
+  /** Item "Instalação externa" (tipo_calculo === 'instalacao') — ver src/lib/instalacaoCalc.ts */
+  detalhe_instalacao?: import('../lib/instalacaoCalc').DetalheInstalacao | null;
 }
 
 export interface Orcamento {

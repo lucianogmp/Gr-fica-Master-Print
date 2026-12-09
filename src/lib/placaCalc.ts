@@ -125,6 +125,8 @@ export interface DetalhePlacaAcabamento {
 export interface DetalhePlacaInstalacao {
   tipo: TipoInstalacaoPlaca;
   custo: number;
+  /** Deslocamento até o cliente (repassado pelo custo, sem margem) */
+  deslocamento?: { meio: 'nenhum' | 'bike' | 'carro'; km: number; horasViagem: number; outros: number; valor: number } | null;
 }
 
 export interface DetalhePlaca {

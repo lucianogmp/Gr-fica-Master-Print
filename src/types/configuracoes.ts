@@ -76,6 +76,20 @@ export interface Configuracoes {
   // Serralheria / Orçamento de Placas (Gestão de Custos → Serralheria)
   mao_obra_serralheria_pct?: number | null;
   mao_obra_instalacao_esticar?: number | null;
+  // Instalação e Deslocamento (Gestão de Custos → Instalação). custo_hora/preco_hora são calculados no banco.
+  inst_remuneracao_mensal?: number | null;
+  inst_dias_mes?: number | null;
+  inst_horas_dia?: number | null;
+  inst_margem_pct?: number | null;
+  inst_custo_hora?: number | null;
+  inst_preco_hora?: number | null;
+  inst_bike_ate_2km?: number | null;
+  inst_bike_ate_4km?: number | null;
+  inst_bike_ate_7km?: number | null;
+  inst_carro_consumo_kml?: number | null;
+  inst_combustivel_litro?: number | null;
+  inst_valor_hora_viagem?: number | null;
+  inst_minimo_chamado?: number | null;
   mao_obra_instalacao_completa?: number | null;
   espacamento_travessa_padrao_m?: number | null;
   updated_at?: string;

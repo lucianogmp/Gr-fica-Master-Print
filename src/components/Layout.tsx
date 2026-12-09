@@ -183,6 +183,7 @@ const ALL_MENU: MenuItem[] = [
       { path: '/custos/depreciacao', label: 'Equipamentos',    icon: TrendingDown },
       { path: '/custos/resumo',     label: 'Resumo',           icon: PieChart },
       { path: '/custos/serralheria', label: 'Serralheria',     icon: Wrench },
+      { path: '/custos/instalacao', label: 'Instalação',       icon: Truck },
     ],
   },
 

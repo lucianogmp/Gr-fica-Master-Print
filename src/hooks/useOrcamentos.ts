@@ -50,6 +50,7 @@ function serializarItens(itens: OrcamentoItem[]) {
     espacamento_travessa_m: i.espacamento_travessa_m ?? null,
     tipo_instalacao:       i.tipo_instalacao       ?? null,
     detalhe_placa:         i.detalhe_placa         ?? null,
+    detalhe_instalacao:    i.detalhe_instalacao    ?? null,
   }));
 }
 
@@ -203,6 +204,7 @@ export function useOrcamentos() {
         acabamento_id:          i.acabamento_id          ?? null,
         acabamento_qtd_estoque: i.acabamento_qtd_estoque ?? null,
         detalhe_placa:          i.detalhe_placa          ?? null,
+        detalhe_instalacao:     i.detalhe_instalacao     ?? null,
         // custo por peça (orçamento guarda por m² quando tem área); sem isso o item chegava sem custo na venda
         custo_unitario: i.custo_unitario != null
           ? Math.round(Number(i.custo_unitario) * (i.area_m2 != null && i.tipo_calculo !== 'placa' ? Number(i.area_m2) : 1) * 10000) / 10000

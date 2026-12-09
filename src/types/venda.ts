@@ -67,6 +67,7 @@ export interface VendaItem {
   created_at?: string | null;
   /** Snapshot congelado — presente quando o item veio de um Orçamento de Placa. */
   detalhe_placa?: import('../lib/placaCalc').DetalhePlaca | null;
+  detalhe_instalacao?: import('../lib/instalacaoCalc').DetalheInstalacao | null;
 }
 
 export interface PagamentoVenda {

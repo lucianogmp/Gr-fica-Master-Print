@@ -73,6 +73,7 @@ export const PERMISSOES_MENU: GrupoPermissao[] = [
     { rota: '/custos/depreciacao', label: 'Equipamentos' },
     { rota: '/custos/resumo',      label: 'Resumo' },
     { rota: '/custos/serralheria', label: 'Serralheria' },
+    { rota: '/custos/instalacao', label: 'Instalação' },
   ]},
   { grupo: 'Relatórios', itens: [
     { rota: '/relatorios',            label: 'Relatórios (geral)' },
