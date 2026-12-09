@@ -7,6 +7,7 @@ import { useConfigSerralheria } from '../../hooks/useConfiguracoes';
 import { useRole } from '../../hooks/useRole';
 import { paramsDaConfig, calcDeslocamento, MeioDeslocamento } from '../../lib/instalacaoCalc';
 import { MoneyInput } from '../ui/MoneyInput';
+import { HelpTooltip } from '../ui/HelpTooltip';
 import { MedidaInput } from '../ui/MedidaInput';
 import { QtdInput } from '../ui/QtdInput';
 import { PctInput } from '../ui/PctInput';
@@ -556,7 +557,7 @@ export function PlacaOrcEditor({ editando, onAdicionar, onCancelar, mostrarCusto
                 {tipoInstalacao !== 'sem' && (
                   <div className="mt-3 flex flex-wrap items-end gap-3">
                     <div>
-                      <label className={LABEL}>Deslocamento</label>
+                      <label className={LABEL}>Deslocamento<HelpTooltip texto="Custo de ir até o cliente. Bicicleta: valor fixo por faixa de km. Carro: km ÷ consumo × combustível + horas de viagem × valor/hora + outros. Entra direto no preço, sem a margem da placa. A instalação em si (esticar/completa) continua em Gestão de Custos → Serralheria; os valores de deslocamento ficam em Gestão de Custos → Instalação." /></label>
                       <div className="flex gap-1.5">
                         {(['nenhum', 'bike', 'carro'] as MeioDeslocamento[]).map(m => (
                           <button key={m} type="button" onClick={() => setDeslMeio(m)}

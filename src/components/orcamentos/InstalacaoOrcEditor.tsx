@@ -5,6 +5,7 @@ import { Truck, Check, X } from 'lucide-react';
 import { useConfiguracoes } from '../../hooks/useConfiguracoes';
 import { useRole } from '../../hooks/useRole';
 import { MoneyInput } from '../ui/MoneyInput';
+import { HelpTooltip } from '../ui/HelpTooltip';
 import { OrcamentoItem } from '../../types/orcamento';
 import {
   paramsDaConfig, calcInstalacao, descricaoInstalacao, LOCAIS_INSTALACAO, MeioDeslocamento, DetalheInstalacao,
@@ -74,47 +75,47 @@ export function InstalacaoOrcEditor({ embutido = false, editando, onAdicionar, o
 
       <div className="flex flex-wrap items-end gap-2">
         <div>
-          <label className={LABEL}>Local</label>
+          <label className={LABEL}>Local<HelpTooltip texto="Só identifica onde será a instalação (aparece no nome do item para o cliente). NÃO muda o preço: o valor depende só das horas e do deslocamento." /></label>
           <select value={local} onChange={e => setLocal(e.target.value)} className={IN}>
             {LOCAIS_INSTALACAO.map(l => <option key={l} value={l}>{l}</option>)}
           </select>
         </div>
         <div>
-          <label className={LABEL}>Horas</label>
+          <label className={LABEL}>Horas<HelpTooltip texto="Tempo estimado de trabalho no local. Preço = horas × preço/hora (hoje R$ 125/h, calculado automaticamente a partir da remuneração e da margem). Existe um valor mínimo por chamado. Para alterar: Gestão de Custos → Instalação." /></label>
           <input inputMode="decimal" value={horas} onChange={e => setHoras(e.target.value)} className={`${IN} w-16 `} />
         </div>
         <div>
-          <label className={LABEL}>Deslocamento</label>
+          <label className={LABEL}>Deslocamento<HelpTooltip texto="Sem: o técnico já está no local. Bicicleta: valor fixo por faixa de km (até 2, 4 e 7 km). Carro: km total ÷ consumo × preço do combustível + horas de viagem × valor/hora + outros. O deslocamento é repassado pelo custo, sem margem. Valores em Gestão de Custos → Instalação." /></label>
           <div className="flex gap-1.5">{btnMeio('nenhum', 'Sem')}{btnMeio('bike', 'Bicicleta')}{btnMeio('carro', 'Carro')}</div>
         </div>
         {meio !== 'nenhum' && (
           <div>
-            <label className={LABEL}>{meio === 'carro' ? 'Km total (ida+volta)' : 'Km'}</label>
+            <label className={LABEL}>{meio === 'carro' ? 'Km total (ida+volta)' : 'Km'}<HelpTooltip texto="Distância até o cliente. Na bicicleta define a faixa de preço; acima de 7 km você informa o valor na hora. No carro, informe a distância total (ida + volta)." /></label>
             <input inputMode="decimal" value={km} onChange={e => setKm(e.target.value)} className={`${IN} w-20 `} />
           </div>
         )}
         {meio === 'carro' && (<>
           <div>
-            <label className={LABEL}>Horas viagem</label>
+            <label className={LABEL}>Horas viagem<HelpTooltip texto="Só carro: tempo dirigindo (ida + volta). Multiplica pelo 'valor/hora de viagem' de Gestão de Custos → Instalação (começa em R$ 0)." /></label>
             <input inputMode="decimal" value={horasViagem} onChange={e => setHorasViagem(e.target.value)} className={`${IN} w-16 `} />
           </div>
           <div>
-            <label className={LABEL}>Outros (pedágio...)</label>
+            <label className={LABEL}>Outros (pedágio...)<HelpTooltip texto="Só carro: gastos extras como pedágio ou estacionamento. Entram somados no deslocamento, sem margem." /></label>
             <MoneyInput value={outros} onChange={setOutros} className={`${IN} w-24 `} />
           </div>
         </>)}
         {meio === 'bike' && r.avaliar && (
           <div>
-            <label className={LABEL}>Acima de 7 km — valor</label>
+            <label className={LABEL}>Acima de 7 km — valor<HelpTooltip texto="Distância fora das faixas da bicicleta: o valor é avaliado por você na hora." /></label>
             <MoneyInput value={valorManual} onChange={setValorManual} className={`${IN} w-24 `} />
           </div>
         )}
       </div>
 
       <div className="text-xs text-gray-400 space-y-0.5">
-        <div className="flex justify-between"><span>Mão de obra ({entrada.horas || 0} h × {fmtBRL(p.precoHora)}){r.minimoAplicado ? ' — mínimo do chamado' : ''}</span><span className="text-white">{fmtBRL(r.maoObra)}</span></div>
-        {meio !== 'nenhum' && <div className="flex justify-between"><span>Deslocamento</span><span className="text-white">{fmtBRL(r.deslocamento)}</span></div>}
-        {verCusto && <div className="flex justify-between text-amber-400/90"><span>Custo real</span><span>{fmtBRL(r.custo!)}</span></div>}
+        <div className="flex justify-between"><span className="flex items-center gap-1">Mão de obra<HelpTooltip texto="Horas × preço/hora (calculado automaticamente: remuneração ÷ horas do mês, com a margem sobre o preço de venda). Respeita o mínimo por chamado. Para mudar: Gestão de Custos → Instalação." /> ({entrada.horas || 0} h × {fmtBRL(p.precoHora)}){r.minimoAplicado ? ' — mínimo do chamado' : ''}</span><span className="text-white">{fmtBRL(r.maoObra)}</span></div>
+        {meio !== 'nenhum' && <div className="flex justify-between"><span>Deslocamento (repassado pelo custo, sem margem)</span><span className="text-white">{fmtBRL(r.deslocamento)}</span></div>}
+        {verCusto && <div className="flex justify-between text-amber-400/90"><span className="flex items-center gap-1">Custo real<HelpTooltip texto="Só dono/admin veem. Horas × custo/hora (sem margem) + deslocamento. O lucro é a diferença entre o total e este valor." /></span><span>{fmtBRL(r.custo!)}</span></div>}
         <div className="flex justify-between text-sm font-bold text-white pt-1 border-t border-gray-700"><span>Total (aparece em 1 linha para o cliente)</span><span className="text-green-400">{fmtBRL(r.total)}</span></div>
       </div>
 
