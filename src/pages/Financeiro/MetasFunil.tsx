@@ -222,17 +222,23 @@ export function MetasFunil() {
         {funil.parados.length > 0 && (
           <div className="mt-3">
             <h3 className="text-[10px] font-bold text-yellow-400 uppercase mb-1.5">Para cobrar o cliente ({funil.parados.length} enviados há 3+ dias)</h3>
-            <div className="max-h-56 overflow-y-auto max-w-xl">
-              <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_6.5rem] gap-x-3 text-[10px] font-bold text-gray-500 uppercase pb-1 border-b border-gray-800">
-                <span>Nº</span><span>Cliente</span><span className="text-center">Dias</span><span className="text-right">Valor</span>
-              </div>
-              {funil.parados.map(o => (
-                <div key={o.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_6.5rem] gap-x-3 py-1 text-xs border-b border-gray-800/60 items-center">
-                  <span className="text-gray-500">#{o.numero ?? '—'}</span>
-                  <span className="text-gray-300 truncate" title={o.cliente_nome}>{o.cliente_nome}</span>
-                  <span className="text-center text-gray-400">{o.dias} dias</span>
-                  <span className="text-right text-gray-200 font-bold">{fmtBRL(Number(o.total || 0))}</span>
-                </div>
+            <div className="max-h-72 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-x-8">
+              {[funil.parados.slice(0, Math.ceil(funil.parados.length / 2)), funil.parados.slice(Math.ceil(funil.parados.length / 2))].map((col, ci) => (
+                (ci === 0 || col.length > 0) && (
+                  <div key={ci}>
+                    <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_6.5rem] gap-x-3 text-[10px] font-bold text-gray-500 uppercase pb-1 border-b border-gray-800">
+                      <span>Nº</span><span>Cliente</span><span className="text-center">Dias</span><span className="text-right">Valor</span>
+                    </div>
+                    {col.map(o => (
+                      <div key={o.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_6.5rem] gap-x-3 py-1 text-xs border-b border-gray-800/60 items-center">
+                        <span className="text-gray-500">#{o.numero ?? '—'}</span>
+                        <span className="text-gray-300 truncate" title={o.cliente_nome}>{o.cliente_nome}</span>
+                        <span className="text-center text-gray-400">{o.dias} dias</span>
+                        <span className="text-right text-gray-200 font-bold">{fmtBRL(Number(o.total || 0))}</span>
+                      </div>
+                    ))}
+                  </div>
+                )
               ))}
             </div>
           </div>
