@@ -9,6 +9,7 @@ import { useRole } from '../../hooks/useRole';
 import { MoneyInput } from '../../components/ui/MoneyInput';
 import { PctInput } from '../../components/ui/PctInput';
 import { MonthInput } from '../../components/ui/MonthInput';
+import { HelpTooltip } from '../../components/ui/HelpTooltip';
 import { ehDiaUtil } from '../../lib/diasUteis';
 
 const fmtBRL = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -34,12 +35,20 @@ function Barra({ pct, cor = 'bg-green-500' }: { pct: number; cor?: string }) {
     </div>
   );
 }
-function Kpi({ label, valor, sub, cor = 'text-white' }: { label: string; valor: string; sub?: string; cor?: string }) {
+function Kpi({ label, valor, sub, cor = 'text-white', ajuda, centro = false }: { label: string; valor: string; sub?: string; cor?: string; ajuda?: string; centro?: boolean }) {
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-lg px-2.5 py-1.5">
-      <div className="text-[10px] font-bold text-gray-500 uppercase">{label}</div>
+    <div className={`bg-[#111827] border border-gray-800 rounded-lg px-2.5 py-1.5 ${centro ? 'text-center' : ''}`}>
+      <div className={`text-[10px] font-bold text-gray-500 uppercase flex items-center gap-1 ${centro ? 'justify-center' : ''}`}>{label}{ajuda && <HelpTooltip texto={ajuda} />}</div>
       <div className={`text-base font-black ${cor}`}>{valor}</div>
       {sub && <div className="text-[10px] text-gray-500">{sub}</div>}
+    </div>
+  );
+}
+function CampoRS({ label, ajuda, children }: { label: string; ajuda?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <span className="text-[10px] font-bold text-gray-500 uppercase mb-1 flex items-center gap-1">{label}{ajuda && <HelpTooltip texto={ajuda} />}</span>
+      <div className="flex items-center gap-1"><span className="text-xs font-bold text-gray-400">R$</span>{children}</div>
     </div>
   );
 }
@@ -128,33 +137,34 @@ export function MetasFunil() {
       {/* ── Metas ── */}
       <div className={CARD}>
         <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Meta do mês</h2>
-        <div className="flex items-end gap-3 flex-wrap mb-3">
-          <label className="block">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Meta de lucro (minha parte{minhaPct < 100 ? ` · ${fmtN(minhaPct, 0)}%` : ''})</span>
-            <MoneyInput value={lucroIn} onChange={setLucroIn} className={IN} style={{ width: 130 }} />
-          </label>
-          <label className="block">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Meta de faturamento</span>
-            <MoneyInput value={fatIn} onChange={v => { setFatIn(v); setLucroIn(Math.round(lucroDe(v) * 100) / 100); }} className={IN} style={{ width: 130 }} />
-          </label>
+        <div className="flex items-end gap-3 flex-wrap mb-2">
+          <CampoRS label={`Meta de lucro (minha parte${minhaPct < 100 ? ` · ${fmtN(minhaPct, 0)}%` : ''})`}
+            ajuda={`Quanto você quer ficar de LUCRO no mês, na sua parte${minhaPct < 100 ? ` (${fmtN(minhaPct, 0)}% da sociedade)` : ''}. A empresa precisa lucrar ${fmtBRL(p > 0 ? lucroIn / p : 0)} no total para você chegar nisso (sua meta ÷ sua porcentagem). Esse lucro da empresa mais os custos fixos, dividido pela margem de contribuição, dá a meta de faturamento. Quanto você de fato recebe depende da divisão de caixa lá embaixo (saldo − reserva, vezes a sua %).`}>
+            <MoneyInput value={lucroIn} onChange={setLucroIn} className={`${IN} text-center`} style={{ width: 110 }} />
+          </CampoRS>
+          <CampoRS label="Meta de faturamento"
+            ajuda={`Calculada junto com a meta de lucro (os dois campos andam juntos; mexer em um muda o outro). Faturamento = (lucro da empresa + custos fixos ${fmtBRL(fixos)}) ÷ margem de contribuição ${fmtN(margem * 100)}%. Os custos fixos vêm de Gestão de Custos → Custos Fixos e Equipamentos; a margem vem dos últimos 6 meses fechados.`}>
+            <MoneyInput value={fatIn} onChange={v => { setFatIn(v); setLucroIn(Math.round(lucroDe(v) * 100) / 100); }} className={`${IN} text-center`} style={{ width: 110 }} />
+          </CampoRS>
           {isDono && sujo && (
             <button onClick={() => salvarMeta(lucroIn)} className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg">
               <Save className="w-3.5 h-3.5" /> Salvar meta
             </button>
           )}
         </div>
-        <p className="text-[10px] text-gray-500 mb-3">
-          Os dois campos andam juntos: faturamento = (lucro da empresa + custos fixos {fmtBRL(fixos)}) ÷ margem de contribuição {fmtN(margem * 100)}%.{minhaPct < 100 ? ` A meta de lucro é a sua parte (${fmtN(minhaPct, 0)}%): a empresa precisa lucrar ${fmtBRL(lucroIn / p)} no total.` : ''}
-        </p>
         {margem <= 0 && (
           <div className="flex items-center gap-2 text-xs text-yellow-400 mb-3"><AlertTriangle className="w-3.5 h-3.5" /> Sem margem de contribuição calculada ainda — a meta de faturamento não pode ser derivada.</div>
         )}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
-          <Kpi label="Ponto de equilíbrio" valor={fmtBRL(pontoEq)} sub="faturamento p/ cobrir os custos" />
-          <Kpi label="Meta de faturamento" valor={fmtBRL(metaFat)} sub={`lucro de ${fmtBRL(lucroIn)}`} cor="text-green-400" />
-          <Kpi label="Faturado no mês" valor={fmtBRL(receita)} sub={metaFat > 0 ? `${fmtN((receita / metaFat) * 100, 0)}% da meta` : undefined} />
-          <Kpi label={minhaPct < 100 ? `Meu lucro do mês (${fmtN(minhaPct, 0)}%)` : 'Lucro do mês'} valor={fmtBRL(lucroReal)} sub={minhaPct < 100 ? `empresa: ${fmtBRL(lucroEmpresaReal)}${lucroIn > 0 ? ` · ${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : ''}` : (lucroIn > 0 ? `${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : undefined)} cor={lucroReal >= 0 ? 'text-green-400' : 'text-red-400'} />
+          <Kpi centro label="Ponto de equilíbrio" valor={fmtBRL(pontoEq)} sub="faturamento p/ cobrir os custos"
+            ajuda="Quanto a empresa precisa faturar no mês só para pagar os custos. = custos fixos (Gestão de Custos) ÷ margem de contribuição. Abaixo disso o mês dá prejuízo." />
+          <Kpi centro label="Meta de faturamento" valor={fmtBRL(metaFat)} sub={`lucro de ${fmtBRL(lucroIn)}`} cor="text-green-400"
+            ajuda="Quanto precisa faturar para bater a meta de lucro (veja a explicação nos campos de cima)." />
+          <Kpi centro label="Faturado no mês" valor={fmtBRL(receita)} sub={metaFat > 0 ? `${fmtN((receita / metaFat) * 100, 0)}% da meta` : undefined}
+            ajuda="Tudo que entrou no mês: pagamentos recebidos de vendas, receitas lançadas à mão e entradas no Fluxo de Caixa." />
+          <Kpi centro label={minhaPct < 100 ? `Meu lucro do mês (${fmtN(minhaPct, 0)}%)` : 'Lucro do mês'} valor={fmtBRL(lucroReal)} sub={minhaPct < 100 ? `empresa: ${fmtBRL(lucroEmpresaReal)}${lucroIn > 0 ? ` · ${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : ''}` : (lucroIn > 0 ? `${fmtN((lucroReal / lucroIn) * 100, 0)}% da meta` : undefined)} cor={lucroReal >= 0 ? 'text-green-400' : 'text-red-400'}
+            ajuda={`Lucro da empresa no mês = tudo que entrou − todas as despesas do mês (contas lançadas no mês + saídas do Fluxo de Caixa). ${minhaPct < 100 ? `Aqui aparece a SUA parte: lucro da empresa × ${fmtN(minhaPct, 0)}%, que é o que se compara com a sua meta de lucro.` : ''}`} />
         </div>
         <div className="space-y-2">
           <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span>Faturamento</span><span>{fmtBRL(receita)} / {fmtBRL(metaFat)}</span></div><Barra pct={metaFat > 0 ? (receita / metaFat) * 100 : 0} /></div>
@@ -212,11 +222,16 @@ export function MetasFunil() {
         {funil.parados.length > 0 && (
           <div className="mt-3">
             <h3 className="text-[10px] font-bold text-yellow-400 uppercase mb-1.5">Para cobrar o cliente ({funil.parados.length} enviados há 3+ dias)</h3>
-            <div className="max-h-56 overflow-y-auto divide-y divide-gray-800">
+            <div className="max-h-56 overflow-y-auto max-w-xl">
+              <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_6.5rem] gap-x-3 text-[10px] font-bold text-gray-500 uppercase pb-1 border-b border-gray-800">
+                <span>Nº</span><span>Cliente</span><span className="text-center">Dias</span><span className="text-right">Valor</span>
+              </div>
               {funil.parados.map(o => (
-                <div key={o.id} className="flex items-center justify-between gap-3 py-1.5 text-xs">
-                  <span className="text-gray-300 truncate">#{o.numero ?? '—'} · {o.cliente_nome}</span>
-                  <span className="text-gray-500 flex-shrink-0">{o.dias} dias · <span className="text-gray-300">{fmtBRL(Number(o.total || 0))}</span></span>
+                <div key={o.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_6.5rem] gap-x-3 py-1 text-xs border-b border-gray-800/60 items-center">
+                  <span className="text-gray-500">#{o.numero ?? '—'}</span>
+                  <span className="text-gray-300 truncate" title={o.cliente_nome}>{o.cliente_nome}</span>
+                  <span className="text-center text-gray-400">{o.dias} dias</span>
+                  <span className="text-right text-gray-200 font-bold">{fmtBRL(Number(o.total || 0))}</span>
                 </div>
               ))}
             </div>
@@ -224,7 +239,16 @@ export function MetasFunil() {
         )}
       </div>
 
-      {isDono && <SociosCard lucroMes={lucroReal} caixaTotal={totalGeral} />}
+      {isDono && <SociosCard lucroMes={lucroEmpresaReal} caixaTotal={totalGeral} />}
+    </div>
+  );
+}
+
+function Mini({ label, valor, cor = 'text-white', ajuda }: { label: string; valor: string; cor?: string; ajuda?: string }) {
+  return (
+    <div className="bg-[#111827] border border-gray-800 rounded-lg px-2.5 py-1 text-center">
+      <div className="text-[9px] font-bold text-gray-500 uppercase flex items-center justify-center gap-1">{label}{ajuda && <HelpTooltip texto={ajuda} />}</div>
+      <div className={`text-sm font-black ${cor}`}>{valor}</div>
     </div>
   );
 }
@@ -260,8 +284,8 @@ function SociosCard({ lucroMes, caixaTotal }: { lucroMes: number; caixaTotal: nu
             <button onClick={() => setSocios(l => [...l, { nome: '', pct: 0 }])} className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg"><Plus className="w-3 h-3" /> Sócio</button>
             <span className={`text-[10px] font-bold ${somaOk ? 'text-green-400' : 'text-red-400'}`}>Soma {fmtN(soma, 2)}% {somaOk ? '✓' : '— precisa fechar 100%'}</span>
             <label className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 uppercase ml-auto">
-              Reserva do caixa
-              <MoneyInput value={reserva} onChange={setReserva} className={IN} style={{ width: 100 }} />
+              Reserva do caixa <span className="text-gray-400">R$</span>
+              <MoneyInput value={reserva} onChange={setReserva} className={`${IN} text-center`} style={{ width: 100 }} />
             </label>
           </>
         )}
@@ -270,30 +294,28 @@ function SociosCard({ lucroMes, caixaTotal }: { lucroMes: number; caixaTotal: nu
       {!tem ? (
         <p className="text-xs text-gray-500">Marque "Tem sócios" se existe divisão de lucro. Você define quantos sócios e o percentual de cada um.</p>
       ) : (
-        <>
-          <div className="flex flex-wrap gap-2 mb-2">
-            {socios.map((s, i) => {
-              const parte = somaOk ? Math.round(disponivel * Number(s.pct)) / 100 : null;
-              return (
-                <div key={i} className="flex items-center gap-1.5 bg-[#111827] border border-gray-800 rounded-lg px-2 py-1.5">
-                  <input value={s.nome} onChange={e => setSocio(i, { nome: e.target.value })} placeholder="Nome" className={`${IN} w-28`} />
-                  <PctInput value={s.pct} onChange={v => setSocio(i, { pct: v })} className={IN} style={{ width: 64 }} />
-                  <label className="flex items-center gap-1 text-[10px] text-gray-400 cursor-pointer" title="Marque quem é você: a meta de lucro é a sua parte">
-                    <input type="radio" name="socio-eu" checked={!!s.eu} onChange={() => setEu(i)} /> eu
-                  </label>
-                  {parte != null && <span className="text-sm font-black text-white pl-1">{fmtBRL(parte)}</span>}
-                  <button onClick={() => setSocios(l => l.filter((_, j) => j !== i))} className="text-gray-500 hover:text-red-400" title="Remover sócio"><Trash2 className="w-3.5 h-3.5" /></button>
-                </div>
-              );
-            })}
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            <Kpi label="Lucro do mês (empresa)" valor={fmtBRL(lucroMes)} cor={lucroMes >= 0 ? 'text-green-400' : 'text-red-400'} />
-            <Kpi label="Saldo total das contas" valor={fmtBRL(caixaTotal)} />
-            <Kpi label="Reserva da empresa" valor={fmtBRL(reserva)} />
-            <Kpi label="Disponível para dividir" valor={fmtBRL(disponivel)} sub="saldo − reserva" cor="text-blue-400" />
-          </div>
-        </>
+        <div className="flex flex-wrap items-center gap-2">
+          {socios.map((s, i) => {
+            const parte = somaOk ? Math.round(disponivel * Number(s.pct)) / 100 : null;
+            return (
+              <div key={i} className="flex items-center gap-1 bg-[#111827] border border-gray-800 rounded-lg px-2 py-1">
+                <input value={s.nome} onChange={e => setSocio(i, { nome: e.target.value })} placeholder="Nome" className={`${IN} w-24`} />
+                <PctInput value={s.pct} onChange={v => setSocio(i, { pct: v })} className={`${IN} text-center`} style={{ width: 58 }} />
+                <span className="text-[10px] font-bold text-gray-500">%</span>
+                <label className="flex items-center gap-1 text-[10px] text-gray-400 cursor-pointer" title="Marque quem é você: a meta de lucro é a sua parte">
+                  <input type="radio" name="socio-eu" checked={!!s.eu} onChange={() => setEu(i)} /> eu
+                </label>
+                {parte != null && <span className="text-sm font-black text-white pl-1">{fmtBRL(parte)}</span>}
+                <button onClick={() => setSocios(l => l.filter((_, j) => j !== i))} className="text-gray-500 hover:text-red-400" title="Remover sócio"><Trash2 className="w-3.5 h-3.5" /></button>
+              </div>
+            );
+          })}
+          <Mini label="Lucro do mês" valor={fmtBRL(lucroMes)} cor={lucroMes >= 0 ? 'text-green-400' : 'text-red-400'}
+            ajuda="Lucro da EMPRESA no mês: tudo que entrou − todas as despesas do mês (contas lançadas no mês + saídas do Fluxo de Caixa). É informativo: a divisão ao lado usa o caixa, não este número." />
+          <Mini label="Saldo das contas" valor={fmtBRL(caixaTotal)} ajuda="Soma do saldo de todas as contas bancárias cadastradas (Financeiro → Contas)." />
+          <Mini label="Reserva" valor={fmtBRL(reserva)} ajuda="Valor que fica na empresa e não entra na divisão. Você altera no campo 'Reserva do caixa' ao lado do título." />
+          <Mini label="Disponível" valor={fmtBRL(disponivel)} cor="text-blue-400" ajuda="Saldo das contas − reserva. É esse valor que é dividido entre os sócios, cada um pela sua porcentagem." />
+        </div>
       )}
 
       {sujo && (
