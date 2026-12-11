@@ -80,7 +80,7 @@ export function useLeiturasPorEquipamento() {
     queryFn: async () => {
       const [imps, leit] = await Promise.all([
         supabase.from('impressoras').select('id, equipamento_id').neq('tipo', 'plotter').not('equipamento_id', 'is', null),
-        supabase.from('impressora_leituras').select('impressora_id, dia, contador_inicio, contador_fim').order('dia'),
+        supabase.from('impressora_leituras').select('impressora_id, dia, contador_inicio, contador_fim, det_inicio, det_fim').order('dia'),
       ]);
       if (imps.error) throw imps.error;
       if (leit.error) throw leit.error;

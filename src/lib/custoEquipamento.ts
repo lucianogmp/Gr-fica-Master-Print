@@ -19,7 +19,7 @@
 //  O overhead geral (aluguel, salários...) NÃO entra aqui: ele continua rateado à parte
 //  (custos fixos ÷ horas) em Produtos — assim nada é contado duas vezes.
 import type { Equipamento, Consumivel, Manutencao } from '../types/equipamento';
-import { calcCustoRealComFicha, type Leitura, type CustoReal } from './custoRealConsumivel';
+import { calcCustoRealComFicha, type Leitura, type CustoReal, type ChaveContador } from './custoRealConsumivel';
 
 export const HORAS_MES_PADRAO = 160;
 
@@ -191,10 +191,14 @@ export function calcularCustoEquipamento(
     const compras = lista.filter(c => !ehFicha(c));
     if (!compras.some(c => c.data_compra) && !ficha) continue; // nada para medir: segue o cálculo antigo (rendimento)
     if (!ficha && !leituras.length && !compras.some(c => c.data_compra)) continue;
+    // toner colorido divide só pelas páginas COLORIDAS (quando o contador de cor está mapeado); o preto, pelo total
+    const colorido = /ciano|magenta|amarelo|cyan|yellow/i.test(lista[0].nome);
+    const chave: ChaveContador = colorido && leituras.some(l => l.det_fim?.cor != null) ? 'cor' : undefined;
     const real = calcCustoRealComFicha(
       compras.map(c => ({ preco: num(c.preco_compra), data: c.data_compra ?? null })),
       leituras,
       ficha ? { precoAtual: num(ficha.preco_atual), rendimento: num(ficha.rendimento) } : null,
+      chave,
     );
     const ordenada = [...compras].sort((a, b) => (a.data_compra ?? '').localeCompare(b.data_compra ?? ''));
     const rep = ordenada.length ? ordenada[ordenada.length - 1] : ficha!;

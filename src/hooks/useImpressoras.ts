@@ -8,6 +8,10 @@ export interface Impressora {
   id: string; nome: string; ip: string | null; tipo: 'jato' | 'laser' | 'plotter'; nomes_windows: string[];
   equipamento_id: string | null; ativo: boolean; online: boolean | null; status_codigo: number | null; mensagem: string | null;
   contador_total: number | null; suprimentos: Suprimento[]; ultima_leitura: string | null;
+  /** Contadores detalhados: OIDs escolhidos (mapa) e últimos valores lidos */
+  mapa_contadores?: { pb?: string; cor?: string } | null;
+  contadores?: { pb?: number; cor?: number } | null;
+  snmp_dump?: Record<string, string> | null; snmp_dump_ant?: Record<string, string> | null; snmp_dump_em?: string | null;
 }
 export interface ItemFila { impressora: string; impressora_id: string | null; documento: string | null; usuario: string | null; paginas: number | null; status: string | null; }
 export interface Computador { computador: string; consulta_rede: boolean; fila: ItemFila[]; ultima_comunicacao: string; }
@@ -15,7 +19,10 @@ export interface Impressao {
   id: number; impressora_id: string | null; impressora_nome: string; computador: string; usuario: string | null;
   documento: string | null; paginas: number | null; impresso_em: string;
 }
-export interface Leitura { impressora_id: string; dia: string; contador_inicio: number; contador_fim: number; }
+export interface Leitura {
+  impressora_id: string; dia: string; contador_inicio: number; contador_fim: number;
+  det_inicio?: Record<string, number> | null; det_fim?: Record<string, number> | null;
+}
 
 const ATUALIZA = 15_000;
 

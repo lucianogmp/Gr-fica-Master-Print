@@ -7,7 +7,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const txt = (v: unknown, max = 300) => (v == null ? null : String(v).slice(0, max));
-const num = (v: unknown) => (v === null || v === '' || !Number.isFinite(Number(v)) ? null : Math.trunc(Number(v)));
+const num = (v: unknown) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Math.trunc(Number(v)));
 const lista = (v: unknown, max: number): any[] => (Array.isArray(v) ? v : v ? [v] : []).slice(0, max);
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -24,11 +24,11 @@ Deno.serve(async (req) => {
 
   let body: any;
   try { body = await req.json(); } catch { return json({ erro: 'JSON inválido' }, 400); }
-  const computador = txt(body.computador, 80);
+  const computador = txt(body?.computador, 80);
   if (!computador) return json({ erro: 'computador obrigatório' }, 400);
   const consultaRede = body.consulta_rede === true;
 
-  const { data: imps, error: eImp } = await db.from('impressoras').select('id, ip, nome, nomes_windows').eq('ativo', true);
+  const { data: imps, error: eImp } = await db.from('impressoras').select('id, ip, nome, nomes_windows, mapa_contadores, snmp_dump_em').eq('ativo', true);
   if (eImp) return json({ erro: eImp.message }, 500);
   const achar = (nome: string, ip?: string | null) =>
     imps!.find(i => ip && i.ip === ip) ??
@@ -70,6 +70,20 @@ Deno.serve(async (req) => {
         online, status_codigo: num(l.status_codigo), mensagem: txt(l.mensagem, 200),
         ultima_leitura: new Date().toISOString(),
       };
+      // contadores detalhados (preto/cor...) pelos OIDs mapeados no ERP, e despejo dos OIDs para o mapeamento
+      const det: Record<string, number> = {};
+      if (l.det && typeof l.det === 'object') {
+        for (const [k, v] of Object.entries(l.det).slice(0, 10)) { const n = num(v); if (n !== null) det[txt(k, 20)!] = n; }
+      }
+      if (online && Object.keys(det).length) dados.contadores = det;
+      if (online && l.dump && typeof l.dump === 'object') {
+        const dump: Record<string, string> = {};
+        for (const [k, v] of Object.entries(l.dump).slice(0, 800)) dump[txt(k, 80)!] = txt(v, 60) ?? '';
+        const { data: ant } = await db.from('impressoras').select('snmp_dump').eq('id', l.id).maybeSingle();
+        dados.snmp_dump_ant = ant?.snmp_dump ?? null;
+        dados.snmp_dump = dump;
+        dados.snmp_dump_em = new Date().toISOString();
+      }
       if (online) {
         dados.modelo = txt(l.modelo, 120);
         if (contador !== null) dados.contador_total = contador;
@@ -78,11 +92,24 @@ Deno.serve(async (req) => {
       const { error } = await db.from('impressoras').update(dados).eq('id', l.id);
       if (error) return json({ erro: error.message }, 500);
       if (online && contador !== null) {
-        const { data: lt } = await db.from('impressora_leituras').select('contador_inicio').eq('impressora_id', l.id).eq('dia', dia).maybeSingle();
-        await db.from('impressora_leituras').upsert({ impressora_id: l.id, dia, contador_inicio: lt?.contador_inicio ?? contador, contador_fim: contador });
+        const { data: lt } = await db.from('impressora_leituras').select('contador_inicio, det_inicio').eq('impressora_id', l.id).eq('dia', dia).maybeSingle();
+        const temDet = Object.keys(det).length > 0;
+        await db.from('impressora_leituras').upsert({
+          impressora_id: l.id, dia, contador_inicio: lt?.contador_inicio ?? contador, contador_fim: contador,
+          ...(temDet ? { det_inicio: lt?.det_inicio ?? det, det_fim: det } : {}),
+        });
       }
     }
   }
 
-  return json({ ok: true, impressoras: consultaRede ? imps!.filter(i => i.ip).map(i => ({ id: i.id, ip: i.ip })) : [] });
+  const agora = Date.now();
+  const alvos = consultaRede ? imps!.filter(i => i.ip).map(i => {
+    const mapa = (i.mapa_contadores ?? {}) as Record<string, string>;
+    const completo = !!mapa.pb && !!mapa.cor;
+    const idade = i.snmp_dump_em ? agora - new Date(i.snmp_dump_em).getTime() : Infinity;
+    // sem mapa completo: despeja a cada 3 min (você imprime uma página e vê qual contador mudou); depois, a cada 6 h
+    const dump = idade > (completo ? 6 * 3600_000 : 3 * 60_000);
+    return { id: i.id, ip: i.ip, oids: mapa, dump };
+  }) : [];
+  return json({ ok: true, impressoras: alvos });
 });

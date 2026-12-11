@@ -1,6 +1,6 @@
 # Coletor de impressoras - Grafica Master Print
 $ErrorActionPreference = 'Stop'
-$versao = '1.0'
+$versao = '1.1'
 $pasta = Split-Path -Parent $MyInvocation.MyCommand.Path
 $cfg = Get-Content (Join-Path $pasta 'config.json') -Raw | ConvertFrom-Json
 $url = 'https://qrgdcyceqsrtmerqazgp.supabase.co/functions/v1/coletor-impressoras'
@@ -55,6 +55,24 @@ function LerTrabalhos([long]$depois) {
 
 function Ler($s, $oid) { try { return $s.Get($oid) } catch { return $null } }
 
+# Lista os contadores/OIDs da impressora (padrao Printer-MIB e Konica Minolta) para voce escolher no ERP
+function Despejar($s) {
+  $d = @{}
+  foreach ($raiz in @('.1.3.6.1.2.1.43.10.2', '.1.3.6.1.4.1.18334')) {
+    try {
+      $a = $s.GetTree($raiz)
+      if ($a -is [Array] -and $a.Rank -eq 2) {
+        $b0 = $a.GetLowerBound(0); $b1 = $a.GetLowerBound(1)
+        $n0 = $a.GetLength(0); $n1 = $a.GetLength(1)
+        if ($n0 -eq 2) { for ($i = 0; $i -lt $n1; $i++) { $d["$($a.GetValue($b0, $b1 + $i))"] = "$($a.GetValue($b0 + 1, $b1 + $i))" } }
+        elseif ($n1 -eq 2) { for ($i = 0; $i -lt $n0; $i++) { $d["$($a.GetValue($b0 + $i, $b1))"] = "$($a.GetValue($b0 + $i, $b1 + 1))" } }
+      }
+    } catch {}
+    if ($d.Count -gt 800) { break }
+  }
+  return $d
+}
+
 function LerRede($alvo) {
   $r = @{ id = $alvo.id; online = $false; suprimentos = @() }
   try {
@@ -74,6 +92,11 @@ function LerRede($alvo) {
         }
       }
       $r.suprimentos = $sup
+      # contadores detalhados (preto/cor) pelos OIDs que voce mapeou no ERP
+      $det = @{}
+      if ($alvo.oids) { foreach ($p in $alvo.oids.PSObject.Properties) { if ($p.Value) { $v = Ler $s "$($p.Value)"; if ($null -ne $v) { $det[$p.Name] = $v } } } }
+      if ($det.Count -gt 0) { $r.det = $det }
+      if ($alvo.dump) { $r.dump = (Despejar $s) }
     }
     $s.Close()
   } catch {}

@@ -95,7 +95,12 @@ export function Impressoras() {
     const h = (historico.data ?? []).filter(x => x.impressora_id === i.id);
     const l = (leituras.data ?? []).filter(x => x.impressora_id === i.id);
     const contador = l.length ? Math.max(...l.map(x => x.contador_fim)) - Math.min(...l.map(x => x.contador_inicio)) : null;
-    return { i, trabalhos: h.length, paginas: h.reduce((s, x) => s + (x.paginas ?? 0), 0), contador };
+    const delta = (k: 'pb' | 'cor') => {
+      const v = l.filter(x => x.det_fim?.[k] != null && x.det_inicio?.[k] != null);
+      return v.length ? Math.max(...v.map(x => Number(x.det_fim![k]))) - Math.min(...v.map(x => Number(x.det_inicio![k]))) : null;
+    };
+    const pb = delta('pb'), cor = delta('cor');
+    return { i, trabalhos: h.length, paginas: h.reduce((s, x) => s + (x.paginas ?? 0), 0), contador, det: pb !== null || cor !== null ? { pb, cor } : null };
   }), [lista, historico.data, leituras.data]);
 
   const abas: [Aba, string][] = [['monitor', 'Monitoramento'], ['fila', `Fila (${fila.length})`], ['historico', 'Histórico'], ['stats', 'Estatísticas']];
@@ -167,7 +172,7 @@ export function Impressoras() {
             linhas={stats.map(s => {
               const c = isDono ? custoDe(s.i) : null;
               const valor = (v: number) => c?.totalPB != null ? `${reais(c.totalPB * v)} a ${reais(c.total * v)}` : reais((c?.total ?? 0) * v);
-              return [s.i.nome, num(s.trabalhos), num(s.paginas), s.contador === null ? '—' : num(s.contador),
+              return [s.i.nome, num(s.trabalhos), num(s.paginas), s.contador === null ? '—' : <div>{num(s.contador)}{s.det && <p className="text-[11px] text-gray-400">P&amp;B {s.det.pb != null ? num(s.det.pb) : '—'} · Cor {s.det.cor != null ? num(s.det.cor) : '—'}</p>}</div>,
                 ...(isDono ? [
                   !c ? <span className="text-gray-500">{s.i.equipamento_id ? 'Defina a tecnologia no equipamento' : 'Vincule um equipamento'}</span> : (
                     <div>
@@ -270,6 +275,55 @@ function Linha({ i, equipamentos, salvar }: { i: Impressora | null; equipamentos
       <label className={`${rotulo} flex-1 min-w-[12rem]`}>Nomes no Windows (separe por vírgula)<input className={campo} value={f.nomes} onChange={e => muda('nomes', e.target.value)} /></label>
       <label className="flex items-center gap-1 text-xs text-gray-400 py-2"><input type="checkbox" className="accent-purple-500" checked={f.ativo} onChange={e => muda('ativo', e.target.checked)} /> Ativa</label>
       <button onClick={enviar} className="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Salvar impressora</button>
+      {i && i.ip && i.tipo !== 'plotter' && <Contadores i={i} salvar={salvar} />}
+    </div>
+  );
+}
+
+/** Escolha dos contadores detalhados (preto e branco / colorido) entre os OIDs que a impressora informa. */
+function Contadores({ i, salvar }: { i: Impressora; salvar: Salvar }) {
+  const [aberto, setAberto] = useState(false);
+  const [filtro, setFiltro] = useState('');
+  const mapa = i.mapa_contadores ?? {};
+  const dump = i.snmp_dump ?? {};
+  const ant = i.snmp_dump_ant ?? {};
+  const linhas = useMemo(() => Object.entries(dump)
+    .filter(([, v]) => /^\d+$/.test(String(v).trim()))
+    .map(([oid, v]) => ({ oid, valor: Number(v), delta: oid in ant && /^\d+$/.test(String(ant[oid])) ? Number(v) - Number(ant[oid]) : 0 }))
+    .filter(l => !filtro || l.oid.includes(filtro))
+    .sort((a, b) => (b.delta > 0 ? 1 : 0) - (a.delta > 0 ? 1 : 0) || a.oid.localeCompare(b.oid, undefined, { numeric: true })), [dump, ant, filtro]);
+  const escolher = (chave: 'pb' | 'cor', oid: string) => salvar({ id: i.id, dados: { mapa_contadores: { ...mapa, [chave]: oid || undefined } } as any });
+  const opcoes = (chave: 'pb' | 'cor') => (
+    <select className={`${campo} w-72 max-w-full`} value={(mapa as any)[chave] ?? ''} onChange={e => escolher(chave, e.target.value)}>
+      <option value="">Não escolhido</option>
+      {(mapa as any)[chave] && !((mapa as any)[chave] in dump) && <option value={(mapa as any)[chave]}>{(mapa as any)[chave]}</option>}
+      {linhas.map(l => <option key={l.oid} value={l.oid}>{l.oid.replace(/^\./, '')} = {num(l.valor)}{l.delta > 0 ? ` (subiu +${l.delta})` : ''}</option>)}
+    </select>
+  );
+  const ok = !!mapa.pb && !!mapa.cor;
+  return (
+    <div className="w-full border-t border-gray-700 pt-2 space-y-2">
+      <button onClick={() => setAberto(a => !a)} className="text-xs font-bold text-purple-400">
+        {aberto ? '▾' : '▸'} Contadores detalhados (preto e branco / colorido) {ok ? <span className="text-green-400">· configurado</span> : <span className="text-yellow-400">· não configurado</span>}
+      </button>
+      {aberto && (
+        <div className="space-y-2 text-xs text-gray-300">
+          <p className="text-gray-400">
+            A impressora informa vários contadores. Imprima (ou copie) uma página <b>preta</b> e outra <b>colorida</b>, espere uns 3 minutos e atualize: os contadores que subiram aparecem primeiro, marcados com "subiu".
+            Escolha o do <b>preto e branco</b> e o do <b>colorido</b>. Depois disso o custo dos toners coloridos passa a dividir só pelas páginas coloridas.
+          </p>
+          {!i.snmp_dump && <p className="text-yellow-400">Ainda não chegou a lista de contadores. Instale a versão nova do programa (aba Configurar → Baixar programa) no computador principal; em até 3 minutos a lista aparece aqui.</p>}
+          {i.snmp_dump && <p className="text-gray-500">Lista lida em {i.snmp_dump_em ? new Date(i.snmp_dump_em).toLocaleString('pt-BR') : '—'} · {linhas.length} contadores numéricos</p>}
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-0.5 text-[11px] text-gray-500">Contador preto e branco{opcoes('pb')}</label>
+            <label className="flex flex-col gap-0.5 text-[11px] text-gray-500">Contador colorido{opcoes('cor')}</label>
+            <label className="flex flex-col gap-0.5 text-[11px] text-gray-500">Filtrar por OID<input className={`${campo} w-40`} value={filtro} onChange={e => setFiltro(e.target.value)} placeholder="ex: 18334" /></label>
+          </div>
+          {i.contadores && (i.contadores.pb != null || i.contadores.cor != null) && (
+            <p className="text-green-400">Leitura atual: P&amp;B {i.contadores.pb != null ? num(i.contadores.pb) : '—'} · Cor {i.contadores.cor != null ? num(i.contadores.cor) : '—'}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
