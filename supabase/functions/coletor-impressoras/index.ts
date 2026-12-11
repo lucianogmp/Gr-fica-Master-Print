@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
       if (online && Object.keys(det).length) dados.contadores = det;
       if (online && l.dump && typeof l.dump === 'object') {
         const dump: Record<string, string> = {};
-        for (const [k, v] of Object.entries(l.dump).slice(0, 800)) dump[txt(k, 80)!] = txt(v, 60) ?? '';
+        for (const [k, v] of Object.entries(l.dump).slice(0, 3000)) dump[txt(k, 80)!] = txt(v, 60) ?? '';
         const { data: ant } = await db.from('impressoras').select('snmp_dump').eq('id', l.id).maybeSingle();
         dados.snmp_dump_ant = ant?.snmp_dump ?? null;
         dados.snmp_dump = dump;

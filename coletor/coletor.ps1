@@ -1,6 +1,6 @@
 # Coletor de impressoras - Grafica Master Print
 $ErrorActionPreference = 'Stop'
-$versao = '1.1'
+$versao = '1.2'
 $pasta = Split-Path -Parent $MyInvocation.MyCommand.Path
 $cfg = Get-Content (Join-Path $pasta 'config.json') -Raw | ConvertFrom-Json
 $url = 'https://qrgdcyceqsrtmerqazgp.supabase.co/functions/v1/coletor-impressoras'
@@ -56,19 +56,24 @@ function LerTrabalhos([long]$depois) {
 function Ler($s, $oid) { try { return $s.Get($oid) } catch { return $null } }
 
 # Lista os contadores/OIDs da impressora (padrao Printer-MIB e Konica Minolta) para voce escolher no ERP
+function NormOid($o) {
+  # a biblioteca devolve o inicio por extenso (.iso.org.dod.internet.private.enterprises) - volta para numeros
+  return ($o -replace '^\.?iso\.org\.dod\.internet\.private\.enterprises', '.1.3.6.1.4.1' -replace '^\.?iso\.org\.dod\.internet\.mgmt\.mib-2', '.1.3.6.1.2.1')
+}
+
 function Despejar($s) {
   $d = @{}
-  foreach ($raiz in @('.1.3.6.1.2.1.43.10.2', '.1.3.6.1.4.1.18334')) {
+  foreach ($raiz in @('.1.3.6.1.2.1.43.10.2', '.1.3.6.1.4.1.18334.1.1.1.5.7', '.1.3.6.1.4.1.18334.1.1.1.3')) {
     try {
       $a = $s.GetTree($raiz)
       if ($a -is [Array] -and $a.Rank -eq 2) {
         $b0 = $a.GetLowerBound(0); $b1 = $a.GetLowerBound(1)
         $n0 = $a.GetLength(0); $n1 = $a.GetLength(1)
-        if ($n0 -eq 2) { for ($i = 0; $i -lt $n1; $i++) { $d["$($a.GetValue($b0, $b1 + $i))"] = "$($a.GetValue($b0 + 1, $b1 + $i))" } }
-        elseif ($n1 -eq 2) { for ($i = 0; $i -lt $n0; $i++) { $d["$($a.GetValue($b0 + $i, $b1))"] = "$($a.GetValue($b0 + $i, $b1 + 1))" } }
+        if ($n0 -eq 2) { for ($i = 0; $i -lt $n1; $i++) { $d[(NormOid "$($a.GetValue($b0, $b1 + $i))")] = "$($a.GetValue($b0 + 1, $b1 + $i))" } }
+        elseif ($n1 -eq 2) { for ($i = 0; $i -lt $n0; $i++) { $d[(NormOid "$($a.GetValue($b0 + $i, $b1))")] = "$($a.GetValue($b0 + $i, $b1 + 1))" } }
       }
     } catch {}
-    if ($d.Count -gt 800) { break }
+    if ($d.Count -gt 3000) { break }
   }
   return $d
 }
