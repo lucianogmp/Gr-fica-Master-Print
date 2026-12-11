@@ -172,14 +172,15 @@ export function Impressoras() {
                   !c ? <span className="text-gray-500">{s.i.equipamento_id ? 'Defina a tecnologia no equipamento' : 'Vincule um equipamento'}</span> : (
                     <div>
                       <p>{c.totalPB != null ? `P&B ${reais(c.totalPB, 4)} · Cor ${reais(c.total, 4)}` : reais(c.total, 4)}</p>
-                      {(c.incompletos.length > 0 || c.consumiveis.length === 0) && <p className="text-[11px] text-yellow-400">Incompleto: falta preço/rendimento{c.incompletos.length ? ` de ${c.incompletos.join(', ')}` : ' dos consumíveis'}</p>}
+                      {(c.incompletos.length > 0 || c.consumiveis.length === 0) && <p className="text-[11px] text-yellow-400">Incompleto: falta registrar a compra (ou aguardar páginas medidas){c.incompletos.length ? ` de ${c.incompletos.join(', ')}` : ' dos consumíveis'}</p>}
+                      {c.parciais.length > 0 && <p className="text-[11px] text-yellow-400">Parcial (toner em uso, cai até a próxima compra): {c.parciais.join(', ')}</p>}
                       {c.estimada && <p className="text-[11px] text-yellow-400">Produção estimada: {num(c.producaoMes)} (medida pelo contador após 7 dias)</p>}
                     </div>
                   ),
                   c && s.contador !== null ? valor(s.contador) : '—',
                 ] : [])];
             })} />
-          <p className="text-xs text-gray-500">O contador vem da própria impressora, desde a primeira leitura do mês, e inclui cópias feitas no painel.{isDono && <> O custo vem de <Link to="/custos/depreciacao" className="text-purple-400 font-bold">Gestão de Custos → Equipamentos</Link>.</>}</p>
+          <p className="text-xs text-gray-500">O contador vem da própria impressora, desde a primeira leitura do mês, e inclui cópias feitas no painel.{isDono && <> O custo vem de <Link to="/custos/depreciacao" className="text-purple-400 font-bold">Gestão de Custos → Equipamentos</Link>: compras de consumíveis registradas lá ÷ páginas do contador daqui (impressora vinculada em Configurar).</>}</p>
         </>
       )}
 

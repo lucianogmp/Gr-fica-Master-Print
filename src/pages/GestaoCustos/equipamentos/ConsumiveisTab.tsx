@@ -14,6 +14,7 @@ import { AutoTextarea } from '../../../components/ui/AutoTextarea';
 import { HelpTooltip } from '../../../components/ui/HelpTooltip';
 import { tecnologiaDe } from '../../../lib/tecnologias';
 import { IN, LABEL, BTN_SALVAR, BTN_CANCELAR, fmtBRL, fmtHora } from './ui';
+import { ComprasConsumiveis } from './ComprasConsumiveis';
 
 const VAZIO = {
   nome: '', unidade: 'unidade', preco_compra: 0, quantidade_adquirida: '1', rendimento: '',
@@ -22,6 +23,12 @@ const VAZIO = {
 };
 
 export function ConsumiveisTab({ equipamento, custo }: { equipamento: Equipamento; custo: CustoEquipamento }) {
+  // Impressoras por página (laser/jato): só registra as COMPRAS; o custo/página vem do gasto real ÷ contador.
+  if (tecnologiaDe(equipamento.tecnologia)?.unidadeProducao === 'página') return <ComprasConsumiveis equipamento={equipamento} custo={custo} />;
+  return <ConsumiveisAvancado equipamento={equipamento} custo={custo} />;
+}
+
+function ConsumiveisAvancado({ equipamento, custo }: { equipamento: Equipamento; custo: CustoEquipamento }) {
   const { data: todos = [], criar, atualizar, deletar, isSaving } = useConsumiveis();
   const { confirmar, ConfirmModal } = useConfirm();
   const itens = todos.filter(c => c.equipamento_id === equipamento.id);

@@ -97,7 +97,8 @@ export function CustoHoraTab({ equipamento, custo }: { equipamento: Equipamento;
             {cu.estimada && (
               <p className="text-yellow-400">Produção mensal estimada ({cu.producaoMes.toLocaleString('pt-BR')}). Com 7 dias de leitura do contador ela passa a ser medida sozinha; sem impressora vinculada, informe em "Dados gerais".</p>
             )}
-            {cu.incompletos.length > 0 && <p>Faltam preço/rendimento de: <strong className="text-gray-300">{cu.incompletos.join(', ')}</strong> — ainda não entram na conta.</p>}
+            {cu.incompletos.length > 0 && <p>Ainda sem custo medido (registre a compra com data e aguarde páginas no contador): <strong className="text-gray-300">{cu.incompletos.join(', ')}</strong> — não entram na conta.</p>}
+            {cu.parciais.length > 0 && <p className="text-yellow-400">Parcial (em uso, cai até a próxima compra): {cu.parciais.join(', ')}</p>}
             {cu.outraUnidade.length > 0 && <p>Em outra unidade (não somados): {cu.outraUnidade.join(', ')}. Use "{cu.unidade}" como unidade pra entrarem.</p>}
             <p>Só relatório: não altera o preço dos produtos nem o orçamento. Muda sozinho quando você registra manutenção, peça ou novo preço de consumível.</p>
           </div>

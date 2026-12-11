@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { useDepreciacao } from './useGestaoBase';
 import { calcularCustoEquipamento, CustoEquipamento } from '../lib/custoEquipamento';
 import type { Consumivel, Manutencao } from '../types/equipamento';
+import type { Leitura } from '../lib/custoRealConsumivel';
 
 const KEY_CONS  = ['equip-consumiveis'];
 const KEY_MANUT = ['equip-manutencoes'];
@@ -71,11 +72,34 @@ export function useManutencoes() {
   return useCrud<Manutencao>('equipamento_manutencoes', KEY_MANUT, { col: 'data', asc: false }, 'Registro');
 }
 
+/** Leituras do contador por equipamento (via impressora vinculada) — base do custo por página pelo gasto real. */
+export function useLeiturasPorEquipamento() {
+  const { data = {} } = useQuery({
+    queryKey: ['impressoras', 'leituras-por-equipamento'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const [imps, leit] = await Promise.all([
+        supabase.from('impressoras').select('id, equipamento_id').neq('tipo', 'plotter').not('equipamento_id', 'is', null),
+        supabase.from('impressora_leituras').select('impressora_id, dia, contador_inicio, contador_fim').order('dia'),
+      ]);
+      if (imps.error) throw imps.error;
+      if (leit.error) throw leit.error;
+      const mapa: Record<string, Leitura[]> = {};
+      for (const i of imps.data ?? []) {
+        mapa[i.equipamento_id as string] = (leit.data ?? []).filter((l: any) => l.impressora_id === i.id) as Leitura[];
+      }
+      return mapa;
+    },
+  });
+  return data;
+}
+
 /** Todos os equipamentos já com o custo por hora calculado (chave = id do equipamento). */
 export function useCustosEquipamentos() {
   const { data: equipamentos = [], isLoading: l1 } = useDepreciacao();
   const { data: consumiveis = [], isLoading: l2 } = useConsumiveis();
   const { data: manutencoes = [], isLoading: l3 } = useManutencoes();
+  const leiturasPorEq = useLeiturasPorEquipamento();
 
   const custos = useMemo(() => {
     const mapa: Record<string, CustoEquipamento> = {};
@@ -84,10 +108,12 @@ export function useCustosEquipamentos() {
         eq,
         consumiveis.filter(c => c.equipamento_id === eq.id),
         manutencoes.filter(m => m.equipamento_id === eq.id),
+        new Date(),
+        leiturasPorEq[eq.id] ?? [],
       );
     }
     return mapa;
-  }, [equipamentos, consumiveis, manutencoes]);
+  }, [equipamentos, consumiveis, manutencoes, leiturasPorEq]);
 
   return { equipamentos, consumiveis, manutencoes, custos, isLoading: l1 || l2 || l3 };
 }

@@ -97,6 +97,8 @@ export interface CustoPorUnidade {
   incompletos: string[];
   /** Só preto e branco: o mesmo total sem os toners coloridos (ciano, magenta, amarelo). null se não há. */
   totalPB: number | null;
+  /** Itens medidos pelo gasto real que ainda estão em uso (valor acima do real até a próxima compra). */
+  parciais: string[];
   /** Itens "por consumo" em outra unidade (ex: ml), ignorados aqui. */
   outraUnidade: string[];
   total: number;
@@ -105,7 +107,7 @@ export interface CustoPorUnidade {
 export function calcCustoPorUnidade(
   eq: { tecnologia?: string | null; producao_mes?: number | null },
   mensalTotal: number,
-  consumiveis: { nome: string; unidade: string; custoPorUso: number | null; foraDoCustoHora: boolean }[],
+  consumiveis: { nome: string; unidade: string; custoPorUso: number | null; foraDoCustoHora: boolean; real?: { status: string }; historico?: boolean }[],
 ): CustoPorUnidade | null {
   const tec = tecnologiaDe(eq.tecnologia);
   if (!tec || tec.unidadeProducao === 'hora') return null;
@@ -116,10 +118,12 @@ export function calcCustoPorUnidade(
   const lista: CustoPorUnidade['consumiveis'] = [];
   const incompletos: string[] = [];
   const outraUnidade: string[] = [];
-  for (const c of consumiveis.filter(x => x.foraDoCustoHora)) {
-    if (c.unidade !== tec.unidadeProducao) { outraUnidade.push(c.nome); continue; }
+  const parciais: string[] = [];
+  for (const c of consumiveis.filter(x => x.foraDoCustoHora && !x.historico)) {
+    if (!c.real && c.unidade !== tec.unidadeProducao) { outraUnidade.push(c.nome); continue; }
     if (c.custoPorUso == null || c.custoPorUso <= 0) { incompletos.push(c.nome); continue; }
     lista.push({ nome: c.nome, custo: c.custoPorUso });
+    if (c.real?.status === 'parcial') parciais.push(c.nome);
   }
   const consumiveisTotal = lista.reduce((s, c) => s + c.custo, 0);
   const colorido = (n: string) => /ciano|magenta|amarelo|cyan|yellow/i.test(n);
@@ -127,7 +131,7 @@ export function calcCustoPorUnidade(
   const totalPB = temCor ? maquina + lista.filter(c => !colorido(c.nome)).reduce((s, c) => s + c.custo, 0) : null;
   return {
     unidade: tec.unidadeProducao, producaoMes, estimada: !informada,
-    maquina, consumiveis: lista, consumiveisTotal, incompletos, totalPB, outraUnidade,
+    maquina, consumiveis: lista, consumiveisTotal, incompletos, totalPB, outraUnidade, parciais,
     total: maquina + consumiveisTotal,
   };
 }

@@ -39,6 +39,8 @@ export interface Consumivel {
   consumo_hora?: number | null;
   custo_hora_manual?: number | null;
   ativo: boolean;
+  /** Data da compra (consumíveis medidos pelo gasto real ÷ páginas do contador) */
+  data_compra?: string | null;
   observacoes?: string | null;
   created_at?: string;
   updated_at?: string;

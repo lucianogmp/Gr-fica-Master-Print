@@ -19,6 +19,7 @@
 //  O overhead geral (aluguel, salários...) NÃO entra aqui: ele continua rateado à parte
 //  (custos fixos ÷ horas) em Produtos — assim nada é contado duas vezes.
 import type { Equipamento, Consumivel, Manutencao } from '../types/equipamento';
+import { calcCustoReal, type Leitura, type CustoReal } from './custoRealConsumivel';
 
 export const HORAS_MES_PADRAO = 160;
 
@@ -43,6 +44,10 @@ export interface ConsumivelCalculado {
   /** Texto curto explicando a conta. */
   regra: string;
   foraDoCustoHora: boolean;
+  /** Custo por página medido pelo gasto real (só na compra mais recente de cada item). */
+  real?: CustoReal;
+  /** Compra antiga do mesmo item: o custo fica na compra mais recente. */
+  historico?: boolean;
 }
 
 export interface ManutencaoCalculada {
@@ -141,6 +146,7 @@ export function calcularCustoEquipamento(
   consumiveis: Consumivel[] = [],
   manutencoes: Manutencao[] = [],
   hoje: Date = new Date(),
+  leituras: Leitura[] = [],
 ): CustoEquipamento {
   const horasMes = num(eq.horas_mes) > 0 ? num(eq.horas_mes) : HORAS_MES_PADRAO;
 
@@ -171,6 +177,27 @@ export function calcularCustoEquipamento(
 
   // 3. Consumíveis
   const consCalc = consumiveis.filter(c => c.ativo !== false).map(c => calcConsumivel(c, horasMes));
+  // Gasto real: itens "cobrado por consumo" de máquina por página com data de compra, agrupados pelo nome
+  const series = new Map<string, Consumivel[]>();
+  for (const c of consumiveis.filter(x => x.ativo !== false && x.base_calculo === 'por_unidade' && (x.data_compra || Number(x.preco_compra) > 0 ))) {
+    if (!c.data_compra && !(leituras.length)) continue;
+    const k = c.nome.trim().toLowerCase();
+    series.set(k, [...(series.get(k) ?? []), c]);
+  }
+  if (leituras.length || [...series.values()].some(l => l.some(c => c.data_compra))) {
+    for (const lista of series.values()) {
+      if (!lista.some(c => c.data_compra)) continue;
+      const real = calcCustoReal(lista.map(c => ({ preco: num(c.preco_compra), data: c.data_compra ?? null })), leituras);
+      const ordenada = [...lista].sort((a, b) => (a.data_compra ?? '').localeCompare(b.data_compra ?? ''));
+      const ultima = ordenada[ordenada.length - 1];
+      for (const c of lista) {
+        const calc = consCalc.find(x => x.id === c.id);
+        if (!calc) continue;
+        if (c.id === ultima.id) { calc.real = real; if (real.valor != null) calc.custoPorUso = round(real.valor, 6); }
+        else calc.historico = true;
+      }
+    }
+  }
   const consumiveisHora = consCalc.reduce((s, c) => s + c.porHora, 0);
 
   // 4. Energia
