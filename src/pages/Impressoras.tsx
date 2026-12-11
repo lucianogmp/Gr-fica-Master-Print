@@ -173,6 +173,7 @@ export function Impressoras() {
                     <div>
                       <p>{c.totalPB != null ? `P&B ${reais(c.totalPB, 4)} · Cor ${reais(c.total, 4)}` : reais(c.total, 4)}</p>
                       {(c.incompletos.length > 0 || c.consumiveis.length === 0) && <p className="text-[11px] text-yellow-400">Incompleto: falta registrar a compra (ou aguardar páginas medidas){c.incompletos.length ? ` de ${c.incompletos.join(', ')}` : ' dos consumíveis'}</p>}
+                      {c.estimadas.length > 0 && <p className="text-[11px] text-blue-300">Estimado por preço atual ÷ rendimento da caixa: {c.estimadas.join(', ')}</p>}
                       {c.parciais.length > 0 && <p className="text-[11px] text-yellow-400">Parcial (toner em uso, cai até a próxima compra): {c.parciais.join(', ')}</p>}
                       {c.estimada && <p className="text-[11px] text-yellow-400">Produção estimada: {num(c.producaoMes)} (medida pelo contador após 7 dias)</p>}
                     </div>

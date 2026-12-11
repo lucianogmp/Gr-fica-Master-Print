@@ -41,6 +41,8 @@ export interface Consumivel {
   ativo: boolean;
   /** Data da compra (consumíveis medidos pelo gasto real ÷ páginas do contador) */
   data_compra?: string | null;
+  /** Preço de hoje do item (ficha do item, sem compra): usado no cálculo antes/além das compras registradas */
+  preco_atual?: number | null;
   observacoes?: string | null;
   created_at?: string;
   updated_at?: string;

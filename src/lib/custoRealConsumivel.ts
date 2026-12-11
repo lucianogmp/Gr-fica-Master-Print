@@ -8,7 +8,7 @@
 //    enquanto o toner está em uso o valor fica acima do real e vai caindo até a próxima compra).
 //  • A cobertura (1% a 100%) entra sozinha, porque o gasto é o que realmente foi consumido.
 export interface Leitura { dia: string; contador_inicio: number; contador_fim: number }
-export type StatusReal = 'ok' | 'parcial' | 'medindo' | 'sem_data' | 'sem_leitura';
+export type StatusReal = 'ok' | 'parcial' | 'estimada' | 'medindo' | 'sem_data' | 'sem_leitura';
 export interface CustoReal { valor: number | null; status: StatusReal; obs: string }
 
 export const PAGINAS_MINIMAS_PARCIAL = 500;
@@ -27,6 +27,28 @@ export function contadorEm(leituras: Leitura[], dia: string): number | null {
 export function contadorHoje(leituras: Leitura[]): number | null {
   if (!leituras.length) return null;
   return Math.max(...leituras.map(l => Number(l.contador_fim)));
+}
+
+export interface FichaItem { precoAtual: number; rendimento: number }
+
+/**
+ * Com a "ficha" do item (preço de hoje + rendimento da caixa):
+ *  • medido (2+ compras): usa o PREÇO ATUAL × unidades consumidas ÷ páginas (reage a aumento de preço);
+ *  • ainda sem medição: estimativa = preço atual ÷ rendimento da caixa.
+ */
+export function calcCustoRealComFicha(compras: { preco: number; data: string | null }[], leituras: Leitura[], ficha?: FichaItem | null): CustoReal {
+  const base = calcCustoReal(compras, leituras);
+  const preco = ficha?.precoAtual ?? 0;
+  if (base.status === 'ok' && preco > 0) {
+    const n = compras.filter(c => c.preco > 0).length;
+    const ord = [...compras.filter(c => c.preco > 0)].sort((a, b) => (a.data as string).localeCompare(b.data as string));
+    const paginas = (contadorEm(leituras, ord[ord.length - 1].data as string) ?? 0) - (contadorEm(leituras, ord[0].data as string) ?? 0);
+    if (paginas > 0) return { valor: (preco * (n - 1)) / paginas, status: 'ok', obs: `medido: ${paginas.toLocaleString('pt-BR')} páginas para ${n - 1} unidade(s) × preço atual ${preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` };
+  }
+  if ((base.valor == null || base.status === 'parcial') && preco > 0 && (ficha?.rendimento ?? 0) > 0) {
+    return { valor: preco / (ficha as FichaItem).rendimento, status: 'estimada', obs: `estimativa: ${preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} ÷ ${(ficha as FichaItem).rendimento.toLocaleString('pt-BR')} páginas (rendimento da caixa) — vira medido com 2 compras` };
+  }
+  return base;
 }
 
 export function calcCustoReal(compras: { preco: number; data: string | null }[], leituras: Leitura[]): CustoReal {

@@ -99,6 +99,8 @@ export interface CustoPorUnidade {
   totalPB: number | null;
   /** Itens medidos pelo gasto real que ainda estão em uso (valor acima do real até a próxima compra). */
   parciais: string[];
+  /** Itens estimados por preço atual ÷ rendimento da caixa (ainda sem medição pelo contador). */
+  estimadas: string[];
   /** Itens "por consumo" em outra unidade (ex: ml), ignorados aqui. */
   outraUnidade: string[];
   total: number;
@@ -119,11 +121,13 @@ export function calcCustoPorUnidade(
   const incompletos: string[] = [];
   const outraUnidade: string[] = [];
   const parciais: string[] = [];
+  const estimadas: string[] = [];
   for (const c of consumiveis.filter(x => x.foraDoCustoHora && !x.historico)) {
     if (!c.real && c.unidade !== tec.unidadeProducao) { outraUnidade.push(c.nome); continue; }
     if (c.custoPorUso == null || c.custoPorUso <= 0) { incompletos.push(c.nome); continue; }
     lista.push({ nome: c.nome, custo: c.custoPorUso });
     if (c.real?.status === 'parcial') parciais.push(c.nome);
+    if (c.real?.status === 'estimada') estimadas.push(c.nome);
   }
   const consumiveisTotal = lista.reduce((s, c) => s + c.custo, 0);
   const colorido = (n: string) => /ciano|magenta|amarelo|cyan|yellow/i.test(n);
@@ -131,7 +135,7 @@ export function calcCustoPorUnidade(
   const totalPB = temCor ? maquina + lista.filter(c => !colorido(c.nome)).reduce((s, c) => s + c.custo, 0) : null;
   return {
     unidade: tec.unidadeProducao, producaoMes, estimada: !informada,
-    maquina, consumiveis: lista, consumiveisTotal, incompletos, totalPB, outraUnidade, parciais,
+    maquina, consumiveis: lista, consumiveisTotal, incompletos, totalPB, outraUnidade, parciais, estimadas,
     total: maquina + consumiveisTotal,
   };
 }

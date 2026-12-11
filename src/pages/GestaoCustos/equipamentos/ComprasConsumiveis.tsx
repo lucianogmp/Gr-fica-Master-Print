@@ -8,6 +8,7 @@ import { Consumivel, Equipamento } from '../../../types/equipamento';
 import { useConfirm } from '../../../components/ui/ConfirmModal';
 import { MoneyInput } from '../../../components/ui/MoneyInput';
 import { QtdInput } from '../../../components/ui/QtdInput';
+import { InteiroInput } from '../../../components/ui/InteiroInput';
 import { DarkSelect } from '../../../components/ui/DarkSelect';
 import { HelpTooltip } from '../../../components/ui/HelpTooltip';
 import { tecnologiaDe } from '../../../lib/tecnologias';
@@ -17,7 +18,7 @@ const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Pau
 const UNID = ['unidade', 'kg', 'g', 'litro', 'ml'];
 const fmtData = (d?: string | null) => (d ? d.split('-').reverse().join('/') : '—');
 const fmtPag = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
-const COR_STATUS: Record<string, string> = { ok: 'text-green-400', parcial: 'text-yellow-400', medindo: 'text-gray-400', sem_data: 'text-yellow-400', sem_leitura: 'text-yellow-400' };
+const COR_STATUS: Record<string, string> = { ok: 'text-green-400', estimada: 'text-blue-300', parcial: 'text-yellow-400', medindo: 'text-gray-400', sem_data: 'text-yellow-400', sem_leitura: 'text-yellow-400' };
 
 const AJUDA_GERAL = 'Registre cada compra (data, preço pago e peso/quantidade). Você não precisa saber o rendimento: o sistema mede sozinho. Custo por página = o que foi gasto nas compras anteriores à última ÷ páginas que o contador da impressora marcou entre a primeira e a última compra. A cobertura (de 1% a 100%) já entra na conta porque o gasto é real. Com uma compra só, o valor aparece como "parcial" depois de 500 páginas. Precisa da impressora vinculada em Impressoras → Configurar.';
 
@@ -25,7 +26,10 @@ export function ComprasConsumiveis({ equipamento, custo }: { equipamento: Equipa
   const { data: todos = [], criar, atualizar, deletar, isSaving } = useConsumiveis();
   const { confirmar, ConfirmModal } = useConfirm();
   const tec = tecnologiaDe(equipamento.tecnologia);
-  const itens = todos.filter(c => c.equipamento_id === equipamento.id)
+  const doEq = todos.filter(c => c.equipamento_id === equipamento.id);
+  const ehFicha = (c: Consumivel) => !c.data_compra && Number(c.preco_compra) <= 0;
+  const fichas = doEq.filter(ehFicha);
+  const itens = doEq.filter(c => !ehFicha(c))
     .sort((a, b) => a.nome.localeCompare(b.nome) || (b.data_compra ?? '').localeCompare(a.data_compra ?? ''));
   const calc = (id: string) => custo.consumiveis.find(x => x.id === id);
 
@@ -56,7 +60,19 @@ export function ComprasConsumiveis({ equipamento, custo }: { equipamento: Equipa
     fechar();
   }
 
-  const nomes = Array.from(new Set([...(tec?.sugeridos ?? []).map(s => s.nome), ...itens.map(i => i.nome)]));
+  const nomes = Array.from(new Set([...(tec?.sugeridos ?? []).map(s => s.nome), ...doEq.map(i => i.nome)]));
+  const [novoItem, setNovoItem] = useState('');
+  const fichaDe = (nome: string) => fichas.find(c => c.nome.trim().toLowerCase() === nome.trim().toLowerCase());
+  const realDe = (nome: string) => doEq.filter(c => c.nome.trim().toLowerCase() === nome.trim().toLowerCase())
+    .map(c => calc(c.id)).find(x => x?.real)?.real;
+  async function salvarFicha2(nome: string, preco: number, rend: number) {
+    const fi = fichaDe(nome);
+    const dados = { preco_atual: preco || null, rendimento: rend || null };
+    if (fi) { await atualizar({ id: fi.id, dados: dados as any }); return; }
+    if (!preco && !rend) return;
+    await criar({ equipamento_id: equipamento.id, nome, unidade: 'unidade', preco_compra: 0, quantidade_adquirida: 1,
+      base_calculo: 'por_unidade', ativo: true, ...dados } as any);
+  }
 
   return (
     <>
@@ -111,6 +127,25 @@ export function ComprasConsumiveis({ equipamento, custo }: { equipamento: Equipa
           </form>
         )}
 
+        <div className="bg-[#111827] border border-gray-700 rounded-xl p-3 space-y-2">
+          <p className="text-[10px] font-bold text-blue-400 uppercase flex items-center gap-1">
+            Preço atual e rendimento da caixa
+            <HelpTooltip texto="Para o sistema já usar preços reais mesmo sem compra registrada: informe o preço de hoje do item e o rendimento que vem na embalagem (páginas). Enquanto não houver 2 compras registradas, o custo por página é estimado = preço atual ÷ rendimento. Com 2 compras, passa a ser medido pelo contador (usando o preço atual, então reage a aumento de preço). O rendimento da caixa é a 5% de cobertura: se você imprime mais carregado, o real será maior que a estimativa — a medição corrige isso." />
+          </p>
+          <div className="space-y-1">
+            {nomes.map(n => (
+              <FichaLinha key={`${n}-${fichaDe(n)?.preco_atual ?? 0}-${fichaDe(n)?.rendimento ?? 0}`} nome={n}
+                precoInicial={Number(fichaDe(n)?.preco_atual ?? 0)} rendInicial={Number(fichaDe(n)?.rendimento ?? 0)}
+                real={realDe(n)} onSalvar={(pr, rd) => salvarFicha2(n, pr, rd)} />
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <input value={novoItem} onChange={e => setNovoItem(e.target.value)} placeholder="Outro item (ex: Tinta preta)" className={IN} style={{ width: 200 }} />
+            <button type="button" disabled={!novoItem.trim()} onClick={async () => { await criar({ equipamento_id: equipamento.id, nome: novoItem.trim(), unidade: 'unidade', preco_compra: 0, quantidade_adquirida: 1, base_calculo: 'por_unidade', ativo: true } as any); setNovoItem(''); }}
+              className="text-xs font-bold text-blue-400 disabled:opacity-40">+ Adicionar item</button>
+          </div>
+        </div>
+
         <div className="border border-gray-700 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -162,5 +197,27 @@ export function ComprasConsumiveis({ equipamento, custo }: { equipamento: Equipa
         </div>
       </div>
     </>
+  );
+}
+
+function FichaLinha({ nome, precoInicial, rendInicial, real, onSalvar }: {
+  nome: string; precoInicial: number; rendInicial: number;
+  real?: import('../../../lib/custoRealConsumivel').CustoReal;
+  onSalvar: (preco: number, rend: number) => void;
+}) {
+  const [preco, setPreco] = useState(precoInicial);
+  const [rend, setRend] = useState(rendInicial);
+  const sujo = preco !== precoInicial || rend !== rendInicial;
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <span className="w-40 text-gray-200 font-medium truncate" title={nome}>{nome}</span>
+      <span className="text-[10px] text-gray-500">R$</span>
+      <MoneyInput value={preco} onChange={setPreco} className={IN + ' text-center'} style={{ width: 90 }} placeholder="preço hoje" />
+      <InteiroInput value={rend} onChange={setRend} className={IN + ' text-center'} style={{ width: 80 }} />
+      <span className="text-[10px] text-gray-500">págs. na caixa</span>
+      {sujo && <button type="button" onClick={() => onSalvar(preco, rend)} className="text-[10px] font-bold px-2 py-1 rounded-md bg-green-600 hover:bg-green-500 text-white">Salvar</button>}
+      <span className={`text-xs font-black ${real ? COR_STATUS[real.status] : 'text-gray-600'}`}>{real?.valor != null ? `${fmtPag(real.valor)}/pág.` : '—'}</span>
+      {real && <span className="text-[10px] text-gray-500 flex-1 min-w-[160px]">{real.obs}</span>}
+    </div>
   );
 }
