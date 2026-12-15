@@ -67,8 +67,10 @@ export function useProducao() {
 
   const deletar = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('producao').delete().eq('id', id);
+      const { data, error } = await supabase.from('producao').delete().eq('id', id).select('id');
       if (error) throw error;
+      // sem permissão, o banco não dá erro: simplesmente não apaga nada
+      if (!data || data.length === 0) throw new Error('Não foi possível remover: seu usuário não tem permissão para apagar ordens de produção.');
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['producao'] }); toast.success('Ordem removida.'); },
     onError:   (e: any) => toast.error(e.message),
