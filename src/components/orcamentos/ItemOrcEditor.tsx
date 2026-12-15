@@ -596,6 +596,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                           value={descricao}
                           onChange={e => setDescricao(e.target.value)}
                           title={descricao}
+                          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('orc-catalogo-qtd')?.focus(); } }}
                           className="bg-[#111827] border border-gray-700 rounded-md px-1.5 py-1.5 text-white text-base md:text-sm font-semibold focus:outline-none focus:border-blue-500 transition-colors w-full"
                         />
                       </td>
@@ -615,6 +616,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                         <MoneyInput
                           value={precoLivre}
                           onChange={v => setPrecoLivre(String(v))}
+                          onEnter={() => { if (valido) handleAdicionar({ continuar: true }); }}
                           className="bg-[#111827] border border-gray-700 rounded-md px-2 py-1.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors w-full min-w-0 text-right"
                         />
                       </td>
