@@ -10,6 +10,7 @@ import {
 import { OrcamentoItem, TipoCalculo, calcTaxaArte } from '../../types/orcamento';
 import { useAcabamentos } from '../../hooks/useAcabamentos';
 import { useProdutos } from '../../hooks/useProdutos';
+import { useProdutosMaisVendidos } from '../../hooks/useProdutosMaisVendidos';
 import { loadBom, calcCustoBOM } from '../../hooks/useBom';
 import { useRole } from '../../hooks/useRole';
 import { Produto } from '../../types/produto';
@@ -138,6 +139,7 @@ interface Props {
 export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto = false, abaInicial, focarBuscaAoAbrir = false }: Props) {
   const { data: acabamentos = [] } = useAcabamentos();
   const { data: produtos = [] } = useProdutos();
+  const { data: ranking } = useProdutosMaisVendidos();
   const { podeVerCustos } = useRole();
 
   // Aba "m² Material": produtos marcados como por_metro_quadrado (antes
@@ -499,9 +501,12 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
     onAdicionar(item, opcoes);
   }
 
+  // Os mais vendidos (últimos dias) vêm primeiro, com o campo vazio e durante a pesquisa (igual à Nova Venda).
+  const posRanking = (id: string) => ranking?.get(id) ?? Number.MAX_SAFE_INTEGER;
   const produtosFiltrados = produtos
     .filter(p => p.status === 'ativo' && !p.por_metro_quadrado)
-    .filter(p => correspondeABuscaEmCampos([p.nome, p.sku], buscaProd));
+    .filter(p => correspondeABuscaEmCampos([p.nome, p.sku], buscaProd))
+    .sort((a, b) => posRanking(a.id) - posRanking(b.id) || a.nome.localeCompare(b.nome, 'pt-BR'));
 
   // ── render ─────────────────────────────────────────────────────────────────
 
@@ -696,7 +701,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
                 }}
                 onFocus={() => {
                   if (buscaWrapRef.current) setDropRectProd(buscaWrapRef.current.getBoundingClientRect());
-                  if (buscaProd.trim()) setMostrarSugProd(true);
+                  setMostrarSugProd(true);
                 }}
                 onKeyDown={e => {
                   if (!mostrarSugProd && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -724,7 +729,7 @@ export function ItemOrcEditor({ onAdicionar, onCancelar, editando, mostrarCusto 
             {produtos.filter(p => p.status === 'ativo').length === 0 && (
               <p className="text-[10px] text-yellow-400 mt-1">Nenhum produto ativo cadastrado em Produtos.</p>
             )}
-            {mostrarSugProd && buscaProd.trim() !== '' && dropRectProd && createPortal(
+            {mostrarSugProd && dropRectProd && createPortal(
               <div
                 ref={gridProdRef}
                 style={{
