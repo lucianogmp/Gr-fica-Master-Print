@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { ModalMP } from '../components/estoque/ModalMP';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useRole } from '../hooks/useRole';
 import { registrarRascunho, lerRascunho, limparRascunho } from '../lib/rascunhosInatividade';
 import { useProdutos } from '../hooks/useProdutos';
 import { useCategorias } from '../hooks/useCategorias';
@@ -50,6 +51,12 @@ const STATUS_COR: Record<string, string> = {
   inativo:  'bg-gray-500/15 text-gray-400 border-gray-500/30',
   rascunho: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
 };
+
+const STATUS_OPCOES = [
+  { value: 'ativo',    label: 'Ativo' },
+  { value: 'inativo',  label: 'Inativo' },
+  { value: 'rascunho', label: 'Rascunho' },
+];
 
 const fmtBRL = (v: number | null | undefined) =>
   Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -236,6 +243,20 @@ export function Produtos() {
   const { equipamentos: deprs, custos: custosEquip } = useCustosEquipamentos();
   const { data: acabamentos = [], criar: criarAcab, atualizar: atualizarAcab, deletar: deletarAcab } = useAcabamentos();
   const { confirmar, ConfirmModal } = useConfirm();
+
+  // Mesmos cargos que o banco deixa alterar produto (policy produtos_update).
+  const { role } = useRole();
+  const podeAlterarStatus = role === 'dono' || role === 'admin' || role === 'producao';
+  const [salvandoStatus, setSalvandoStatus] = useState<string | null>(null);
+
+  // Troca o status direto na lista, sem abrir o produto.
+  async function mudarStatus(p: Produto, status: Produto['status']) {
+    if (status === p.status) return;
+    setSalvandoStatus(p.id);
+    try { await atualizar({ id: p.id, payload: { status } }); }
+    catch { /* o aviso de erro já vem do useProdutos */ }
+    finally { setSalvandoStatus(null); }
+  }
 
   // Vindo de uma venda (lápis no item): abre direto este produto e, ao salvar ou fechar,
   // volta pra venda que estava aberta (o rascunho dela fica guardado no navegador).
@@ -793,10 +814,22 @@ export function Produtos() {
                       </span>
                     )}
                   </td>
-                  <td className="px-3 md:px-5 py-3 text-center">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${STATUS_COR[p.status] ?? STATUS_COR.rascunho}`}>
-                      {p.status}
-                    </span>
+                  <td className="px-3 md:px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
+                    {podeAlterarStatus ? (
+                      <DarkSelect
+                        value={p.status}
+                        onChange={v => mudarStatus(p, v as Produto['status'])}
+                        options={STATUS_OPCOES}
+                        allowEmpty={false}
+                        disabled={salvandoStatus === p.id}
+                        className="w-28 mx-auto"
+                        triggerClassName={`w-full rounded-full border px-3 py-2 md:py-1 text-[11px] font-bold flex items-center justify-between gap-1 cursor-pointer disabled:opacity-50 [&>span]:!text-inherit ${STATUS_COR[p.status] ?? STATUS_COR.rascunho}`}
+                      />
+                    ) : (
+                      <span className={`px-2 py-1 rounded-full text-[10px] font-bold border ${STATUS_COR[p.status] ?? STATUS_COR.rascunho}`}>
+                        {p.status}
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 md:px-5 py-3 text-center" onClick={e => e.stopPropagation()}>
                     <div className="flex gap-1.5 md:gap-2 justify-center">
