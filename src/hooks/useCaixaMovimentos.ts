@@ -1,6 +1,6 @@
 // src/hooks/useCaixaMovimentos.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
+import { supabase, selecionarTudo } from '../lib/supabase';
 import toast from 'react-hot-toast';
 
 export interface CaixaMovimento {
@@ -38,13 +38,11 @@ export function useCaixaMovimentos() {
   const query = useQuery({
     queryKey: KEYS,
     queryFn: async (): Promise<CaixaMovimento[]> => {
-      const { data, error } = await supabase
+      const { data, error } = await selecionarTudo<CaixaMovimento>(() => supabase
         .from('caixa_movimentos')
-        .select('*')
-        .order('data', { ascending: false })
-        .order('created_at', { ascending: false });
+        .select('*'));
       if (error) throw error;
-      return data ?? [];
+      return data.sort((a, b) => (b.data ?? '').localeCompare(a.data ?? '') || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
     },
   });
 

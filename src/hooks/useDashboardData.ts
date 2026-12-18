@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { foraDoResultado as ehAjusteSaldo } from '../lib/financeiroMes';
-import { supabase } from '../lib/supabase';
+import { supabase, selecionarTudo } from '../lib/supabase';
 
 function mesRange(mes: string) {
   const start = `${mes}-01`;
@@ -69,8 +69,8 @@ export function useDashboardData(mes: string) {
 
         // Caixa 6 meses — pro gráfico e pro mês anterior baterem com a
         // mesma regra do mês atual (ver soma abaixo).
-        supabase.from('caixa_movimentos').select('tipo,valor,data,origem,conta_id,descricao')
-          .gte('data', start6),
+        selecionarTudo(() => supabase.from('caixa_movimentos').select('tipo,valor,data,origem,conta_id,descricao')
+          .gte('data', start6)),
 
         // Vendas — sem filtro de data para rankings e situação gerais
         supabase.from('vendas').select('status,valor_total,cliente_nome,data_venda'),
@@ -116,7 +116,7 @@ export function useDashboardData(mes: string) {
         // esse valor continua contando esse mês" — por isso não dá pra
         // filtrar só o mês atual aqui. conta_id incluído pra separar
         // dinheiro físico de movimentos amarrados a outras contas.
-        supabase.from('caixa_movimentos').select('tipo,valor,data,conta_id'),
+        selecionarTudo(() => supabase.from('caixa_movimentos').select('tipo,valor,data,conta_id')),
 
         // Saldo inicial cadastrado nas contas (ponto de partida antes do
         // primeiro movimento lançado no sistema).

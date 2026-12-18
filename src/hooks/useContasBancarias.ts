@@ -1,6 +1,6 @@
 // src/hooks/useContasBancarias.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
+import { supabase, selecionarTudo } from '../lib/supabase';
 import toast from 'react-hot-toast';
 
 export type TipoConta = 'caixa' | 'corrente' | 'poupanca' | 'cartao' | 'pix' | 'outro';
@@ -112,9 +112,9 @@ export function useSaldoContas() {
   const query = useQuery({
     queryKey: ['saldo-contas'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await selecionarTudo<any>(() => supabase
         .from('caixa_movimentos')
-        .select('conta_id, tipo, valor, data');
+        .select('conta_id, tipo, valor, data'));
       if (error) throw error;
       return data ?? [];
     },
@@ -180,9 +180,9 @@ export function useSaldoCaixaFisico() {
   const query = useQuery({
     queryKey: ['saldo-caixa-fisico'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await selecionarTudo<any>(() => supabase
         .from('caixa_movimentos')
-        .select('conta_id, tipo, valor');
+        .select('conta_id, tipo, valor'));
       if (error) throw error;
       return data ?? [];
     },
