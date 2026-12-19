@@ -440,6 +440,18 @@ export function Orcamentos() {
   }
 
   async function enviarWhatsAppTexto(dados?: SnapshotOrcamento) {
+    // A aba precisa ser aberta AGORA, dentro do clique: depois de um "await" o navegador trata a abertura
+    // como pop-up não pedido e bloqueia em silêncio (era o "clico e não acontece nada").
+    const aba = window.open('about:blank', '_blank');
+    try {
+      await enviarWhatsAppTextoInterno(aba, dados);
+    } catch (e: any) {
+      aba?.close();
+      toast.error(`Não foi possível enviar o orçamento: ${e?.message ?? 'erro desconhecido'}`);
+    }
+  }
+
+  async function enviarWhatsAppTextoInterno(aba: Window | null, dados?: SnapshotOrcamento) {
     let telefone = dados ? dados.clienteTelefone : (clienteSelecionado?.telefone ?? null);
 
     // Sem snapshot (ainda dentro da tela de edição): confere o telefone direto
@@ -452,6 +464,7 @@ export function Orcamentos() {
 
     const foneDigits = (telefone ?? '').replace(/\D/g, '');
     if (!foneDigits) {
+      aba?.close();
       toast.error('Este cliente não tem telefone cadastrado — adicione um telefone pra poder enviar direto pelo WhatsApp.');
       return;
     }
@@ -462,7 +475,14 @@ export function Orcamentos() {
     // Link DIRETO da API (api.whatsapp.com/send) em vez do curto wa.me: no computador, o wa.me
     // redireciona por uma etapa do WhatsApp que troca os emojis por "�". O texto continua
     // percent-encoded em UTF-8 (encodeURIComponent), então acentos, quebras de linha e emojis seguem intactos.
-    window.open(`https://api.whatsapp.com/send?phone=${comCodigoPais}&text=${encodeURIComponent(texto)}`, '_blank');
+    const link = `https://api.whatsapp.com/send?phone=${comCodigoPais}&text=${encodeURIComponent(texto)}`;
+    if (!aba) {
+      // pop-up bloqueado: não marca como enviado; deixa o texto copiado e avisa
+      try { await navigator.clipboard.writeText(texto); } catch { /* sem permissão de clipboard */ }
+      toast.error('O navegador bloqueou a abertura do WhatsApp. Permita pop-ups deste site (ícone na barra de endereço). O texto do orçamento foi copiado.', { duration: 8000 });
+      return;
+    }
+    aba.location.href = link;
     marcarEnviadoSeRascunho(dados);
   }
 
