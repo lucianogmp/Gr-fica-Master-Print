@@ -24,6 +24,7 @@ export const ROUTE_PERMISSIONS: Record<string, Role[]> = {
 
   // ── Loja virtual (pedidos do site) ──
   '/loja-virtual':     ['dono', 'admin'],
+  '/loja-virtual/shopee': ['dono', 'admin'],
 
   // ── CRM ──
   '/crm':                        ['dono', 'admin', 'vendedor'],

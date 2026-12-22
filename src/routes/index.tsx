@@ -22,6 +22,7 @@ const AuditLog      = lazy(() => import('../pages/AuditLog').then(m => ({ defaul
 const FechamentoFornecedor = lazy(() => import('../pages/Financeiro/FechamentoFornecedor').then(m => ({ default: m.FechamentoFornecedor })));
 const SimuladorImpostos = lazy(() => import('../pages/Financeiro/SimuladorImpostos').then(m => ({ default: m.SimuladorImpostos })));
 const LojaVirtual      = lazy(() => import('../pages/LojaVirtual').then(m => ({ default: m.LojaVirtual })));
+const LojaShopee       = lazy(() => import('../pages/LojaShopee').then(m => ({ default: m.LojaShopee })));
 const VendasNova      = lazy(() => import('../pages/Vendas/Nova').then(m => ({ default: m.Vendas })));
 const VendasPedidos   = lazy(() => import('../pages/Vendas/Pedidos').then(m => ({ default: m.Pedidos })));
 
@@ -172,6 +173,7 @@ export function AppRoutes() {
 
           {/* ── Loja virtual (pedidos do site) ── */}
           <Route path="loja-virtual" element={<PR rota="/loja-virtual"><LojaVirtual /></PR>} />
+          <Route path="loja-virtual/shopee" element={<PR rota="/loja-virtual/shopee"><LojaShopee /></PR>} />
 
           {/* ── CRM ── */}
           <Route path="crm" element={<Navigate to="/crm/clientes" replace />} />

@@ -28,6 +28,7 @@ export const PERMISSOES_MENU: GrupoPermissao[] = [
   ]},
   { grupo: 'Loja virtual', itens: [
     { rota: '/loja-virtual', label: 'Pedidos e relatórios do site' },
+    { rota: '/loja-virtual/shopee', label: 'Shopee (pedidos, gráficos e vínculos)' },
   ]},
   { grupo: 'CRM', itens: [
     { rota: '/crm',                       label: 'CRM (geral)' },

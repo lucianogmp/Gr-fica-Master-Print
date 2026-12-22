@@ -38,7 +38,7 @@ import {
   Boxes, GitCompare, TrendingUp, FileBarChart2,
   DollarSign as DollarSignIcon,
   FileUp, PanelLeftClose, PanelLeftOpen, CalendarHeart,
-  Globe, Calculator, Target,
+  Globe, Calculator, Target, ShoppingBag,
 } from 'lucide-react';
 
 const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
@@ -101,10 +101,13 @@ const ALL_MENU: MenuItem[] = [
 
   // ── Loja virtual (pedidos do site) ──
   {
-    path: '/loja-virtual',
     label: 'Loja virtual',
     icon: Globe,
     rota: '/loja-virtual',
+    children: [
+      { path: '/loja-virtual',         label: 'Site',   icon: Globe },
+      { path: '/loja-virtual/shopee',  label: 'Shopee', icon: ShoppingBag },
+    ],
   },
 
   // ── CRM ──
@@ -230,6 +233,8 @@ const ALL_MENU: MenuItem[] = [
 /** Verifica se um caminho está ativo (exato ou sub-rota) */
 function isPathActive(pathname: string, path: string): boolean {
   if (path === '/') return pathname === '/';
+  // "Site" não fica ativo dentro de /loja-virtual/shopee
+  if (path === '/loja-virtual') return pathname === path;
   return pathname === path || pathname.startsWith(path + '/');
 }
 
@@ -509,7 +514,12 @@ export function Layout() {
                       : 'text-gray-300 hover:bg-gray-700/60 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-[18px] h-[18px] flex-shrink-0" />
+                  <span className="relative flex-shrink-0">
+                    <Icon className="w-[18px] h-[18px]" />
+                    {item.rota === '/loja-virtual' && siteNovos > 0 && !isOpen && (
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 shadow shadow-red-500/60 animate-pulse" />
+                    )}
+                  </span>
                   <span className={`flex-1 text-left ${collapsed ? 'md:hidden' : ''}`}>{item.label}</span>
                   <span className={collapsed ? 'md:hidden' : ''}>
                     {isOpen
@@ -545,7 +555,10 @@ export function Layout() {
                           }`}
                         >
                           <ChildIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                          {child.label}
+                          <span className="flex-1">{child.label}</span>
+                          {child.path === '/loja-virtual' && siteNovos > 0 && (
+                            <span className="bg-red-500 text-white text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center animate-pulse">{siteNovos}</span>
+                          )}
                         </Link>
                       );
                     })}
