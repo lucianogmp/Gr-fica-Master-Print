@@ -440,31 +440,27 @@ export function Orcamentos() {
   }
 
   async function enviarWhatsAppTexto(dados?: SnapshotOrcamento) {
-    // A aba precisa ser aberta AGORA, dentro do clique: depois de um "await" o navegador trata a abertura
-    // como pop-up não pedido e bloqueia em silêncio (era o "clico e não acontece nada").
-    const aba = window.open('about:blank', '_blank');
     try {
-      await enviarWhatsAppTextoInterno(aba, dados);
+      await enviarWhatsAppTextoInterno(dados);
     } catch (e: any) {
-      aba?.close();
       toast.error(`Não foi possível enviar o orçamento: ${e?.message ?? 'erro desconhecido'}`);
     }
   }
 
-  async function enviarWhatsAppTextoInterno(aba: Window | null, dados?: SnapshotOrcamento) {
+  async function enviarWhatsAppTextoInterno(dados?: SnapshotOrcamento) {
     let telefone = dados ? dados.clienteTelefone : (clienteSelecionado?.telefone ?? null);
 
     // Sem snapshot (ainda dentro da tela de edição): confere o telefone direto
     // no banco em vez de confiar só no cache local, que pode estar desatualizado
     // logo depois de editar o cliente pelo popup de "Editar Cliente".
-    if (!dados && form.cliente_id) {
+    // (só consulta quando o cache não tem telefone: uma consulta antes do clique faz o navegador bloquear a abertura)
+    if (!dados && form.cliente_id && !telefone) {
       const { data } = await supabase.from('clientes').select('telefone').eq('id', form.cliente_id).single();
       if (data?.telefone) telefone = data.telefone;
     }
 
     const foneDigits = (telefone ?? '').replace(/\D/g, '');
     if (!foneDigits) {
-      aba?.close();
       toast.error('Este cliente não tem telefone cadastrado — adicione um telefone pra poder enviar direto pelo WhatsApp.');
       return;
     }
@@ -476,13 +472,17 @@ export function Orcamentos() {
     // redireciona por uma etapa do WhatsApp que troca os emojis por "�". O texto continua
     // percent-encoded em UTF-8 (encodeURIComponent), então acentos, quebras de linha e emojis seguem intactos.
     const link = `https://api.whatsapp.com/send?phone=${comCodigoPais}&text=${encodeURIComponent(texto)}`;
-    if (!aba) {
-      // pop-up bloqueado: não marca como enviado; deixa o texto copiado e avisa
-      try { await navigator.clipboard.writeText(texto); } catch { /* sem permissão de clipboard */ }
-      toast.error('O navegador bloqueou a abertura do WhatsApp. Permita pop-ups deste site (ícone na barra de endereço). O texto do orçamento foi copiado.', { duration: 8000 });
-      return;
-    }
-    aba.location.href = link;
+    // Clique "de verdade" num link (em vez de window.open): o navegador não trata como pop-up bloqueável.
+    const a = document.createElement('a');
+    a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    document.body.appendChild(a); a.click(); a.remove();
+    // Plano B: se o WhatsApp não abrir sozinho, este link é um clique direto do usuário e sempre funciona.
+    toast((t) => (
+      <span>
+        O WhatsApp não abriu?{' '}
+        <a href={link} target="_blank" rel="noopener noreferrer" className="underline font-bold" onClick={() => toast.dismiss(t.id)}>Clique aqui</a>
+      </span>
+    ), { duration: 10000 });
     marcarEnviadoSeRascunho(dados);
   }
 
