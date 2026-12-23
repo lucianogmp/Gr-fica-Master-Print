@@ -84,7 +84,7 @@ export function Dashboard() {
       {/* Row 3: Contas a Receber + Contas a Pagar + Avisos (5 colunas: 2+2+1) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <DashboardAccounts data={data} />
-        {verSite && <DashboardPedidosSite data={pedidosSite} className="lg:col-span-3" />}
+        {verSite && <DashboardPedidosSite data={pedidosSite} verShopee={pode('/loja-virtual/shopee')} className="lg:col-span-3" />}
         <DashboardAlerts data={data} pedidosSite={pedidosSite} />
       </div>
 

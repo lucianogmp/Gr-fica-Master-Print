@@ -57,7 +57,7 @@ export function LojaShopee() {
   const totalMes = vendasMes.reduce((s, p) => s + p.total, 0);
 
   return (
-    <div className="space-y-3 max-w-7xl">
+    <div className="p-3 md:p-6 space-y-3 md:space-y-4">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-xl font-black text-white flex items-center gap-2"><ShoppingBag className="w-5 h-5 text-orange-400" /> Shopee</h1>
