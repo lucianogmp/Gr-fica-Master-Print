@@ -4,10 +4,21 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { AlertTriangle, X, ChevronDown, ChevronUp, Wifi, WifiOff } from 'lucide-react';
 import { useEstoqueRealtime } from '../hooks/useEstoqueRealtime';
 
+// Fechou o aviso hoje → ele só volta amanhã (guardado neste navegador). Sem fechar, continua aparecendo.
+const CHAVE_FECHADO = 'estoque-aviso-fechado-em';
+const hojeLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+function lerFechadoEm(): string | null {
+  try { return localStorage.getItem(CHAVE_FECHADO); } catch { return null; }
+}
+
 export function EstoqueAlertBanner() {
   const { alertas, conectado, totalAlertas } = useEstoqueRealtime();
   const [expandido, setExpandido] = useState(false);
-  const [fechado, setFechado]     = useState(false);
+  const [fechadoEm, setFechadoEm]   = useState<string | null>(lerFechadoEm);
+  const fechado = fechadoEm === hojeLocal();
   const navigate                  = useNavigate();
   const location                  = useLocation();
 
@@ -64,9 +75,13 @@ export function EstoqueAlertBanner() {
             </button>
 
             <button
-              onClick={() => setFechado(true)}
+              onClick={() => {
+                const hoje = hojeLocal();
+                try { localStorage.setItem(CHAVE_FECHADO, hoje); } catch { /* navegador sem armazenamento: vale só até recarregar */ }
+                setFechadoEm(hoje);
+              }}
               className="text-yellow-600 hover:text-yellow-400 transition-colors p-2 -m-1 md:p-0 md:m-0"
-              aria-label="Fechar aviso"
+              aria-label="Fechar aviso" title="Fechar até amanhã"
             >
               <X className="w-4 h-4" />
             </button>
