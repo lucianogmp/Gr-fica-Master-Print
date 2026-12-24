@@ -1109,7 +1109,7 @@ export function Orcamentos() {
 
     {/* Barra de seleção — fixa embaixo, só aparece com algo marcado */}
     {selecionados.size > 0 && (
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
+      <div className="sticky bottom-0 z-30 bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
         <div className="px-3 md:px-6 py-2 md:py-3 flex items-center gap-2 md:gap-4 flex-wrap">
           <span className="text-sm text-gray-300">
             <span className="font-black text-white">{selecionados.size}</span> selecionado{selecionados.size > 1 ? 's' : ''}
