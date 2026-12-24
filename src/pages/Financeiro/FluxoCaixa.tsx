@@ -17,7 +17,7 @@ import { CabecalhoFiltro } from '../../components/ui/CabecalhoFiltro';
 import { aplicarOrdenacao, Ordenacao } from '../../components/ui/OrdenarMenu';
 import {
   TrendingUp, ArrowUp, ArrowDown, Wallet,
-  Plus, X, Save, ChevronLeft, ChevronRight, CheckSquare, Square, Trash2, User, ArrowLeftRight, ExternalLink,
+  Plus, X, Save, Pencil, ChevronLeft, ChevronRight, CheckSquare, Square, Trash2, User, ArrowLeftRight, ExternalLink,
 } from 'lucide-react';
 import { ModalTransferencia } from '../../components/financeiro/ModalTransferencia';
 import { DarkSelect } from '../../components/ui/DarkSelect';
@@ -192,6 +192,12 @@ export function FluxoCaixa() {
     setForm({ ...NOVO_MOV });
     setEditando(null);
     setShowModal(false);
+  }
+
+  // Só movimento lançado à mão aqui pode ser editado direto: os que vieram de um lançamento do Financeiro
+  // ou de um pagamento de venda têm o "original" em outro lugar, e editar só o caixa deixaria os dois diferentes.
+  function editavel(m: CaixaMovimento) {
+    return !m.origem || m.origem === 'manual';
   }
 
   function abrirEdicao(m: CaixaMovimento) {
@@ -522,7 +528,7 @@ export function FluxoCaixa() {
                             const marcado = selecionados.has(m.id);
                             const isTransferencia = m.origem === 'transferencia';
                             return (
-                              <tr key={m.id} className="border-b border-gray-800 last:border-b-0 hover:bg-gray-800/20 transition-colors group">
+                              <tr key={m.id} onDoubleClick={() => { if (!m.venda_id && !isTransferencia && editavel(m)) abrirEdicao(m); }} className="border-b border-gray-800 last:border-b-0 hover:bg-gray-800/20 transition-colors group">
                                 <td className="px-3 py-3 text-center">
                                   {!m.venda_id && (
                                     <button onClick={() => toggleSelecionado(m.id)} className="text-gray-500 hover:text-blue-400 transition-colors">
@@ -564,15 +570,21 @@ export function FluxoCaixa() {
                                   </span>
                                 </td>
                                 <td className="px-3 md:px-5 py-3 text-center">
-                                  <div className="flex items-center gap-1 justify-center opacity-0 group-hover:opacity-100 transition-all">
+                                  <div className="flex items-center gap-1 justify-center opacity-70 group-hover:opacity-100 transition-all">
                                     {!m.venda_id && !isTransferencia && (
-                                      <button
-                                        onClick={() => abrirEdicao(m)}
-                                        className="text-gray-600 hover:text-blue-400 p-1 rounded transition-all"
-                                        title="Editar"
-                                      >
-                                        <Save className="w-4 h-4" />
-                                      </button>
+                                      editavel(m) ? (
+                                        <button
+                                          onClick={() => abrirEdicao(m)}
+                                          className="text-gray-400 hover:text-blue-400 p-1 rounded transition-all"
+                                          title="Editar este lançamento"
+                                        >
+                                          <Pencil className="w-4 h-4" />
+                                        </button>
+                                      ) : (
+                                        <span className="text-gray-700 p-1 cursor-not-allowed" title={String(m.origem ?? '').startsWith('pagamento_venda') ? 'Pagamento de venda: edite o pagamento na própria venda' : 'Veio de um lançamento: edite em Financeiro › Lançamentos'}>
+                                          <Pencil className="w-4 h-4" />
+                                        </span>
+                                      )
                                     )}
                                     {!m.venda_id && (
                                       <button
