@@ -107,7 +107,8 @@ export function QtdInput({
       onClick={e => irParaOFinalSeNaoHouverSelecao(e.currentTarget)}
       onChange={() => {/* controlado via onKeyDown/onPaste */}}
       placeholder={placeholder}
-      style={style}
+      // a caixa cresce sozinha quando o número não cabe (ex.: 10.000,00 numa caixa de 72px) — antes cortava os últimos dígitos
+      style={{ ...style, minWidth: `calc(${paraTexto(centesimos).length}ch + ${big ? '2.5rem' : '1.75rem'})` }}
       className={[
         className ?? IN_BASE,
         center ? 'text-center' : '',
