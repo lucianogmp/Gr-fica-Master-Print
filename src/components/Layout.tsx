@@ -678,6 +678,8 @@ export function Layout() {
           <Outlet />
           <ConfirmHost />
         </main>
+        {/* Espaço da barra fixa de seleção (ver BarraInferior.tsx) */}
+        <div id="barra-inferior" className="flex-shrink-0" />
         <RascunhosRecuperaveis />
       </div>
     </div>

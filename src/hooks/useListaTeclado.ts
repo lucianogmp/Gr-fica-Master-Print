@@ -38,9 +38,11 @@ interface Opcoes<T> {
   onSelecionar: (item: T) => void;
   /** Muda quando o conjunto de opções muda de verdade (ex.: texto da busca). */
   chave?: string;
+  /** Tab escolhe o item destacado (em vez de só fechar a lista). */
+  tabSeleciona?: boolean;
 }
 
-export function useListaTeclado<T>({ itens, aberto, abrir, fechar, onSelecionar, chave }: Opcoes<T>) {
+export function useListaTeclado<T>({ itens, aberto, abrir, fechar, onSelecionar, chave, tabSeleciona }: Opcoes<T>) {
   const [indice, setIndice] = useState(0);
   const listaRef = useRef<HTMLDivElement | null>(null);
 
@@ -77,10 +79,13 @@ export function useListaTeclado<T>({ itens, aberto, abrir, fechar, onSelecionar,
         if (aberto) { e.preventDefault(); e.stopPropagation(); fechar(); }
         break;
       case 'Tab':
-        if (aberto) fechar();
+        if (aberto) {
+          if (tabSeleciona && !e.shiftKey && n > 0 && itens[indice] !== undefined) onSelecionar(itens[indice]);
+          else fechar();
+        }
         break;
     }
-  }, [itens, aberto, indice, abrir, fechar, onSelecionar]);
+  }, [itens, aberto, indice, abrir, fechar, onSelecionar, tabSeleciona]);
 
   return { indice, setIndice, onKeyDown, listaRef };
 }

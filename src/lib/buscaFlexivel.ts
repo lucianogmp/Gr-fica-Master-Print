@@ -15,7 +15,39 @@ function normalizar(texto: string): string {
   return texto
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+    .toLowerCase()
+    // pontuação e símbolos não contam (ponto, hífen, parênteses, barra...): viram espaço
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Pontua o quanto `campos` combinam com o que foi digitado (para ORDENAR resultados). -1 = não combina.
+ * Ignora acento, maiúscula e pontuação; todas as palavras digitadas precisam aparecer (em qualquer ordem).
+ * Quanto melhor: nome que COMEÇA com o texto > palavra do nome que começa com o texto > texto em qualquer
+ * parte. Se o texto foi digitado COM acento e bate exatamente com o acento do cadastro, ganha um bônus.
+ * Telefone/CPF: também compara só os dígitos (ex.: "996166651" acha "(27) 99616-6651").
+ */
+export function pontuarBusca(campos: (string | number | null | undefined)[], termoBusca: string): number {
+  const termo = termoBusca.trim();
+  if (!termo) return 0;
+  const lista = campos.filter(c => c !== null && c !== undefined && String(c) !== '').map(String);
+  if (lista.length === 0) return -1;
+  const alvo = normalizar(lista.join(' '));
+  const digitosAlvo = lista.join(' ').replace(/\D/g, '');
+  const palavras = normalizar(termo).split(' ').filter(Boolean);
+  const soDigitos = termo.replace(/\D/g, '');
+  const achouPorDigitos = soDigitos.length >= 4 && /^[\d\s.\-()/]+$/.test(termo) && digitosAlvo.includes(soDigitos);
+  if (!achouPorDigitos && !palavras.every(p => alvo.includes(p))) return -1;
+  const nome = normalizar(lista[0]);
+  const frase = palavras.join(' ');
+  let pontos = 1;
+  if (nome.startsWith(frase)) pontos = 4;
+  else if (nome.split(' ').some(w => w.startsWith(palavras[0]))) pontos = 3;
+  else if (nome.includes(palavras[0])) pontos = 2;
+  if (termo.toLowerCase() !== normalizar(termo) && lista[0].toLowerCase().includes(termo.toLowerCase())) pontos += 0.5;
+  return pontos;
 }
 
 /**

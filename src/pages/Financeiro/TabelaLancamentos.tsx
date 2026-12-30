@@ -1,6 +1,7 @@
 // src/pages/Financeiro/TabelaLancamentos.tsx
 // Tabela reutilizável de lançamentos com filtros, KPIs e ações.
 // Usada por: Lancamentos.tsx (todos), ContasReceber.tsx (receitas), ContasPagar.tsx (despesas)
+import { BarraInferior } from '../../components/BarraInferior';
 import { usePersistente } from '../../hooks/usePersistente';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -659,7 +660,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
 
       {/* Barra de seleção — fixa embaixo, só aparece com algo marcado */}
       {selecionados.size > 0 && (
-        <div className="sticky bottom-0 z-30 bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
+        <BarraInferior><div className="bg-[#1f2937] border-t border-blue-500/40 shadow-2xl shadow-black/50">
           <div className="px-3 md:px-6 py-3 flex items-center gap-4 flex-wrap">
             <span className="text-sm text-gray-300">
               <span className="font-black text-white">{selecionados.size}</span> selecionado{selecionados.size > 1 ? 's' : ''}
@@ -677,7 +678,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
               <X className="w-3.5 h-3.5" /> Excluir selecionados
             </button>
           </div>
-        </div>
+        </div></BarraInferior>
       )}
     </>
   );

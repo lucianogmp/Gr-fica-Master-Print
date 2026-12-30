@@ -6,7 +6,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../../lib/supabase';
+import { supabase, selecionarTudo } from '../../lib/supabase';
+import { pontuarBusca } from '../../lib/buscaFlexivel';
 import toast from 'react-hot-toast';
 import { ArrowRight, UserPlus, Search, Loader2, Pencil } from 'lucide-react';
 import { buscarCNPJ, formatarCNPJ, apenasNumeros } from '../../utils/cnpjCep';
@@ -81,71 +82,62 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
     if (inputRef.current) setDropRect(inputRef.current.getBoundingClientRect());
   }
 
-  // Consulta os clientes que batem com o texto (vazio = os primeiros por nome,
-  // usado quando a pessoa abre a lista só com a setinha).
+  // Busca LOCAL: carrega os clientes/contatos uma vez (fica em cache) e filtra aqui, ignorando acento,
+  // maiúscula e pontuação, e ordenando do mais próximo para o mais distante. Vazio = os primeiros por nome.
   const buscarOpcoes = useCallback(async (q: string) => {
-    setCarregando(true);
     atualizarRect();
-    try {
-      // Busca por nome, telefone ou CPF/CNPJ — cada palavra digitada
-      // precisa aparecer em algum desses campos (em qualquer ordem),
-      // não só quando o texto bate exatamente como está cadastrado.
-      const palavras = q.trim().split(/\s+/).filter(Boolean);
-      let query = supabase
-        .from('clientes')
-        .select('id, nome, telefone, email, cpf_cnpj, empresa_id');
-      for (const palavra of palavras) {
-        query = query.or(`nome.ilike.%${palavra}%,telefone.ilike.%${palavra}%,cpf_cnpj.ilike.%${palavra}%`);
-      }
-      const { data } = await query.order('nome').limit(8);
-      const base: ClienteSimples[] = (data ?? []).map(c => ({ ...c, chave: c.id }));
+    const base = await queryClient.fetchQuery({
+      queryKey: ['clientes', 'busca-seletor'],
+      staleTime: 20_000,
+      queryFn: async () => {
+        const cli = await selecionarTudo<any>(() => supabase.from('clientes').select('id, nome, telefone, email, cpf_cnpj, empresa_id'));
+        const ctt = await selecionarTudo<any>(() => supabase.from('contatos').select('id, nome, cargo, telefone, email, cliente_id'));
+        return { clientes: cli.data, contatos: ctt.error ? [] : ctt.data };
+      },
+    });
+    const nomeDoCliente = new Map<string, string>(base.clientes.map((c: any) => [c.id, c.nome]));
+    const termo = q.trim();
+    const ordenar = (arr: { c: ClienteSimples; p: number }[]) =>
+      arr.sort((x, y) => y.p - x.p || x.c.nome.localeCompare(y.c.nome, 'pt-BR'));
 
-      // Pessoas vinculadas a uma empresa que bateu com a busca (ex.: digitou "Network" → aparecem os funcionários dela)
-      const idsEmpresasAchadas = base.map(c => c.id);
-      let vinculados: ClienteSimples[] = [];
-      if (idsEmpresasAchadas.length > 0) {
-        const { data: v } = await supabase.from('clientes')
-          .select('id, nome, telefone, email, cpf_cnpj, empresa_id')
-          .in('empresa_id', idsEmpresasAchadas).order('nome').limit(8);
-        vinculados = (v ?? []).map(c => ({ ...c, chave: c.id }));
-      }
+    const achados = ordenar(base.clientes
+      .map((c: any) => ({ c: { ...c, chave: c.id } as ClienteSimples, p: pontuarBusca([c.nome, c.telefone, c.email, c.cpf_cnpj], termo) }))
+      .filter((x: any) => x.p >= 0)).slice(0, 30).map(x => x.c);
 
-      // Contatos do CRM (pessoas cadastradas só como contato de uma empresa): escolher um deles usa a empresa
-      let contatos: ClienteSimples[] = [];
-      try {
-        let qc = supabase.from('contatos').select('id, nome, cargo, telefone, email, cliente_id, clientes(nome)');
-        for (const palavra of palavras) qc = qc.or(`nome.ilike.%${palavra}%,telefone.ilike.%${palavra}%,email.ilike.%${palavra}%`);
-        const { data: ct } = await qc.order('nome').limit(5);
-        contatos = (ct ?? []).filter((c: any) => c.cliente_id && c.clientes?.nome).map((c: any) => ({
-          id: c.cliente_id, nome: c.clientes.nome, telefone: c.telefone, email: c.email,
-          rotulo: `Contato: ${c.nome}${c.cargo ? ` (${c.cargo})` : ''} — empresa ${c.clientes.nome}`,
+    // Pessoas vinculadas a uma empresa que bateu (digitou "Network" → aparecem os funcionários dela)
+    const idsAchados = new Set(achados.map(c => c.id));
+    const vinculados: ClienteSimples[] = termo
+      ? base.clientes.filter((c: any) => c.empresa_id && idsAchados.has(c.empresa_id) && !idsAchados.has(c.id)).slice(0, 8).map((c: any) => ({ ...c, chave: c.id }))
+      : [];
+
+    // Contatos do CRM: escolher um deles usa a empresa
+    const contatos: ClienteSimples[] = !termo ? [] : ordenar(base.contatos
+      .filter((c: any) => c.cliente_id && nomeDoCliente.get(c.cliente_id))
+      .map((c: any) => ({
+        c: {
+          id: c.cliente_id, nome: nomeDoCliente.get(c.cliente_id)!, telefone: c.telefone, email: c.email,
+          rotulo: `Contato: ${c.nome}${c.cargo ? ` (${c.cargo})` : ''} — empresa ${nomeDoCliente.get(c.cliente_id)}`,
           chave: `contato:${c.id}`, pessoa: c.nome,
-        }));
-      } catch { /* sem contatos, segue só com clientes */ }
+        } as ClienteSimples,
+        p: pontuarBusca([c.nome, c.telefone, c.email], termo),
+      }))
+      .filter((x: any) => x.p >= 0)).slice(0, 5).map(x => x.c);
 
-      // Nome da empresa dos clientes vinculados
-      const idsEmp = Array.from(new Set([...base, ...vinculados].map(c => c.empresa_id).filter(Boolean))) as string[];
-      let nomesEmp = new Map<string, string>();
-      if (idsEmp.length > 0) {
-        const { data: emp } = await supabase.from('clientes').select('id, nome').in('id', idsEmp);
-        nomesEmp = new Map((emp ?? []).map(e => [e.id, e.nome]));
-      }
-      const comRotulo = (c: ClienteSimples): ClienteSimples =>
-        c.empresa_id && nomesEmp.get(c.empresa_id) ? { ...c, empresaNome: nomesEmp.get(c.empresa_id), rotulo: `Pessoa da empresa ${nomesEmp.get(c.empresa_id)}` } : c;
-
-      const vistos = new Set<string>();
-      const final = [...base, ...vinculados, ...contatos].map(comRotulo).filter(c => {
-        const k = c.chave ?? c.id;
-        if (vistos.has(k)) return false;
-        vistos.add(k);
-        return true;
-      });
-      setOpcoes(final);
-      setAberto(true);
-    } finally {
-      setCarregando(false);
-    }
-  }, []);
+    const idsEmp = Array.from(new Set([...achados, ...vinculados].map(c => c.empresa_id).filter(Boolean))) as string[];
+    const comRotulo = (c: ClienteSimples): ClienteSimples => {
+      const emp = c.empresa_id ? nomeDoCliente.get(c.empresa_id) : undefined;
+      return emp ? { ...c, empresaNome: emp, rotulo: `Pessoa da empresa ${emp}` } : c;
+    };
+    const vistos = new Set<string>();
+    const final = [...achados, ...vinculados, ...contatos].map(comRotulo).filter(c => {
+      const k = c.chave ?? c.id;
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
+    setOpcoes(final);
+    setAberto(true);
+  }, [queryClient]);
 
   const pesquisar = useCallback((q: string) => {
     setBusca(q);
@@ -154,7 +146,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
     if (timerRef.current) clearTimeout(timerRef.current);
     if (q.length < 1) { setOpcoes([]); setAberto(false); return; }
 
-    timerRef.current = setTimeout(() => { buscarOpcoes(q); }, 300);
+    timerRef.current = setTimeout(() => { buscarOpcoes(q); }, 60);
   }, [onChange, buscarOpcoes]);
 
   function selecionar(c: ClienteSimples) {
@@ -331,7 +323,7 @@ export function ClienteSelectorVenda({ value, clienteId, onChange, hideLabel, on
     else buscarOpcoes(busca);
   }, [opcoes.length, busca, buscarOpcoes]);
   const { indice, setIndice, onKeyDown: onKeyDownLista, listaRef } = useListaTeclado<ClienteSimples>({
-    itens: opcoes, aberto, abrir: abrirLista, fechar: () => setAberto(false), onSelecionar: selecionar, chave: busca,
+    itens: opcoes, aberto, abrir: abrirLista, fechar: () => setAberto(false), onSelecionar: selecionar, chave: busca, tabSeleciona: true,
   });
 
   // Texto digitado que ainda não é um cliente vinculado: oferece cadastrar com o nome já preenchido.
