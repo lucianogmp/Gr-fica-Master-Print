@@ -1,6 +1,7 @@
 // src/hooks/useOrcamentos.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { avisarFaltaDeEstoque } from '../lib/avisoEstoqueVenda';
 import { Orcamento, OrcamentoItem, StatusOrcamento } from '../types/orcamento';
 import toast from 'react-hot-toast';
 import { nomeItemPlaca, medidasDoItemOrcamento } from '../lib/placaCalc';
@@ -216,6 +217,7 @@ export function useOrcamentos() {
         p_itens: itensMapeados,
       });
       if (iErr) throw iErr;
+      void avisarFaltaDeEstoque(vendaId);
 
       // 3. Marca orçamento como convertido
       // (a ordem de produção na fila é criada automaticamente por um

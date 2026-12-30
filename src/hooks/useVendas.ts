@@ -1,6 +1,7 @@
 // src/hooks/useVendas.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { avisarFaltaDeEstoque } from '../lib/avisoEstoqueVenda';
 import { Venda, VendaItem, StatusVenda } from '../types/venda';
 import toast from 'react-hot-toast';
 
@@ -73,6 +74,7 @@ export function useVendas() {
           p_itens: serializarItens(itens),
         });
         if (iErr) throw iErr;
+        void avisarFaltaDeEstoque(vendaId);
       }
 
       // Gera lançamento financeiro automaticamente
@@ -115,6 +117,7 @@ export function useVendas() {
           p_itens: serializarItens(itens),
         });
         if (iErr) throw iErr;
+        void avisarFaltaDeEstoque(id);
       }
 
       // Atualiza lançamento financeiro vinculado se o valor mudou e não há pagamentos ainda.
