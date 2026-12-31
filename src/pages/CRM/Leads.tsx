@@ -1,4 +1,5 @@
 // src/pages/CRM/Leads.tsx
+import { Modal } from '../../components/ui/Modal';
 import { usePersistente } from '../../hooks/usePersistente';
 import { useState, useMemo } from 'react';
 import { useLeads } from '../../hooks/useLeads';
@@ -14,7 +15,6 @@ import { BarraLista } from '../../components/ui/BarraLista';
 import { CampoFiltro, FiltroValor, passaPeriodo, passaMulti, passaSimNao } from '../../components/ui/FiltroModal';
 import { CabecalhoFiltro } from '../../components/ui/CabecalhoFiltro';
 import { aplicarOrdenacao, Ordenacao } from '../../components/ui/OrdenarMenu';
-import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const NOVO = {
   nome: '', telefone: '', empresa: '', como_conheceu: '', produto_interesse: '',
@@ -31,7 +31,6 @@ export function Leads() {
   const [busca, setBusca] = usePersistente('busca', '');
   const [filtro, setFiltro] = useState<'todos' | StatusLead>('todos');
   const [showForm, setShowForm] = useState(false);
-  useRolarAoAbrir(showForm);
   const [form, setForm] = useState({ ...NOVO });
   const [convertendoId, setConvertendoId] = useState<string | null>(null);
 
@@ -131,8 +130,8 @@ export function Leads() {
           </button>
         </div>
 
-        {showForm && (
-          <form onSubmit={handleCreate} className="bg-[#1f2937] border border-gray-700 rounded-xl p-4 space-y-3">
+        <Modal open={showForm} onClose={() => setShowForm(false)} title={"Novo lead"} maxWidth="760px">
+          <form onSubmit={handleCreate} className="space-y-3 md:space-y-4">
             <div className="flex flex-wrap gap-3">
               <div className="flex-1 min-w-[180px]">
                 <label className={LABEL}>Nome *</label>
@@ -181,7 +180,7 @@ export function Leads() {
               </button>
             </div>
           </form>
-        )}
+        </Modal>
 
         <div className="flex gap-2 flex-wrap items-center">
           <div className="flex gap-1 bg-[#1f2937] border border-gray-700 rounded-xl p-1 flex-wrap">

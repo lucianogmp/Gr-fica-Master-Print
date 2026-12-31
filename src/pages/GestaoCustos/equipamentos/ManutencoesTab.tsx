@@ -1,5 +1,6 @@
 // src/pages/GestaoCustos/equipamentos/ManutencoesTab.tsx
 // Histórico de manutenção, troca de peça e reparo de UMA máquina.
+import { Modal } from '../../../components/ui/Modal';
 import { useState } from 'react';
 import { Plus, Pencil, X, Info } from 'lucide-react';
 import { useManutencoes } from '../../../hooks/useEquipamentos';
@@ -92,8 +93,8 @@ export function ManutencoesTab({ equipamento, custo }: { equipamento: Equipament
           )}
         </div>
 
-        {aberto && (
-          <form onSubmit={salvar} className="bg-[#111827] border border-gray-700 rounded-xl p-3 space-y-3">
+        <Modal open={aberto} onClose={fechar} title={editId ? 'Editar manutenção' : 'Nova manutenção'} maxWidth="720px">
+          <form onSubmit={salvar} className="space-y-3">
             <p className="text-[10px] font-bold text-blue-400 uppercase">{editId ? 'Editando registro' : 'Novo registro'}</p>
             <div className="flex flex-wrap items-end gap-3">
               <div style={{ width: 140 }}>
@@ -144,7 +145,7 @@ export function ManutencoesTab({ equipamento, custo }: { equipamento: Equipament
               <button type="submit" disabled={isSaving || !f.descricao.trim()} className={BTN_SALVAR}>{editId ? 'Salvar' : 'Adicionar'}</button>
             </div>
           </form>
-        )}
+        </Modal>
 
         <div className="border border-gray-700 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">

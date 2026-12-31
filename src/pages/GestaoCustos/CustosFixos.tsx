@@ -1,4 +1,5 @@
 // src/pages/GestaoCustos/CustosFixos.tsx
+import { Modal } from '../../components/ui/Modal';
 import { useState } from 'react';
 import { useCustosFixos } from '../../hooks/useGestaoBase';
 import { useGestaoCustos } from '../../hooks/useGestaoCustos';
@@ -6,7 +7,6 @@ import { useConfirm } from '../../components/ui/ConfirmModal';
 import { KpiCard } from '../../components/ui/KpiCard';
 import { MoneyInput } from '../../components/ui/MoneyInput';
 import { Building2, Plus, DollarSign, Pencil, X } from 'lucide-react';
-import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
@@ -21,7 +21,6 @@ export function CustosFixos() {
 
   const [showForm, setShowForm]   = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  useRolarAoAbrir(showForm ? (editandoId ?? 'novo') : null);
   const [form, setForm]           = useState({ ...FORM_VAZIO });
   const [salvando, setSalvando]   = useState(false);
 
@@ -102,8 +101,8 @@ export function CustosFixos() {
         </div>
 
         {/* Formulário (criar ou editar) */}
-        {showForm && (
-          <form onSubmit={handleSalvar} className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5 space-y-4">
+        <Modal open={showForm} onClose={fecharForm} title={editandoId ? "Editar custo fixo" : "Novo custo fixo"} maxWidth="760px">
+          <form onSubmit={handleSalvar} className="space-y-3 md:space-y-4">
             {editandoId && (
               <p className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
                 <Pencil className="w-3.5 h-3.5" /> Editando custo fixo
@@ -148,7 +147,7 @@ export function CustosFixos() {
               </button>
             </div>
           </form>
-        )}
+        </Modal>
 
 
         <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">

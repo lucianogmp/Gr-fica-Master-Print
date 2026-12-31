@@ -1,6 +1,7 @@
 // src/pages/Configuracoes/FormasPagamento.tsx
 // Conteúdo da aba "Vendas" do Configuracoes.tsx original
 // + Gestão de contas bancárias (useContasBancarias)
+import { Modal } from '../../components/ui/Modal';
 import { useState, useEffect } from 'react';
 import { useConfiguracoes } from '../../hooks/useConfiguracoes';
 import { useContasBancarias, TIPO_CONTA, TipoConta } from '../../hooks/useContasBancarias';
@@ -137,8 +138,8 @@ export function FormasPagamento() {
             </button>
           </div>
 
-          {showFormConta && (
-            <form onSubmit={handleSalvarConta} className="bg-[#1f2937] border border-gray-700 rounded-xl p-4 space-y-3">
+          <Modal open={showFormConta} onClose={() => setShowFormConta(false)} title={editandoContaId ? "Editar conta" : "Nova conta"} maxWidth="760px">
+            <form onSubmit={handleSalvarConta} className="space-y-3">
               {editandoContaId && (
                 <p className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
                   <Pencil className="w-3.5 h-3.5" /> Editando conta
@@ -222,7 +223,7 @@ export function FormasPagamento() {
                 </button>
               </div>
             </form>
-          )}
+          </Modal>
 
           <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">

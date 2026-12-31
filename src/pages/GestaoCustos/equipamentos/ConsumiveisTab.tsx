@@ -1,5 +1,6 @@
 // src/pages/GestaoCustos/equipamentos/ConsumiveisTab.tsx
 // Consumíveis específicos de UMA máquina. Cada máquina tem os seus — nenhum é obrigatório.
+import { Modal } from '../../../components/ui/Modal';
 import { useState } from 'react';
 import { Plus, Pencil, X, Info } from 'lucide-react';
 import { useConsumiveis } from '../../../hooks/useEquipamentos';
@@ -124,8 +125,8 @@ function ConsumiveisAvancado({ equipamento, custo }: { equipamento: Equipamento;
           <p className="text-[10px] text-gray-600">Escolha a tecnologia em "Dados gerais" pra receber a lista de consumíveis sugeridos.</p>
         )}
 
-        {aberto && (
-          <form onSubmit={salvar} className="bg-[#111827] border border-gray-700 rounded-xl p-3 space-y-3">
+        <Modal open={aberto} onClose={fechar} title={editId ? 'Editar consumível' : 'Novo consumível'} maxWidth="720px">
+          <form onSubmit={salvar} className="space-y-3">
             <p className="text-[10px] font-bold text-blue-400 uppercase">{editId ? 'Editando consumível' : 'Novo consumível'}</p>
             <div className="flex flex-wrap items-end gap-3">
               <div className="flex-1 min-w-[160px]">
@@ -200,7 +201,7 @@ function ConsumiveisAvancado({ equipamento, custo }: { equipamento: Equipamento;
               <button type="submit" disabled={isSaving || !f.nome.trim()} className={BTN_SALVAR}>{editId ? 'Salvar' : 'Adicionar'}</button>
             </div>
           </form>
-        )}
+        </Modal>
 
         <div className="border border-gray-700 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">

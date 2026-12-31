@@ -1,4 +1,5 @@
 // src/pages/GestaoCustos/Serralheria.tsx
+import { Modal } from '../../components/ui/Modal';
 import { useState, useEffect } from 'react';
 import { useMetalonTipos, MetalonTipo } from '../../hooks/useMetalonTipos';
 import { useConfiguracoes } from '../../hooks/useConfiguracoes';
@@ -7,7 +8,6 @@ import { MoneyInput } from '../../components/ui/MoneyInput';
 import { MedidaInput } from '../../components/ui/MedidaInput';
 import { PctInput } from '../../components/ui/PctInput';
 import { Wrench, Plus, X, Pencil } from 'lucide-react';
-import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
@@ -22,7 +22,6 @@ export function Serralheria() {
 
   const [showForm, setShowForm] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  useRolarAoAbrir(showForm ? (editandoId ?? 'novo') : null);
   const [form, setForm] = useState({ ...METALON_VAZIO });
   const [salvandoMetalon, setSalvandoMetalon] = useState(false);
 
@@ -134,8 +133,8 @@ export function Serralheria() {
           )}
         </div>
 
-        {showForm && (
-          <form onSubmit={handleSalvarMetalon} className="bg-[#111827] border border-gray-800 rounded-xl p-4 mb-4 flex gap-3 items-end">
+        <Modal open={showForm} onClose={fecharForm} title={editandoId ? "Editar metalon" : "Novo metalon"} maxWidth="560px">
+          <form onSubmit={handleSalvarMetalon} className="flex flex-wrap gap-3 items-end">
             <div className="flex-1">
               <label className={LABEL}>Nome *</label>
               <input autoFocus value={form.nome} onChange={e => setForm(f => ({ ...f, nome: e.target.value }))}
@@ -155,7 +154,7 @@ export function Serralheria() {
               <X className="w-4 h-4" />
             </button>
           </form>
-        )}
+        </Modal>
 
         <div className="overflow-x-auto rounded-lg border border-gray-800">
           <table className="w-full text-sm">

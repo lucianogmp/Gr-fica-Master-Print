@@ -1,5 +1,6 @@
 // Consumíveis de impressoras por página (laser / jato): só o registro das COMPRAS.
 // O custo por página sai do gasto real ÷ páginas do contador da impressora (ver lib/custoRealConsumivel.ts).
+import { Modal } from '../../../components/ui/Modal';
 import { useState } from 'react';
 import { Plus, Pencil, X, Info } from 'lucide-react';
 import { useConsumiveis } from '../../../hooks/useEquipamentos';
@@ -90,8 +91,8 @@ export function ComprasConsumiveis({ equipamento, custo }: { equipamento: Equipa
           )}
         </div>
 
-        {aberto && (
-          <form onSubmit={salvar} className="bg-[#111827] border border-gray-700 rounded-xl p-3 space-y-2">
+        <Modal open={aberto} onClose={fechar} title={editId ? 'Editar compra' : 'Nova compra'} maxWidth="720px">
+          <form onSubmit={salvar} className="space-y-2">
             <p className="text-[10px] font-bold text-blue-400 uppercase">{editId ? 'Editando compra' : 'Nova compra'}</p>
             <div className="flex flex-wrap items-end gap-2">
               <div className="flex-1 min-w-[160px]">
@@ -125,7 +126,7 @@ export function ComprasConsumiveis({ equipamento, custo }: { equipamento: Equipa
               <button type="submit" disabled={isSaving || !f.nome.trim()} className={BTN_SALVAR}>{editId ? 'Salvar' : 'Registrar'}</button>
             </div>
           </form>
-        )}
+        </Modal>
 
         <div className="bg-[#111827] border border-gray-700 rounded-xl p-3 space-y-2">
           <p className="text-[10px] font-bold text-blue-400 uppercase flex items-center gap-1">

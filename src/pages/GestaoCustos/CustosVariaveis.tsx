@@ -1,4 +1,5 @@
 // src/pages/GestaoCustos/CustosVariaveis.tsx
+import { Modal } from '../../components/ui/Modal';
 import { useState, useMemo } from 'react';
 import { useCustosVariaveis } from '../../hooks/useGestaoBase';
 import { useConfirm } from '../../components/ui/ConfirmModal';
@@ -6,7 +7,6 @@ import { KpiCard } from '../../components/ui/KpiCard';
 import { MoneyInput } from '../../components/ui/MoneyInput';
 import { HelpTooltip } from '../../components/ui/HelpTooltip';
 import { GitCompare, Plus, X, Pencil, DollarSign, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const fmtBRL = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
@@ -24,7 +24,6 @@ export function CustosVariaveis() {
 
   const [showForm, setShowForm]     = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  useRolarAoAbrir(showForm ? (editandoId ?? 'novo') : null);
   const [form, setForm]             = useState({ ...FORM_VAZIO });
 
   const totalMes = custos.reduce((s, c) => s + Number(c.valor), 0);
@@ -106,8 +105,8 @@ export function CustosVariaveis() {
         </div>
 
         {/* Formulário */}
-        {showForm && (
-          <form onSubmit={handleSalvar} className="bg-[#1f2937] border border-gray-700 rounded-xl p-3 md:p-5 space-y-4">
+        <Modal open={showForm} onClose={fecharForm} title={editandoId ? "Editar custo variável" : "Novo custo variável"} maxWidth="760px">
+          <form onSubmit={handleSalvar} className="space-y-3 md:space-y-4">
             {editandoId && (
               <p className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
                 <Pencil className="w-3.5 h-3.5" /> Editando custo variável
@@ -148,7 +147,7 @@ export function CustosVariaveis() {
               </button>
             </div>
           </form>
-        )}
+        </Modal>
 
         {/* Navegação de mês */}
         <div className="flex items-center justify-center gap-4 bg-[#1f2937] border border-gray-700 rounded-xl p-3">

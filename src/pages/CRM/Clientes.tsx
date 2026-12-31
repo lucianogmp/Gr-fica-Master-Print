@@ -1,4 +1,5 @@
 // src/pages/CRM/Clientes.tsx
+import { Modal } from '../../components/ui/Modal';
 import { usePersistente } from '../../hooks/usePersistente';
 import { supabase } from '../../lib/supabase';
 import { useState, useMemo } from 'react';
@@ -18,7 +19,6 @@ import { BarraLista } from '../../components/ui/BarraLista';
 import { CampoFiltro, FiltroValor, passaPeriodo, passaMulti, passaSimNao } from '../../components/ui/FiltroModal';
 import { CabecalhoFiltro } from '../../components/ui/CabecalhoFiltro';
 import { aplicarOrdenacao, Ordenacao } from '../../components/ui/OrdenarMenu';
-import { useRolarAoAbrir } from '../../hooks/useRolarAoAbrir';
 
 const NOVO: Omit<Cliente, 'id' | 'created_at' | 'updated_at'> = {
   nome: '', telefone: '', email: '', cpf_cnpj: '',
@@ -36,7 +36,6 @@ export function Clientes() {
   const [busca, setBusca] = usePersistente('busca', '');
   const [showForm, setShowForm] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  useRolarAoAbrir(showForm ? (editandoId ?? 'novo') : null);
   const [form, setForm] = useState({ ...NOVO });
   const [buscandoCnpj, setBuscandoCnpj] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
@@ -206,8 +205,8 @@ export function Clientes() {
           </button>
         </div>
 
-        {showForm && (
-          <form onSubmit={handleSalvar} className="bg-[#1f2937] border border-gray-700 rounded-xl p-4 space-y-3">
+        <Modal open={showForm} onClose={fecharForm} title={editandoId ? "Editar cliente" : "Novo cliente"} maxWidth="960px">
+          <form onSubmit={handleSalvar} className="space-y-3 md:space-y-4">
             {editandoId && (
               <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase">
                 <Pencil className="w-3.5 h-3.5" /> Editando cliente
@@ -372,7 +371,7 @@ export function Clientes() {
               </button>
             </div>
           </form>
-        )}
+        </Modal>
 
         <div className="bg-[#1f2937] border border-gray-700 rounded-xl overflow-hidden">
           <div className="p-3 border-b border-gray-700">
