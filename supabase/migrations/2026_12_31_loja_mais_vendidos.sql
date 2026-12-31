@@ -1,0 +1,7 @@
+-- "Mais vendidos" do site: top 5 (antes 4), por unidade que aparece no site:
+--  * produto de grupo (ex.: Cartão de Visita) conta como UM item, somando as vendas de todas as variações;
+--  * só produtos ativos e publicados no catálogo; derivados não entram;
+--  * conta vendas reais do ERP (producao/pronto/entregue; inclui pedidos da loja) + pedidos pagos da Shopee vinculados, nos últimos 90 dias;
+--  * ordena por nº de vendas e, no empate, por quantidade.
+-- Aplicada no projeto do ERP em 2026-12-31 (migration "loja_mais_vendidos_5_por_grupo_e_shopee"). A definição completa
+-- de loja_mais_vendidos(), loja_catalogo_v2() e loja_catalogo() está no banco; consulte com pg_get_functiondef.
