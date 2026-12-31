@@ -26,6 +26,8 @@ export interface Cliente {
   eh_empresa?: boolean;
   /** O que a pessoa faz na empresa vinculada */
   cargo_empresa?: string | null;
+  /** Também é fornecedor (o cadastro de fornecedor fica ligado a este) */
+  eh_fornecedor?: boolean;
   created_at?: string;
   updated_at?: string;
 }

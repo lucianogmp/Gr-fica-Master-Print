@@ -17,6 +17,9 @@ export interface Fornecedor {
   categoria?: string;
   categorias?: string[];
   observacoes?: string;
+  /** Também é cliente (o cadastro de cliente fica ligado a este) */
+  eh_cliente?: boolean;
+  cliente_id?: string | null;
   ativo: boolean;
   created_at: string;
   updated_at: string;

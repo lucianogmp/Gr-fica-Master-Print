@@ -24,7 +24,7 @@ const NOVO: Omit<Cliente, 'id' | 'created_at' | 'updated_at'> = {
   nome: '', telefone: '', email: '', cpf_cnpj: '',
   razao_social: '', nome_fantasia: '', inscricao_estadual: '', situacao_cadastral: '',
   endereco: '', numero: '', bairro: '', cidade: '', estado: '', cep: '', cnae_principal: '',
-  observacoes: '', como_conheceu: '', produto_interesse: '', empresa_id: '',
+  observacoes: '', como_conheceu: '', produto_interesse: '', empresa_id: '', eh_fornecedor: false,
 };
 
 const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
@@ -56,6 +56,7 @@ export function Clientes() {
       { tipo: 'multi', chave: 'bairro', label: 'Bairro', opcoes: uniq(lista.map(c => c.bairro)) },
       { tipo: 'multi', chave: 'conheceu', label: 'Como conheceu', opcoes: uniq(lista.map(c => c.como_conheceu)) },
       { tipo: 'multi', chave: 'situacao', label: 'Situação cadastral', opcoes: uniq(lista.map(c => c.situacao_cadastral)) },
+      { tipo: 'simnao', chave: 'fornecedor', label: 'Também é fornecedor' },
       { tipo: 'simnao', chave: 'telefone', label: 'Tem telefone' },
       { tipo: 'simnao', chave: 'email', label: 'Tem e-mail' },
       { tipo: 'simnao', chave: 'documento', label: 'Tem CPF/CNPJ' },
@@ -79,6 +80,7 @@ export function Clientes() {
       .filter(c => passaMulti(f.bairro, c.bairro ?? ''))
       .filter(c => passaMulti(f.conheceu, c.como_conheceu ?? ''))
       .filter(c => passaMulti(f.situacao, c.situacao_cadastral ?? ''))
+      .filter(c => passaSimNao(f.fornecedor, !!c.eh_fornecedor))
       .filter(c => passaSimNao(f.telefone, !!c.telefone))
       .filter(c => passaSimNao(f.email, !!c.email))
       .filter(c => passaSimNao(f.documento, !!c.cpf_cnpj))
@@ -232,6 +234,11 @@ export function Clientes() {
               </div>
               )}
             </div>
+
+            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer w-fit" title="Cria/atualiza o cadastro em Fornecedores com os mesmos dados. Dá para vender e comprar do mesmo cadastro.">
+              <input type="checkbox" checked={!!form.eh_fornecedor} onChange={e => setForm(f => ({ ...f, eh_fornecedor: e.target.checked }))} className="w-4 h-4 accent-amber-500" />
+              Também é fornecedor
+            </label>
 
             {/* Linha 2: empresa, CPF/CNPJ (com busca), IE e CNAE */}
             <div className="flex flex-wrap gap-3">
@@ -402,6 +409,9 @@ export function Clientes() {
                     {c.nome}
                     {c.nome_fantasia && c.nome_fantasia !== c.nome && (
                       <div className="text-[10px] text-gray-500">{c.razao_social || c.nome_fantasia}</div>
+                    )}
+                    {c.eh_fornecedor && (
+                      <div className="text-[10px] text-amber-400 font-bold">Cliente e fornecedor</div>
                     )}
                     {c.empresa_id && (
                       <div className="text-[10px] text-blue-400 flex items-center gap-1"><Building2 className="w-3 h-3" /> {clientes?.find(x => x.id === c.empresa_id)?.nome ?? 'Empresa'}</div>

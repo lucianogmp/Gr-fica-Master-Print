@@ -20,7 +20,7 @@ const NOVO: Omit<Fornecedor, 'id' | 'created_at' | 'updated_at' | 'ativo'> = {
   nome: '', telefone: '', email: '', cpf_cnpj: '',
   razao_social: '', nome_fantasia: '', inscricao_estadual: '',
   endereco: '', numero: '', bairro: '', cidade: '', estado: '', cep: '',
-  categoria: '', categorias: [], observacoes: '',
+  categoria: '', categorias: [], observacoes: '', eh_cliente: false,
 };
 
 const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
@@ -214,6 +214,11 @@ export function Fornecedores() {
               </div>
             </div>
 
+            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer w-fit" title="Cria/atualiza o cadastro em Clientes com os mesmos dados. Dá para vender e comprar do mesmo cadastro.">
+              <input type="checkbox" checked={!!form.eh_cliente} onChange={e => setForm(f => ({ ...f, eh_cliente: e.target.checked }))} className="w-4 h-4 accent-blue-500" />
+              Também é cliente
+            </label>
+
             <div>
               <label className={LABEL}>O que fornece (marque quantas precisar)</label>
               <div className="flex flex-wrap gap-1.5">
@@ -369,6 +374,7 @@ export function Fornecedores() {
                 <tr key={f.id} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
                   <td className="px-3 md:px-5 py-3 font-medium text-white">
                     {f.nome}
+                    {f.eh_cliente && <div className="text-[10px] text-blue-400 font-bold">Cliente e fornecedor</div>}
                     {f.nome_fantasia && f.nome_fantasia !== f.nome && (
                       <div className="text-[10px] text-gray-500">{f.razao_social || f.nome_fantasia}</div>
                     )}
