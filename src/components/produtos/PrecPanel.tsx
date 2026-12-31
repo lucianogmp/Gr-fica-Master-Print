@@ -19,6 +19,8 @@ export function PrecPanel({ custos, preco, onPrecoChange, gc, tempo, porMetroQua
   const { custoBOM, maoObra, acabamento, outros, overhead, total } = custos;
   const lucro  = preco - total;
   const margem = total > 0 && preco > 0 ? ((preco - total) / preco) * 100 : preco > 0 ? 100 : 0;
+  // Markup = lucro sobre o CUSTO (pode passar de 100%). Margem = lucro sobre o PREÇO (nunca chega a 100%).
+  const markup = total > 0 && preco > 0 ? ((preco - total) / total) * 100 : null;
   const margemCls = margem >= 30 ? 'text-green-400' : margem > 0 ? 'text-yellow-400' : 'text-red-400';
 
   const sug = (m: number) => total > 0 ? total / (1 - m / 100) : 0;
@@ -118,10 +120,19 @@ export function PrecPanel({ custos, preco, onPrecoChange, gc, tempo, porMetroQua
             }`}>
               <span className="text-xs font-semibold text-gray-400 flex items-center gap-1.5">
                 Margem de Lucro
-                <HelpTooltip texto="% do preço de venda que sobra de lucro depois de tirar o custo total. Verde = 30%+ (saudável), amarelo = positivo mas apertado, vermelho = vendendo no prejuízo ou empatado." />
+                <HelpTooltip texto="% do PREÇO de venda que sobra de lucro depois de tirar o custo total (por isso nunca chega a 100%: se vender 10x o custo, a margem é 90%). Pra ver quanto passou do custo, olhe o Markup logo abaixo. Verde = 30%+ (saudável), amarelo = positivo mas apertado, vermelho = vendendo no prejuízo ou empatado." />
               </span>
               <span className={`text-lg font-black ${margemCls}`}>{margem.toFixed(1)}%</span>
             </div>
+            {markup !== null && (
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-gray-500 flex items-center gap-1.5">
+                  Markup (sobre o custo)
+                  <HelpTooltip texto="Quanto você ganha em cima do CUSTO. Ex: custo R$10 vendido a R$30 = lucro R$20 = markup de 200% (pode passar de 100%). Já a Margem de Lucro acima é calculada sobre o PREÇO: nesse mesmo exemplo dá 66,7% e nunca chega a 100%, por mais caro que você venda. São duas formas de medir o mesmo lucro." />
+                </span>
+                <span className={`font-bold ${markup > 0 ? 'text-green-400' : 'text-red-400'}`}>{markup.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</span>
+              </div>
+            )}
             <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${margem >= 30 ? 'bg-green-500' : margem > 0 ? 'bg-yellow-500' : 'bg-red-500'}`}
