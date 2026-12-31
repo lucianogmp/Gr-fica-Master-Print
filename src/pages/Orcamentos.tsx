@@ -1,4 +1,5 @@
 import { usePersistente } from '../hooks/usePersistente';
+import { telefonesParaEnvio, type TelefoneEnvio } from '../lib/telefonesEnvio';
 import { BarraInferior } from '../components/BarraInferior';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
@@ -448,23 +449,26 @@ export function Orcamentos() {
     }
   }
 
+  // Quando há mais de um telefone (solicitante e empresa), pergunta para quem enviar.
+  const [escolhaEnvio, setEscolhaEnvio] = useState<{ opcoes: TelefoneEnvio[]; dados?: SnapshotOrcamento } | null>(null);
+
   async function enviarWhatsAppTextoInterno(dados?: SnapshotOrcamento) {
-    let telefone = dados ? dados.clienteTelefone : (clienteSelecionado?.telefone ?? null);
-
-    // Sem snapshot (ainda dentro da tela de edição): confere o telefone direto
-    // no banco em vez de confiar só no cache local, que pode estar desatualizado
-    // logo depois de editar o cliente pelo popup de "Editar Cliente".
-    // (só consulta quando o cache não tem telefone: uma consulta antes do clique faz o navegador bloquear a abertura)
-    if (!dados && form.cliente_id && !telefone) {
-      const { data } = await supabase.from('clientes').select('telefone').eq('id', form.cliente_id).single();
-      if (data?.telefone) telefone = data.telefone;
-    }
-
-    const foneDigits = (telefone ?? '').replace(/\D/g, '');
-    if (!foneDigits) {
-      toast.error('Este cliente não tem telefone cadastrado — adicione um telefone pra poder enviar direto pelo WhatsApp.');
+    const orcRef: any = dados ? dados.orcamento : form;
+    const opcoes = await telefonesParaEnvio(
+      orcRef?.cliente_id ?? null,
+      orcRef?.solicitante ?? null,
+      dados ? dados.clienteTelefone : (clienteSelecionado?.telefone ?? null),
+    );
+    if (!opcoes.length) {
+      toast.error('Nem o solicitante nem o cliente têm telefone cadastrado — adicione um telefone pra poder enviar direto pelo WhatsApp.');
       return;
     }
+    if (opcoes.length > 1) { setEscolhaEnvio({ opcoes, dados }); return; }
+    abrirWhatsApp(opcoes[0].telefone, dados);
+  }
+
+  function abrirWhatsApp(telefone: string, dados?: SnapshotOrcamento) {
+    const foneDigits = (telefone ?? '').replace(/\D/g, '');
     // Garante o código do país (55). Números já digitados com 55 na frente
     // (12-13 dígitos) são respeitados; DDD + número (10-11 dígitos) ganham o 55.
     const comCodigoPais = foneDigits.length <= 11 ? `55${foneDigits}` : foneDigits;
@@ -1134,6 +1138,26 @@ export function Orcamentos() {
       </div></BarraInferior>
     )}
 
+    {escolhaEnvio && (
+      <Modal
+        open={true}
+        onClose={() => setEscolhaEnvio(null)}
+        title="Enviar para quem?"
+        maxWidth="380px"
+        actions={<button onClick={() => setEscolhaEnvio(null)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-sm font-medium transition-all">Cancelar</button>}
+      >
+        <div className="space-y-2">
+          {escolhaEnvio.opcoes.map(o => (
+            <button key={o.tipo + o.telefone}
+              onClick={() => { const e = escolhaEnvio; setEscolhaEnvio(null); abrirWhatsApp(o.telefone, e.dados); }}
+              className="w-full text-left bg-[#111827] hover:bg-gray-800 border border-gray-700 hover:border-green-500 rounded-lg px-3 py-2 transition-all">
+              <p className="text-sm font-semibold text-white">{o.rotulo}</p>
+              <p className="text-xs text-gray-400">{o.telefone}</p>
+            </button>
+          ))}
+        </div>
+      </Modal>
+    )}
     {posSalvar && (
       <Modal
         open={true}
