@@ -54,6 +54,38 @@ export function useLancamentos() {
     onError: (e: any) => toast.error(createErrorMessage(e)),
   });
 
+  /** Cria várias parcelas de uma vez (repetição/parcelamento). Só a parcela já marcada como paga gera movimento de caixa. */
+  const criarVarios = useMutation({
+    mutationFn: async (payloads: Payload[]) => {
+      const { data, error } = await supabase.from('lancamentos').insert(payloads).select();
+      if (error) throw error;
+      const lista = (data ?? []) as Lancamento[];
+      const movs = lista.filter(l => l.status === 'pago' && l.conta_id).map(l => ({
+        data:          l.data_pagamento || new Date().toISOString().split('T')[0],
+        tipo:          l.tipo === 'receita' ? 'entrada' : 'saida',
+        descricao:     l.descricao,
+        cliente_nome:  l.cliente_nome ?? null,
+        valor:         l.valor,
+        venda_id:      l.venda_id ?? null,
+        conta_id:      l.conta_id,
+        lancamento_id: l.id,
+        origem:        'lancamento',
+      }));
+      if (movs.length) {
+        const { error: e2 } = await supabase.from('caixa_movimentos').insert(movs);
+        if (e2) throw e2;
+      }
+      return lista;
+    },
+    onSuccess: (lista) => {
+      qc.invalidateQueries({ queryKey: ['lancamentos'] });
+      qc.invalidateQueries({ queryKey: ['caixa-movimentos'] });
+      qc.invalidateQueries({ queryKey: ['saldo-contas'] });
+      toast.success(`${lista.length} parcelas lançadas!`);
+    },
+    onError: (e: any) => toast.error(createErrorMessage(e)),
+  });
+
   const atualizar = useMutation({
     mutationFn: async ({ id, payload }: { id: string; payload: Partial<Payload> }) => {
       const { error } = await supabase.from('lancamentos').update(payload).eq('id', id);
@@ -178,10 +210,11 @@ export function useLancamentos() {
   return {
     ...query,
     criar:    criar.mutateAsync,
+    criarVarios: criarVarios.mutateAsync,
     atualizar: atualizar.mutateAsync,
     pagar:    pagarLancamento.mutateAsync,
     deletar:  deletar.mutate,
-    isSaving: criar.isPending || atualizar.isPending,
+    isSaving: criar.isPending || criarVarios.isPending || atualizar.isPending,
     isPagando: pagarLancamento.isPending,
   };
 }

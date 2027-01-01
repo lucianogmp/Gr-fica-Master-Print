@@ -8,6 +8,7 @@ import { MoneyInput } from '../ui/MoneyInput';
 import { DateInput } from '../ui/DateInput';
 import { DarkSelect } from '../ui/DarkSelect';
 import { ClienteFornecedorSelector } from './ClienteFornecedorSelector';
+import { gerarParcelas, FREQUENCIAS, type Frequencia } from '../../lib/parcelas';
 import { marcarAlteracoesPendentes, limparAlteracoesPendentes } from '../../lib/unsavedChangesGuard';
 
 const IN = "w-full bg-[#111827] border border-gray-700 rounded-lg px-3 py-2.5 text-white text-base md:text-sm focus:outline-none focus:border-blue-500 transition-colors";
@@ -42,9 +43,15 @@ interface ModalLancamentoProps {
   tipoInicial?: 'receita' | 'despesa';
   onClose: () => void;
   onSalvar: (dados: any) => Promise<void>;
+  /** Se informado, aparece a opção de repetir/parcelar (só em lançamento novo). */
+  onSalvarVarios?: (lista: any[]) => Promise<any>;
 }
 
-export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar }: ModalLancamentoProps) {
+export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar, onSalvarVarios }: ModalLancamentoProps) {
+  const [repete, setRepete] = useState(false);
+  const [nParcelas, setNParcelas] = useState(12);
+  const [freq, setFreq] = useState<Frequencia>('mensal');
+  const [valorEhTotal, setValorEhTotal] = useState(false);
   const [form, setForm]       = useState<FormData>(novoVazio);
   const [salvando, setSalvando] = useState(false);
   const { data: contas = [] } = useContasBancarias();
@@ -63,6 +70,7 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
 
   useEffect(() => {
     carregandoRef.current = true;
+    setRepete(false); setNParcelas(12); setFreq('mensal'); setValorEhTotal(false);
     if (editando) {
       setForm({
         tipo:            editando.tipo,
@@ -114,6 +122,7 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
     !form.data_vencimento && 'Vencimento',
     !form.forma_pagamento && 'Forma de pagamento',
     precisaConta && !form.conta_id && 'Conta financeira',
+    repete && !(nParcelas >= 2 && nParcelas <= 240) && 'Nº de parcelas (2 a 240)',
   ].filter(Boolean) as string[];
   const podeSalvar = faltando.length === 0;
   const corpoRef = useRef<HTMLDivElement>(null);
@@ -137,6 +146,28 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
     if (!podeSalvar) return;
     setSalvando(true);
     try {
+      if (repete && !editando && onSalvarVarios) {
+        const grupo = crypto.randomUUID();
+        const parcelas = gerarParcelas(form.data_vencimento, nParcelas, freq, form.valor, valorEhTotal);
+        const lista = parcelas.map(p => ({
+          tipo:            form.tipo,
+          descricao:       `${form.descricao.trim()} (${p.num}/${nParcelas})`,
+          valor:           p.valor,
+          categoria:       form.categoria || null,
+          data_vencimento: p.data,
+          // só a 1ª parcela pode já nascer paga; as demais ficam pendentes até o vencimento
+          data_pagamento:  p.num === 1 && form.status === 'pago' ? new Date().toISOString().slice(0, 10) : null,
+          forma_pagamento: form.forma_pagamento || null,
+          cliente_nome:    form.cliente_nome.trim() || null,
+          observacoes:     form.observacoes.trim() || null,
+          status:          p.num === 1 ? form.status : (form.status === 'cancelado' ? 'cancelado' : 'pendente'),
+          conta_id:        p.num === 1 && form.status === 'pago' ? (form.conta_id || null) : null,
+          grupo_recorrencia: grupo, parcela_num: p.num, total_parcelas: nParcelas,
+        }));
+        await onSalvarVarios(lista);
+        onClose();
+        return;
+      }
       await onSalvar({
         tipo:            form.tipo,
         descricao:       form.descricao.trim(),
@@ -169,7 +200,7 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
           </button>
           <button onClick={handleSalvar} disabled={salvando || !podeSalvar}
             className="px-3 md:px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-lg text-sm font-bold transition-all">
-            {salvando ? 'Salvando...' : 'Salvar'}
+            {salvando ? 'Salvando...' : repete && !editando ? `Lançar ${nParcelas || 0} parcelas` : 'Salvar'}
           </button>
         </>
       }
@@ -275,6 +306,49 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
                 )}
               </>
             )}
+          </div>
+        )}
+
+        {/* Repetir / parcelar */}
+        {!editando && onSalvarVarios && (
+          <div className="border border-gray-700 rounded-xl p-3 space-y-3" data-no-enter-save>
+            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer w-fit">
+              <input type="checkbox" checked={repete} onChange={e => setRepete(e.target.checked)} className="w-4 h-4 accent-blue-500" />
+              Repetir / parcelar <span className="text-gray-500 text-xs">(salário, aluguel, boleto ou cartão parcelado...)</span>
+            </label>
+            {repete && (() => {
+              const n = Math.max(0, Math.floor(nParcelas));
+              const prev = n >= 2 && n <= 240 && form.data_vencimento && form.valor > 0 ? gerarParcelas(form.data_vencimento, n, freq, form.valor, valorEhTotal) : [];
+              const br = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+              const dBR = (iso: string) => iso.split('-').reverse().join('/');
+              return (
+                <>
+                  <div className="flex flex-wrap gap-3 items-end">
+                    <div className="w-24">
+                      <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">Parcelas</label>
+                      <input type="number" min={2} max={240} value={nParcelas || ''} onChange={e => setNParcelas(Number(e.target.value))} className={IN} />
+                    </div>
+                    <div className="w-40">
+                      <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">A cada</label>
+                      <DarkSelect value={freq} onChange={v => setFreq(v as Frequencia)} allowEmpty={false} options={FREQUENCIAS} />
+                    </div>
+                    <div className="flex-1 min-w-[200px]">
+                      <label className="text-xs font-bold text-gray-400 uppercase block mb-1.5">O valor informado é</label>
+                      <DarkSelect value={valorEhTotal ? 'total' : 'parcela'} onChange={v => setValorEhTotal(v === 'total')} allowEmpty={false}
+                        options={[{ value: 'parcela', label: 'o valor de cada parcela' }, { value: 'total', label: 'o total (dividir nas parcelas)' }]} />
+                    </div>
+                  </div>
+                  {prev.length > 0 && (
+                    <p className="text-xs text-gray-400">
+                      {n}x de <b className="text-white">{br(prev[0].valor)}</b>{valorEhTotal && prev[n - 1].valor !== prev[0].valor ? ` (última ${br(prev[n - 1].valor)})` : ''}
+                      {' '}· total <b className="text-white">{br(prev.reduce((s, p) => s + p.valor, 0))}</b>
+                      {' '}· de {dBR(prev[0].data)} até {dBR(prev[n - 1].data)}.
+                      {form.status === 'pago' ? ' Só a 1ª parcela entra como paga; as outras ficam pendentes.' : ''}
+                    </p>
+                  )}
+                </>
+              );
+            })()}
           </div>
         )}
       </div>

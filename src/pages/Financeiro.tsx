@@ -119,7 +119,7 @@ function extrairVendaId(obs?: string | null): string | null {
 
 export function Financeiro() {
   const navigate = useNavigate();
-  const { data: lancamentos = [], isLoading: loadLanc, criar, atualizar, pagar, deletar, isSaving } = useLancamentos();
+  const { data: lancamentos = [], isLoading: loadLanc, criar, criarVarios, atualizar, pagar, deletar, isSaving } = useLancamentos();
   const { data: vendas = [], isLoading: loadVendas, atualizar: atualizarVenda, isSaving: isSavingVenda } = useVendas();
   const { data: clientes = [] } = useClientes();
   const { data: movimentos = [], isLoading: loadMov } = useCaixaMovimentos();
@@ -1013,6 +1013,7 @@ export function Financeiro() {
             ? atualizar({ id: editandoLanc.id, payload: dados })
             : criar(dados)
         }
+        onSalvarVarios={criarVarios}
       />
     </>
   );

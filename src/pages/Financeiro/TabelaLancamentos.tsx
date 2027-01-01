@@ -87,7 +87,7 @@ type TabelaLancamentosProps = {
 
 export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio, mes }: TabelaLancamentosProps) {
   const navigate = useNavigate();
-  const { data: todos = [], isLoading, criar, atualizar, pagar, deletar, isSaving, isPagando } = useLancamentos();
+  const { data: todos = [], isLoading, criar, criarVarios, atualizar, pagar, deletar, isSaving, isPagando } = useLancamentos();
   const { data: contas = [] } = useContasBancarias();
   const contaCaixaPadraoId = contas.find(c => c.ativo && c.tipo === 'caixa')?.id ?? null;
   // Pra onde foi o dinheiro de cada venda: o lançamento da venda é um só (total),
@@ -656,6 +656,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
             ? atualizar({ id: editandoLanc.id, payload: dados })
             : criar(dados)
         }
+        onSalvarVarios={criarVarios}
       />
 
       {/* Barra de seleção — fixa embaixo, só aparece com algo marcado */}
