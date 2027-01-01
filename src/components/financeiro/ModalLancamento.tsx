@@ -182,6 +182,8 @@ export function ModalLancamento({ open, editando, tipoInicial, onClose, onSalvar
         conta_id:        form.status === 'pago' ? (form.conta_id || null) : null,
       });
       onClose();
+    } catch (e: any) {
+      if (e?.message !== 'cancelado') throw e; // cancelou a pergunta de parcelas: mantém o modal aberto
     } finally { setSalvando(false); }
   }
 

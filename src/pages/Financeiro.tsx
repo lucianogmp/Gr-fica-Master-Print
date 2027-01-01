@@ -9,6 +9,7 @@
 // Ao clicar numa venda dentro da aba Vendas, abre o editor de venda na mesma
 // página com um estado "origem=financeiro". Ao fechar/salvar, volta para cá.
 
+import { useEscopoParcelas, ehParcela, parcelasAfetadas, descricaoBase } from '../components/financeiro/EscopoParcelas';
 import { MonthInput } from '../components/ui/MonthInput';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -119,13 +120,14 @@ function extrairVendaId(obs?: string | null): string | null {
 
 export function Financeiro() {
   const navigate = useNavigate();
-  const { data: lancamentos = [], isLoading: loadLanc, criar, criarVarios, atualizar, pagar, deletar, isSaving } = useLancamentos();
+  const { data: lancamentos = [], isLoading: loadLanc, criar, criarVarios, atualizarGrupo, deletarVarios, atualizar, pagar, deletar, isSaving } = useLancamentos();
   const { data: vendas = [], isLoading: loadVendas, atualizar: atualizarVenda, isSaving: isSavingVenda } = useVendas();
   const { data: clientes = [] } = useClientes();
   const { data: movimentos = [], isLoading: loadMov } = useCaixaMovimentos();
   const { data: cfg } = useConfiguracoes();
   const { criar: criarOP } = useProducao();
   const { confirmar, ConfirmModal } = useConfirm();
+  const { perguntar: perguntarEscopo, modal: modalEscopo } = useEscopoParcelas(lancamentos);
 
   // Sub-aba ativa
   const [subAba, setSubAba] = useState<SubAba>('lancamentos');
@@ -689,7 +691,15 @@ export function Financeiro() {
                                 className="text-[10px] font-bold px-2 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30 transition-all">
                                 Editar
                               </button>
-                              <button onClick={async () => { if (await confirmar('Remover este lançamento?')) deletar(l.id); }}
+                              <button onClick={async () => {
+            if (ehParcela(l)) {
+              const escopo = await perguntarEscopo('excluir', l);
+              if (!escopo) return;
+              deletarVarios([l.id, ...parcelasAfetadas(lancamentos, l, escopo).map(o => o.id)]);
+              return;
+            }
+            if (await confirmar('Remover este lançamento?')) deletar(l.id);
+          }}
                                 className="flex items-center justify-center px-2 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30 transition-all">
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -1003,16 +1013,21 @@ export function Financeiro() {
       </div>
 
       {/* Modal de lançamento */}
+      {modalEscopo}
       <ModalLancamento
         open={modalOpen}
         editando={editandoLanc}
         tipoInicial={tipoInicial}
         onClose={() => { setModalOpen(false); setEditandoLanc(null); }}
-        onSalvar={dados =>
-          editandoLanc
-            ? atualizar({ id: editandoLanc.id, payload: dados })
-            : criar(dados)
-        }
+        onSalvar={async (dados: any) => {
+          if (!editandoLanc) return criar(dados);
+          if (!ehParcela(editandoLanc)) return atualizar({ id: editandoLanc.id, payload: dados });
+          const escopo = await perguntarEscopo('editar', editandoLanc);
+          if (!escopo) throw new Error('cancelado');
+          await atualizar({ id: editandoLanc.id, payload: dados });
+          const outras = parcelasAfetadas(lancamentos, editandoLanc, escopo);
+          if (outras.length) await atualizarGrupo({ ids: outras.map(o => ({ id: o.id, parcela_num: o.parcela_num ?? null, total_parcelas: o.total_parcelas ?? null })), payload: dados, baseDescricao: descricaoBase(dados.descricao) });
+        }}
         onSalvarVarios={criarVarios}
       />
     </>

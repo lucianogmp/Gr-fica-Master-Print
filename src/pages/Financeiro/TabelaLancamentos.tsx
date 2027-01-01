@@ -1,6 +1,7 @@
 // src/pages/Financeiro/TabelaLancamentos.tsx
 // Tabela reutilizável de lançamentos com filtros, KPIs e ações.
 // Usada por: Lancamentos.tsx (todos), ContasReceber.tsx (receitas), ContasPagar.tsx (despesas)
+import { useEscopoParcelas, ehParcela, parcelasAfetadas, descricaoBase } from '../../components/financeiro/EscopoParcelas';
 import { BarraInferior } from '../../components/BarraInferior';
 import { usePersistente } from '../../hooks/usePersistente';
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -87,7 +88,7 @@ type TabelaLancamentosProps = {
 
 export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio, mes }: TabelaLancamentosProps) {
   const navigate = useNavigate();
-  const { data: todos = [], isLoading, criar, criarVarios, atualizar, pagar, deletar, isSaving, isPagando } = useLancamentos();
+  const { data: todos = [], isLoading, criar, criarVarios, atualizarGrupo, deletarVarios, atualizar, pagar, deletar, isSaving, isPagando } = useLancamentos();
   const { data: contas = [] } = useContasBancarias();
   const contaCaixaPadraoId = contas.find(c => c.ativo && c.tipo === 'caixa')?.id ?? null;
   // Pra onde foi o dinheiro de cada venda: o lançamento da venda é um só (total),
@@ -201,6 +202,7 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
       : (l.forma_pagamento ? [l.forma_pagamento] : []);
   const nomeConta = (id: string) => contas.find(c => c.id === id)?.nome?.trim() ?? 'Conta removida';
   const { confirmar, ConfirmModal } = useConfirm();
+  const { perguntar: perguntarEscopo, modal: modalEscopo } = useEscopoParcelas(todos);
 
   const [pagandoLanc, setPagandoLanc] = useState<LancamentoExibido | null>(null);
   const [formaPag, setFormaPag]       = useState('');
@@ -549,7 +551,15 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
                           className="text-[10px] font-bold px-2 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30 transition-all">
                           Editar
                         </button>
-                        <button onClick={async () => { if (await confirmar('Remover este lançamento?', 'Remover')) deletar(l.id); }}
+                        <button onClick={async () => {
+            if (ehParcela(l)) {
+              const escopo = await perguntarEscopo('excluir', l);
+              if (!escopo) return;
+              deletarVarios([l.id, ...parcelasAfetadas(todos, l, escopo).map(o => o.id)]);
+              return;
+            }
+            if (await confirmar('Remover este lançamento?', 'Remover')) deletar(l.id);
+          }}
                           className="flex items-center justify-center px-2 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30 transition-all">
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -646,16 +656,21 @@ export function TabelaLancamentos({ fixarTipo, kpis, botoesHeader, mensagemVazio
         );
       })()}
 
+      {modalEscopo}
       <ModalLancamento
         open={modalOpen}
         editando={editandoLanc}
         tipoInicial={tipoInicial}
         onClose={() => { setModalOpen(false); setEditandoLanc(null); }}
-        onSalvar={dados =>
-          editandoLanc
-            ? atualizar({ id: editandoLanc.id, payload: dados })
-            : criar(dados)
-        }
+        onSalvar={async (dados: any) => {
+          if (!editandoLanc) return criar(dados);
+          if (!ehParcela(editandoLanc)) return atualizar({ id: editandoLanc.id, payload: dados });
+          const escopo = await perguntarEscopo('editar', editandoLanc);
+          if (!escopo) throw new Error('cancelado');
+          await atualizar({ id: editandoLanc.id, payload: dados });
+          const outras = parcelasAfetadas(todos, editandoLanc, escopo);
+          if (outras.length) await atualizarGrupo({ ids: outras.map(o => ({ id: o.id, parcela_num: o.parcela_num ?? null, total_parcelas: o.total_parcelas ?? null })), payload: dados, baseDescricao: descricaoBase(dados.descricao) });
+        }}
         onSalvarVarios={criarVarios}
       />
 

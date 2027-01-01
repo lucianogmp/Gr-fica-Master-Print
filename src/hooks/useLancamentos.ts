@@ -190,6 +190,40 @@ export function useLancamentos() {
     onError: (e: any) => toast.error(createErrorMessage(e)),
   });
 
+  /** Edita os campos compartilhados das OUTRAS parcelas do grupo que ainda não foram pagas. */
+  const atualizarGrupo = useMutation({
+    mutationFn: async ({ ids, payload, baseDescricao }: { ids: { id: string; parcela_num: number | null; total_parcelas: number | null }[]; payload: Partial<Payload>; baseDescricao: string }) => {
+      const comuns: Record<string, any> = {};
+      for (const k of ['valor', 'categoria', 'forma_pagamento', 'cliente_nome', 'observacoes'] as const) if (k in payload) comuns[k] = (payload as any)[k];
+      await Promise.all(ids.map(async p => {
+        const { error } = await supabase.from('lancamentos').update({
+          ...comuns,
+          descricao: p.parcela_num && p.total_parcelas ? `${baseDescricao} (${p.parcela_num}/${p.total_parcelas})` : baseDescricao,
+        }).eq('id', p.id);
+        if (error) throw error;
+      }));
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['lancamentos'] }); },
+    onError: (e: any) => toast.error(createErrorMessage(e)),
+  });
+
+  /** Exclui várias parcelas (as pendentes/atrasadas escolhidas). */
+  const deletarVarios = useMutation({
+    mutationFn: async (ids: string[]) => {
+      if (!ids.length) return;
+      await supabase.from('caixa_movimentos').delete().in('lancamento_id', ids);
+      const { error } = await supabase.from('lancamentos').delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: (_d, ids) => {
+      qc.invalidateQueries({ queryKey: ['lancamentos'] });
+      qc.invalidateQueries({ queryKey: ['caixa-movimentos'] });
+      qc.invalidateQueries({ queryKey: ['saldo-contas'] });
+      toast.success(`${ids.length} lançamento(s) removido(s).`);
+    },
+    onError: (e: any) => toast.error(createErrorMessage(e)),
+  });
+
   const deletar = useMutation({
     mutationFn: async (id: string) => {
       // Remove primeiro o movimento de caixa vinculado (se existir), pra não deixar
@@ -211,6 +245,8 @@ export function useLancamentos() {
     ...query,
     criar:    criar.mutateAsync,
     criarVarios: criarVarios.mutateAsync,
+    atualizarGrupo: atualizarGrupo.mutateAsync,
+    deletarVarios: deletarVarios.mutateAsync,
     atualizar: atualizar.mutateAsync,
     pagar:    pagarLancamento.mutateAsync,
     deletar:  deletar.mutate,
